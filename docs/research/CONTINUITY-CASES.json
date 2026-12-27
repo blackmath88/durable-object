@@ -1,0 +1,134 @@
+{
+  "format": "continuity-proposals-v1",
+  "scope": "Synthetic design assertions only. No execution, external actions or production identifiers. Each case starts independently. Colon suffixes carry example numeric arguments. Expected fields are partial checks.",
+  "cases": [
+    {
+      "id": "remote",
+      "initial": {
+        "phoneRole": "remote",
+        "loop": true,
+        "secondPart": true,
+        "cutoffHz": 720,
+        "heldByKeyboard": 3,
+        "station": "Harbour"
+      },
+      "actions": [
+        "disconnectPhone",
+        "authoriseNewPanel",
+        "readSnapshot"
+      ],
+      "expected": {
+        "loop": true,
+        "secondPart": true,
+        "playRequestsAdded": 0,
+        "oldConnectionCanWrite": false
+      }
+    },
+    {
+      "id": "keyboard",
+      "initial": {
+        "phoneRole": "keyboard",
+        "loop": true,
+        "secondPart": true,
+        "cutoffHz": 720,
+        "heldByKeyboard": 3,
+        "station": "Harbour"
+      },
+      "actions": [
+        "disconnectPhone",
+        "admitReplacement",
+        "deliverOldCutoff:360"
+      ],
+      "expected": {
+        "loop": true,
+        "secondPart": true,
+        "heldByDeparted": 0,
+        "cutoffHz": 720,
+        "oldCommand": "refused"
+      }
+    },
+    {
+      "id": "player",
+      "initial": {
+        "phoneRole": "onlyPlayer",
+        "loop": true,
+        "secondPart": true,
+        "cutoffHz": 720,
+        "heldByKeyboard": 3,
+        "station": "Harbour"
+      },
+      "actions": [
+        "disconnectPhone",
+        "restoreOnNewHost"
+      ],
+      "expected": {
+        "loop": false,
+        "secondPart": false,
+        "cutoffHz": 720,
+        "admitted": 0,
+        "autoplay": false
+      }
+    },
+    {
+      "id": "local-stop",
+      "initial": {
+        "station": "Harbour",
+        "playing": true
+      },
+      "actions": [
+        "queuePlay:1",
+        "localStop:2",
+        "deliverPlay:1",
+        "restart"
+      ],
+      "expected": {
+        "playing": false,
+        "station": "Harbour",
+        "oldCommand": "refused"
+      }
+    },
+    {
+      "id": "new-body",
+      "initial": {
+        "name": "Pip",
+        "generation": 4,
+        "render": "animation"
+      },
+      "actions": [
+        "bindTextOnly:5",
+        "requestAnimation",
+        "lateReport:4"
+      ],
+      "expected": {
+        "name": "Pip",
+        "generation": 5,
+        "render": "text",
+        "animation": "unsupported",
+        "lateReport": "refused"
+      }
+    },
+    {
+      "id": "project",
+      "initial": {
+        "decisionSource": 1,
+        "currentSource": 1,
+        "verified": "K1"
+      },
+      "actions": [
+        "publishRevision:2",
+        "editLocally",
+        "disconnectHost",
+        "restoreCheckpoint",
+        "detachProviders"
+      ],
+      "expected": {
+        "decisionSource": 1,
+        "currentSource": 2,
+        "verified": "K1",
+        "laterEdits": "unknown",
+        "canRead": true,
+        "canExport": true
+      }
+    }
+  ]
+}

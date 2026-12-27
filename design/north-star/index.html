@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durable Objects, step by step</title>
+<meta name="claude:search" content="An interactive visual story explaining Cloudflare Durable Objects in eleven steps. One black circle on a neutral white stage receives messages, sleeps, crashes, sets alarms and multiplies into a field of 1,500. Each step has buttons to try. Also a playable explainer, presentation or demo.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--sub:light-dark(#f9f9f9,#161616);--ink:light-dark(#0d0d0d,#fff);--inv:light-dark(#fff,#0d0d0d);--mid:light-dark(#5d5d5d,#afafaf);--dim:light-dark(#767676,#8f8f8f);--ring:light-dark(#b9b9b9,#4f4f4f);--soft:light-dark(#ededed,#282828);--line:light-dark(#0000001a,#ffffff1f);--blue:light-dark(#0285ff,#339cff);--red:light-dark(#e02e2a,#ff6764);--lift:light-dark(#fff,#414141);--ease:cubic-bezier(.19,1,.22,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 ui-sans-serif,-apple-system,system-ui,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}h1,h2,p{margin:0}a{color:inherit;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template:minmax(0,1fr)/248px minmax(0,1fr) 380px}
+nav{padding:20px 12px;overflow-y:auto}nav h1{font-size:18px;font-weight:600;letter-spacing:-.01em;padding:0 10px 14px}
+nav b{display:block;font-size:14px;font-weight:500;color:var(--dim);padding:16px 10px 4px}
+nav button{display:block;width:100%;text-align:left;font-size:14px;font-weight:500;padding:8px 10px;border-radius:8px}nav button:hover{background:var(--sub)}nav button[aria-current]{background:var(--soft)}
+#stage{position:relative;margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--sub);overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#say{position:absolute;left:12px;right:12px;bottom:14px;text-align:center;font-size:14px;line-height:20px;color:var(--mid);pointer-events:none;width:fit-content;margin-inline:auto;padding:5px 12px;border-radius:99px;background:var(--sub)}#say:empty{display:none}
+#side{display:flex;flex-direction:column;padding:12px 24px 20px 32px}
+#copy{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding-block:16px}#copy>*{flex:none}
+h2{font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.02em;text-wrap:balance;margin-bottom:12px}#tx{color:var(--mid);max-width:46ch}#tx+p{margin-top:10px;font-size:14px;color:var(--dim)}
+.in{animation:in .7s var(--ease)}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#act{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.btn{min-height:44px;padding:0 18px;border-radius:99px;font-size:15px;font-weight:500;background:var(--soft);transition:transform .2s var(--ease)}.btn:active{transform:scale(.97)}.btn.p{background:var(--ink);color:var(--inv)}
+.seg{display:flex;width:100%;background:var(--soft);border-radius:99px;padding:2px}.seg button{flex:1 1 auto;min-height:40px;padding:0 6px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mid)}.seg button[aria-pressed=true]{background:var(--lift);color:var(--ink);box-shadow:0 1px 3px #0002}
+.rng{width:100%;font-size:14px;font-weight:500}.rng input{width:100%;height:36px;accent-color:var(--ink);display:block}
+.pick{width:100%;border-top:1px solid var(--line)}.pick button{width:100%;display:grid;grid-template-columns:minmax(0,1fr);text-align:left;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:20px;color:var(--mid)}.pick code{color:var(--ink);font:500 14px/20px ui-monospace,SFMono-Regular,Menlo,monospace}.pick button[aria-pressed=true]{color:var(--ink)}.pick button[aria-pressed=true] code{color:var(--blue)}
+#foot{display:flex;align-items:center;gap:8px;padding-top:14px}#n{flex:1;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}#bar{display:none}
+@media(max-width:1080px){#app{grid-template-columns:minmax(0,1fr) 340px}nav{display:none}#stage{margin-left:12px}#side{padding-left:24px}}
+@media(max-width:700px){#app{grid-template:min(46%,400px) minmax(0,1fr)/minmax(0,1fr)}#stage{margin:0;border-width:0 0 1px;border-radius:0}#side{padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px))}#copy{justify-content:flex-start;padding-block:10px}h2{font-size:25px;line-height:30px;margin-bottom:8px}#act{margin-top:16px}#bar{display:flex;gap:4px}#bar i{flex:1;height:3px;border-radius:3px;background:var(--soft)}#bar i.on{background:var(--ink)}#foot{padding-top:10px}}
+</style>
+<div id="app">
+<nav aria-label="Steps"><h1>Durable Objects</h1><div id="menu"></div></nav>
+<main id="stage"><canvas id="cv" role="img"></canvas><div id="say" aria-live="polite"></div></main>
+<section id="side"><div id="bar" aria-hidden="true"></div><div id="copy"><h2 id="hd" tabindex="-1" style="outline:none"></h2><p id="tx"></p><p id="fine"></p><div id="act"></div></div>
+<div id="foot"><span id="n"></span><button class="btn" id="bk">Back</button><button class="btn p" id="nx">Next</button></div></section>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+const MONO='ui-monospace,SFMono-Regular,Menlo,monospace',SANS='ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif'
+let C={},W=0,H=0,S=1,now=0,N={},L=[],M=[],T=[],F=[],la=0,cur=0,sc=null,V={},crowd=0,cells=[],awake=new Map()
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe)
+function theme(){for(const k of['bg','sub','ink','inv','mid','dim','ring','soft','blue','red']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
+theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme)
+const X=x=>W/2+x*S,Y=y=>H/2-8+y*S,rnd=n=>Math.floor(Math.random()*n),after=(ms,f)=>T.push({at:now+ms,f})
+const say=t=>{if($('say').textContent!==t)$('say').textContent=t}
+const obj=(x,y,r,name,o={})=>({k:'o',x,y,r,name,...o}),dot=(x,y,t='',o={})=>({k:'d',x,y,r:7,name:t,...o}),box=(x,y,t)=>({k:'b',x,y,r:26,name:t})
+function put(ns,links=[]){const seen=new Set();for(const[id,d]of Object.entries(ns)){seen.add(id);const o=N[id];if(o&&o.k===d.k)Object.assign(o,{t:d,k:d.k,name:d.name,side:d.side,gone:0});else{const p=N.o||{x:0,y:0};N[id]={id,k:d.k,name:d.name,side:d.side,x:p.x,y:p.y,r:1,a:0,t:d,mem:0,disk:0,st:'awake',q:[],last:now,flash:0}}const n=N[id];if(d.st)n.st=d.st;if(calm)Object.assign(n,{x:d.x,y:d.y,r:d.r,a:1})}
+ for(const id in N)if(!seen.has(id))N[id].gone=1;L=links;la=0}
+function send(a,b,f,o={}){M.push({a,b,f,p:0,c:o.c||'blue',big:o.big,sp:o.sp||650,bend:o.bend||0})}
+const hit=(id,f,w=260)=>{const n=N[id];if(!n||n.gone||n.st==='down')return;n.q.push({f,w})}
+const wakeUp=n=>{n.st='awake';n.last=now;n.ripple=1}
+const keep=(id,k=1)=>{const n=N[id];if(n){n.mem+=k;n.disk+=k;n.last=now}}
+function crash(ids,ms=1500){M=[];ids.forEach(id=>{const n=N[id];n.st='down';n.mem=0;n.q=[];n.job=null;n.flash=1;n.up=now+ms})}
+function nap(id){const n=N[id];if(n&&n.st==='awake'&&!n.q.length&&!n.job){n.st='sleep';n.mem=0}}
+
+const ringOf=(n,R,f)=>Object.fromEntries(Array.from({length:n},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return['p'+i,f(Math.cos(a)*R,Math.sin(a)*R,i,a)]}))
+const btn=(t,f,p)=>({t,f,p})
+const six=['Ada','Ben','Cleo','Dan','Eva','Finn']
+const PAT={
+room:{t:'Live room',x:'Everyone in the room talks to the same object. It saves each message once, then tells everybody. No extra message service in between.',b:'Send a message',
+ set(){put({o:obj(0,0,62,'room/42'),...ringOf(6,168,(x,y,i)=>dot(x,y,six[i],{side:y>0?'b':'t'}))},six.map((_,i)=>['p'+i,'o']))},
+ go(){const i=rnd(6);say(six[i]+' says something.');send('p'+i,'o',()=>hit('o',()=>{keep('o');say('Saved once. Everyone hears it.');six.forEach((_,k)=>k!==i&&send('o','p'+k))}))}},
+cast:{t:'Broadcast',x:'One feed, many viewers. A hub in each region takes the update once and passes it to the people nearby.',b:'Send an update',
+ set(){const n={f:box(0,-170,'Live feed')},l=[];[-180,0,180].forEach((x,i)=>{n[i===1?'o':'h'+i]=obj(x,-20,42,['eu','us','asia'][i]);const h=i===1?'o':'h'+i;l.push(['f',h]);[-54,-18,18,54].forEach((d,k)=>{n['v'+i+k]=dot(x+d,150,'',{});l.push([h,'v'+i+k])})});put(n,l)},
+ go(){say('One update leaves the source.');[0,1,2].forEach(i=>{const h=i===1?'o':'h'+i;send('f',h,()=>hit(h,()=>{keep(h);say('Each hub serves its own region.');[0,1,2,3].forEach(k=>send(h,'v'+i+k))}))})}},
+fan:{t:'Collect',x:'Many small events come in. Several objects share the load, keep them on disk, and ship them in batches when their alarm rings.',b:'Send readings',
+ set(){const n={r:box(0,150,'Storage')},l=[['o','r'],['k1','r']];for(let i=0;i<8;i++){n['s'+i]=dot(-203+i*58,-176);l.push(['s'+i,i<4?'o':'k1'])}n.o=obj(-116,-10,48,'shard/1');n.k1=obj(116,-10,48,'shard/2');put(n,l)},
+ go(){say('Readings arrive.');for(let i=0;i<8;i++)after(rnd(900),()=>send('s'+i,i<4?'o':'k1',()=>{const k=i<4?'o':'k1';hit(k,()=>{keep(k);if(!N[k].al){N[k].al=now+3200;N[k].al0=now;N[k].ring=()=>{const q=N[k].disk;N[k].disk=0;N[k].mem=0;say(q+' readings, one shipment.');send(k,'r',null,{big:1})}}},120)}))}},
+job:{t:'Mission',x:'A long job for an AI agent. After each step the object writes down where it is. Crash it halfway and it continues from the last finished step.',b:'Start the job',
+ set(){put({o:obj(0,-70,74,'mission/042'),m:box(-130,150,'AI model'),r:box(130,150,'Storage')},[['o','m'],['o','r']])},
+ go(){const o=N.o;if(V.busy)return say('Already running. Asking twice starts nothing twice.');V.busy=1;o.disk=0;o.mem=0;step()}}}
+function step(){const o=N.o;if(!V.busy||o.st==='down')return;if(o.disk>=5){say('Five steps done. Result stored.');return send('o','r',()=>{V.busy=0},{big:1})}
+ const k=o.disk+1;say('Step '+k+' of 5');send('o','m',()=>after(250,()=>send('m','o',()=>hit('o',()=>{keep('o');after(350,step)},160))))}
+const boom=(id,t,back)=>()=>{if(N[id].st==='down')return;crash(Object.keys(N).filter(k=>N[k].k==='o'&&!N[k].gone));T=T.filter(t=>!t.job);say(t);after(1500,()=>say(back()))}
+const names=[['radio/kitchen','A device. Holds what it should be doing while it is offline.'],['workshop/tuesday','A session. The alarm moves the group to the next phase.'],['purse/team-a','A budget for AI agents. Two can\'t spend the same franc.'],['promise/ada-ben','An agreement. Sleeps for 90 days, then asks how it went.'],['mission/042','A piece of work. Outlives the machine doing it.'],['app/tiny-poll','A small app an AI wrote, with its own private database.']]
+
+const CH=[
+{g:'One object',h:'This is one object',m:'Meet it',x:'A small program with a name, some memory and its own disk. Most of the time it does nothing. Send it something.',
+ set(){put({o:obj(20,0,112,'room/42'),p0:dot(-215,0,'You',{side:'b'})},[['p0','o']])},go(){send('p0','o',()=>hit('o',()=>{keep('o');say('It did something, and it remembers.')},420))},b:[btn('Send a message','go',1)]},
+{g:'One object',h:'The name is the address',m:'A name',x:'There is only one room/42 in the world. Whoever uses that name, from anywhere, reaches the same one. A new name is simply another object.',
+ set(){put({o:obj(110,-88,70,'room/42'),o2:obj(110,106,56,'room/43',{st:'sleep'}),...Object.fromEntries(['Basel','Tokyo','São Paulo','Nairobi'].map((t,i)=>['c'+i,dot(-190,-132+i*88,t,{side:'b'})]))},[0,1,2,3].map(i=>['c'+i,'o']))},
+ go(){say('Four cities, one name.');[0,1,2,3].forEach(i=>send('c'+i,'o',()=>hit('o',()=>keep('o'),200),{sp:700+i*160}))},two(){say('A different name wakes a different object.');send('c'+rnd(4),'o2',()=>hit('o2',()=>keep('o2')))},b:[btn('Call room/42','go',1),btn('Call room/43','two')]},
+{g:'One object',h:'One thing at a time',m:'One at a time',x:'Twelve people arrive in the same second. The object lines them up and handles them one by one, so nobody ever acts on an old number.',
+ set(){put({o:obj(0,0,78,'seats/friday'),...ringOf(12,196,(x,y)=>dot(x,y))})},go(){say('Everyone at once.');for(let i=0;i<12;i++)send('p'+i,'o',()=>{hit('o',()=>{keep('o');const q=N.o.q.length;say(q?q+' waiting':'All handled, in order.')},330)},{sp:500+rnd(300)})},b:[btn('Everyone at once','go',1)]},
+{g:'One object',h:'Unless it steps outside',m:'The trap',x:'Three seats, eight buyers. While the object waits for a payment service, the next buyer gets in. If the seat isn\'t taken first, they all see it as free.',f:'Same result with real objects in a local workerd test: 100 sold of 10. Reserving first brought it back to 10.',
+ set(){V.seats=3;V.sold=0;put({o:obj(-10,0,78,'3 seats left'),pay:box(196,0,'Payment'),...Object.fromEntries([...Array(8)].map((_,i)=>['b'+i,dot(-216,-154+i*44)]))},[['o','pay']])},
+ seg:['Pay first','Take the seat first'],pick(i){V.first=i;this.set()},
+ go(){V.run=(V.run||0)+1;const run=V.run;V.seats=3;V.sold=0;N.o.name='3 seats left';M=[];N.o.q=[];say('Eight people want three seats.');const show=()=>{N.o.name=V.seats+(V.seats===1?' seat left':' seats left');say(V.sold+' sold')}
+  let done=0;const end=()=>{if(++done===8)say(V.sold>3?V.sold+' tickets sold for 3 seats.':'3 sold, 5 told no. Correct.')}
+  for(let i=0;i<8;i++)send('b'+i,'o',()=>hit('o',()=>{if(run!==V.run)return;if(V.seats<1){send('o','b'+i,null,{c:'red'});return end()}if(V.first)V.seats--,show();const seen=V.seats;send('o','pay',()=>after(500,()=>send('pay','o',()=>{if(run!==V.run)return;if(!V.first)V.seats=Math.max(0,Math.min(V.seats,seen-1));V.sold++;show();N.o.flash=V.sold>3?1:0;send('o','b'+i,null,{c:V.sold>3?'red':'blue'});end()},{bend:26})),{bend:26})},110),{sp:450+i*90})},b:[btn('Sell tickets','go',1)]},
+{g:'One object',h:'Memory is quick. Disk is safe.',m:'Memory and disk',x:'What it holds in memory disappears when it crashes or sleeps. What it wrote to disk is still there when it comes back.',
+ set(){put({o:obj(20,0,112,'room/42'),p0:dot(-215,0,'You',{side:'b'})},[['p0','o']])},go(){for(let i=0;i<3;i++)after(i*170,()=>send('p0','o',()=>hit('o',()=>{keep('o');say('In memory and on disk.')},150)))},die:boom('o','Memory gone.',()=>'Back again. The disk never noticed.'),b:[btn('Save three things','go',1),btn('Crash it','die')]},
+{g:'One object',h:'It sleeps while you stay connected',m:'Sleep',x:'When nothing happens, the object leaves memory and stops costing compute time. Your line stays open. The next message wakes it.',f:'Shown faster here. Cloudflare currently waits about 10 seconds, and the object has to use its hibernation API.',
+ set(){put({o:obj(0,0,74,'room/42'),...ringOf(6,172,(x,y,i)=>dot(x,y,six[i],{side:y>0?'b':'t'}))},six.map((_,i)=>['p'+i,'o']))},nap(){nap('o');say('Asleep. Six people are still connected.')},go(){PAT.room.go()},b:[btn('Let it sleep','nap',1),btn('Send a message','go')],auto:'nap'},
+{g:'One object',h:'It can wake itself',m:'An alarm',x:'Set an alarm and the object goes to sleep. An hour or 90 days later it wakes up and does what it promised. Nobody has to call.',
+ set(){put({o:obj(0,-10,96,'promise/ada-ben'),p0:dot(-150,178,'Ada',{side:'r'}),p1:dot(150,178,'Ben',{side:'l'})},[['o','p0'],['o','p1']])},go(){const o=N.o;if(o.al)return;o.st='awake';keep('o');say('90 days, starting now.');o.al0=now;o.al=now+5200;after(900,()=>{nap('o')});o.ring=()=>{say('Time\'s up. It asks both how it went.');send('o','p0');send('o','p1')}},b:[btn('Set an alarm for 90 days','go',1)]},
+{g:'Many objects',h:'Now have thousands',m:'Thousands',x:'One per room, per person, per order. Nearly all of them are asleep, and they still exist. Move across the field to wake some up.',
+ set(){put({o:obj(0,0,4.2,'')});V.crowd=1;V.pulse=0},go(){say('Someone calls 60 different names.');for(let i=0;i<60;i++)after(rnd(1200),()=>awake.set(rnd(cells.length),now))},b:[btn('Call 60 at random','go',1)]},
+{g:'Many objects',h:'Four ways to combine them',m:'Patterns',x:'',set(){V.p=V.p||'room';this.x=PAT[V.p].x;V.busy=0;PAT[V.p].set()},seg:Object.values(PAT).map(p=>p.t),segAt:()=>Object.keys(PAT).indexOf(V.p||'room'),pick(i){V.p=Object.keys(PAT)[i];M=[];T=[];this.set();say('');$('tx').textContent=this.x;acts();if(!calm)after(800,()=>this.go())},
+ go(){PAT[V.p].go()},die:boom('o','Crashed. Memory gone.',()=>{if(V.busy)after(300,step);return V.busy?'Back. Continues at step '+Math.min(5,N.o.disk+1)+'.':'Back. What was saved is still there.'}),b:[btn(()=>PAT[V.p].b,'go',1),btn('Crash it','die')]},
+{g:'Many objects',h:'One can be too few',m:'Overload',x:'A single object works alone, so it can be overwhelmed. The fix isn\'t a bigger one. Choose a smaller thing to give a name to.',f:'Cloudflare\'s soft limit is 1,000 requests a second per object. The numbers here are only a model.',
+ set(){V.n=V.n||1;V.rate=V.rate||9;V.drop=0;const n={},l=[],k=V.n,cols=k>4?4:k,rows=Math.ceil(k/4);for(let i=0;i<k;i++){n[i?'x'+i:'o']=obj(((i%4)-(cols-1)/2)*(k>2?122:170),(rows>1?(i<4?-34:112):30),k===1?74:k===2?60:42,k===1?'map/world':'map/'+'abcdefgh'[i])}for(let i=0;i<9;i++)n['s'+i]=dot(-224+i*56,-196);put(n,l)},
+ seg:['1 object','2','4','8'],segAt:()=>[1,2,4,8].indexOf(V.n||1),pick(i){V.n=[1,2,4,8][i];M=[];this.set();say('')},range:1,tick(dt){V.acc=(V.acc||0)+dt*V.rate/1000;while(V.acc>1){V.acc--;const i=rnd(V.n),id=i?'x'+i:'o';send('s'+rnd(9),id,()=>{const n=N[id];if(!n)return;if(n.q.length>=14){n.flash=1;V.drop++;return}hit(id,()=>{n.last=now},230)},{sp:520})}
+  let w=0;for(const k in N)if(N[k].k==='o'&&!N[k].gone)w+=N[k].q.length;if(now-(V.sd||0)>600){V.sd=now;say(V.drop&&w>12?'Overloaded. '+V.drop+' turned away.':w>5?w+' waiting':'Keeping up.')}},b:[]},
+{g:'In practice',h:'What deserves a name?',m:'Your turn',x:'That is the whole design question. If there must be exactly one of it, and it has to remember or decide, it can be an object.',
+ set(){put({o:obj(0,0,118,names[V.nm||0][0])})},b:[],list:1}]
+
+function acts(){const s=CH[cur],a=$('act');a.replaceChildren()
+ if(s.seg){const d=document.createElement('div');d.className='seg';d.setAttribute('role','group');const at=s.segAt?s.segAt():(V.first||0);s.seg.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===at);b.onclick=()=>{s.pick(i);[...d.children].forEach((e,k)=>e.setAttribute('aria-pressed',k===i))};d.append(b)});a.append(d)}
+ if(s.range){const l=document.createElement('label');l.className='rng';l.innerHTML='How busy it gets<input id="rate" type="range" min="1" max="30">';a.append(l);const r=$('rate');r.value=V.rate;r.oninput=()=>{V.rate=+r.value;V.drop=0}}
+ for(const b of s.b){const e=document.createElement('button');e.className='btn'+(b.p?' p':'');e.textContent=typeof b.t==='function'?b.t():b.t;e.onclick=()=>{T=T.filter(t=>!t.demo);if(N.o&&N.o.st==='down')return;s[b.f]()};a.append(e)}
+ if(s.list){const d=document.createElement('div');d.className='pick';names.forEach(([n,t],i)=>{const b=document.createElement('button'),k=document.createElement('code');k.textContent=n;b.append(k,document.createTextNode(t));b.setAttribute('aria-pressed',i===(V.nm||0));b.onclick=()=>{V.nm=i;N.o.name=n;N.o.ripple=1;[...d.children].forEach((e,k)=>e.setAttribute('aria-pressed',k===i))};d.append(b)});a.append(d)}}
+function go(i,focus){i=Math.max(0,Math.min(CH.length-1,i));cur=i;M=[];T=[];V.crowd=0;const s=CH[i];for(const k in N){const n=N[k];n.q=[];n.job=null;n.al=0;n.mem=0;n.disk=0;if(k==='o')n.st='awake'}
+ s.set();$('hd').textContent=s.h;$('tx').textContent=s.x;$('fine').textContent=s.f||'';$('n').textContent=(i+1)+' of '+CH.length;cv.setAttribute('aria-label',s.h+'. '+s.x);say('')
+ for(const e of[$('hd'),$('tx')]){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}acts();$('copy').scrollTop=0
+ document.querySelectorAll('#menu button').forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));[...$('bar').children].forEach((b,k)=>b.className=k<=i?'on':'')
+ $('bk').style.visibility=i?'':'hidden';$('nx').textContent=i===CH.length-1?'Start over':'Next';if(focus)$('hd').focus({preventScroll:true})
+ if(!calm&&(s.go||s.auto)){after(1100,()=>s[s.auto||'go']());T[T.length-1].demo=1}}
+{let g='';$('menu').innerHTML=CH.map((s,i)=>(s.g!==g?`<b>${g=s.g}</b>`:'')+`<button data-i="${i}">${s.m}</button>`).join('');$('bar').innerHTML='<i></i>'.repeat(CH.length)}
+$('menu').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i,1)}
+$('nx').onclick=()=>go(cur===CH.length-1?0:cur+1,1);$('bk').onclick=()=>go(cur-1,1)
+addEventListener('keydown',e=>{if(e.target.matches('input')||e.metaKey||e.altKey||e.ctrlKey)return;if(e.key==='ArrowRight')go(cur+1,1);if(e.key==='ArrowLeft')go(cur-1,1)})
+let sx=null;cv.addEventListener('pointerdown',e=>{sx=e.clientX;touch(e)});cv.addEventListener('pointermove',e=>{if(V.crowd)touch(e)});cv.addEventListener('pointerup',e=>{const d=e.clientX-sx;if(!V.crowd&&Math.abs(d)>60)go(cur+(d<0?1:-1),1);else if(!V.crowd&&Math.abs(d)<10&&CH[cur].go&&!(N.o&&N.o.st==='down')){T=T.filter(t=>!t.demo);CH[cur].go()}})
+function touch(e){if(!V.crowd)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;cells.forEach((p,i)=>{if(Math.hypot(p[0]-x,p[1]-y)<34)awake.set(i,now)})}
+function size(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);S=Math.min(W/520,(H-28)/470,1.45);cells=[];const g=Math.max(9,Math.sqrt(W*H/1500));const nx=Math.floor(W/g),ny=Math.floor(H/g);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)cells.push([(x+.5)*W/nx,(y+.5)*H/ny]);awake.clear()}
+const RO=new ResizeObserver(size);RO.observe(cv);size()
+
+function tick(dt){now+=dt;const e=calm?1:1-Math.exp(-dt/170);la=Math.min(1,la+dt/900);crowd+=((V.crowd?1:0)-crowd)*(1-Math.exp(-dt/380))
+ for(const t of[...T])if(now>=t.at){T.splice(T.indexOf(t),1);t.f()}
+ for(const id in N){const n=N[id],g=n.t;n.x+=(g.x-n.x)*e;n.y+=(g.y-n.y)*e;n.r+=((n.gone?1:g.r)-n.r)*e;n.a+=((n.gone?0:1)-n.a)*e;n.flash=Math.max(0,n.flash-dt/600);n.ripple=n.ripple?Math.max(0,n.ripple-dt/900):0;n.f=(n.f??1)+((n.st==='awake'?1:0)-(n.f??1))*(1-Math.exp(-dt/140));if(n.gone&&n.a<.02){delete N[id];continue}
+  if(n.k!=='o')continue;if(n.st==='down'&&now>n.up)wakeUp(n)
+  if(n.al&&now>=n.al){n.al=0;if(n.st!=='awake')wakeUp(n);n.ripple=1;n.ring&&n.ring()}
+  if(n.st==='down')continue
+  if(!n.job&&n.q.length){if(n.st==='sleep'){wakeUp(n);say('Awake again.')}n.job={...n.q.shift(),t:0};n.last=now}
+  if(n.job){n.job.t+=dt;if(n.job.t>=n.job.w){const f=n.job.f;n.job=null;n.last=now;f&&f()}}
+  if(n.st==='awake'&&!n.job&&!n.al&&!V.busy&&now-n.last>6500&&!CH[cur].list&&cur!==3)nap(id)}
+ for(const m of[...M]){m.p+=calm?1:dt/m.sp;if(m.p>=1){const i=M.indexOf(m);if(i>=0){M.splice(i,1);if(m.f&&N[m.b]&&!N[m.b].gone)m.f()}}}
+ const s=CH[cur];s.tick&&s.tick(dt)}
+function pos(m,p){const a=N[m.a],b=N[m.b];if(!a||!b)return;const x1=X(a.x),y1=Y(a.y),x2=X(b.x),y2=Y(b.y),d=Math.hypot(x2-x1,y2-y1)||1,u=(x2-x1)/d,v=(y2-y1)/d,q=p<.5?2*p*p:1-(2-2*p)**2/2,ra=(a.k==='d'?0:a.r*S*.9),rb=(b.k==='d'?0:b.r*S*.9),l=ra+(d-ra-rb)*q,h=Math.sin(Math.PI*q)*m.bend;return[x1+u*l-v*h,y1+v*l+u*h]}
+const circ=(x,y,r)=>{c.beginPath();c.arc(x,y,Math.max(.1,r),0,7)}
+const text=(t,x,y,col,f,al='center')=>{c.font=f;c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(t,x,y)}
+function draw(){c.clearRect(0,0,W,H)
+ if(crowd>.02){const mid=cells.length>>1;for(const[i,t]of awake)if(now-t>2600)awake.delete(i);if(V.crowd&&!calm&&now>(V.pulse||0)){V.pulse=now+70;awake.set(rnd(cells.length),now)}
+  c.lineWidth=1;cells.forEach(([x,y],i)=>{const d=Math.hypot(x-W/2,y-H/2)/Math.hypot(W/2,H/2),k=Math.max(0,Math.min(1,crowd*1.8-d*.8));if(k<.02)return;const w=awake.get(i),v=w===undefined?0:Math.min(1,(now-w)/120)*Math.min(1,(2600-(now-w))/900);c.globalAlpha=k;const r=Math.max(2,W/200)*(.86+v*.75);circ(x,y,Math.min(r,4.6));if(v>.02){c.globalAlpha=k*v;c.fillStyle=C.ink;c.fill();c.globalAlpha=k*(1-v)}c.strokeStyle=C.ring;c.stroke()});if(V.crowd&&now-(V.sd||0)>500){V.sd=now;say(cells.length.toLocaleString('en')+' objects, '+awake.size+' awake')}}
+ c.lineWidth=1;c.strokeStyle=C.ring;for(const[a,b]of L){const p=N[a],q=N[b];if(!p||!q)continue;const down=(p.st==='down'||q.st==='down')&&(p.k==='d'||q.k==='d');c.globalAlpha=la*Math.min(p.a,q.a)*(down?.15:1);c.beginPath();c.moveTo(X(p.x),Y(p.y));c.lineTo(X(q.x),Y(q.y));c.stroke()}
+ for(const id in N){const n=N[id],x=X(n.x),y=Y(n.y),r=n.r*S;c.globalAlpha=n.a
+  if(n.k==='d'){const rr=Math.max(4,n.r*S*.9);circ(x,y,rr);c.fillStyle=C.mid;c.fill();if(n.name){const o={t:[0,-rr-12],b:[0,rr+12],l:[-rr-8,0,'right'],r:[rr+8,0,'left']}[n.side||'b'];text(n.name,x+o[0],y+o[1],C.mid,'500 13px '+SANS,o[2])}continue}
+  if(n.k==='b'){c.font='500 14px '+SANS;const w=c.measureText(n.name).width+28;c.beginPath();c.roundRect(x-w/2,y-19,w,38,10);c.fillStyle=C.bg;c.fill();c.lineWidth=1;c.strokeStyle=C.ring;c.stroke();text(n.name,x,y+.5,C.ink,'500 14px '+SANS);continue}
+  if(n.ripple){circ(x,y,r+(1-n.ripple)*34);c.globalAlpha=n.a*n.ripple*.35;c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();c.globalAlpha=n.a}
+  const j=n.st==='down'&&!calm?Math.sin(now/18)*3*n.flash:0,cx=x+j;circ(cx,y,r);c.fillStyle=C.sub;c.fill();c.globalAlpha=n.a*n.f;c.fillStyle=C.ink;c.fill();c.globalAlpha=n.a*(1-n.f*.999);c.strokeStyle=n.st==='down'?C.red:C.ring;c.lineWidth=1.5;c.setLineDash(n.st==='down'?[5,5]:[]);c.stroke();c.setLineDash([]);c.globalAlpha=n.a
+  if(n.flash&&n.st!=='down'){circ(cx,y,r+3);c.globalAlpha=n.a*n.flash;c.strokeStyle=C.red;c.lineWidth=3;c.stroke();c.globalAlpha=n.a}
+  if(n.job&&r>14){c.beginPath();c.arc(cx,y,r+5,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,n.job.t/n.job.w));c.strokeStyle=C.blue;c.lineWidth=3;c.lineCap='round';c.stroke()}
+  if(n.al){const p=1-(n.al-now)/(n.al-n.al0),a=-Math.PI/2+Math.PI*2*p;c.beginPath();c.arc(cx,y,r+13,-Math.PI/2,-Math.PI/2+Math.PI*2);c.strokeStyle=C.soft;c.lineWidth=3;c.stroke();c.beginPath();c.arc(cx,y,r+13,-Math.PI/2,a);c.strokeStyle=C.ink;c.lineCap='round';c.stroke();circ(cx+Math.cos(a)*(r+13),y+Math.sin(a)*(r+13),5);c.fillStyle=C.ink;c.fill()}
+  n.q.forEach((_,i)=>{const R=r+20+Math.floor(i/24)*13,a=-Math.PI/2+i*(14/R)+(calm?0:now/2600);circ(cx+Math.cos(a)*R,y+Math.sin(a)*R,4.5);c.fillStyle=C.blue;c.fill()})
+  if(r<20)continue
+  const tc=n.f>.5?C.inv:n.st==='down'?C.red:C.mid,big=r>70,fs=Math.max(12,Math.min(17,r*.19));let nm=n.name;c.font='500 '+fs+'px '+MONO;const fit=c.measureText(nm).width<r*1.8
+  if(!fit)text(nm,cx,y+r+(n.al?30:18),C.ink,'500 13px '+MONO);const lab=n.st==='down'?'crashed':n.st==='sleep'?'asleep':''
+  if(big&&!CH[cur].list&&cur!==3){if(fit)text(nm,cx,y-r*.42,tc,'500 '+fs+'px '+MONO);if(lab)text(lab,cx,y-r*.42+fs+5,tc,'400 13px '+SANS);[['Memory',n.mem],['Disk',n.disk]].forEach(([t,v],k)=>{const yy=y+r*(.12+k*.34),n2=Math.min(v,r>95?8:5);text(t,cx-r*.08,yy,tc,'400 13px '+SANS,'right');for(let i=0;i<n2;i++){c.beginPath();c.roundRect(cx+r*.04+i*9,yy-5,6,10,2);c.fillStyle=k?C.blue:tc;c.fill()}if(!v)text('empty',cx+r*.04,yy,tc,'400 13px '+SANS,'left');else if(v>n2)text('+'+(v-n2),cx+r*.04+n2*9+2,yy,tc,'400 12px '+SANS,'left')})}
+  else{if(fit)text(nm,cx,y-(lab||n.disk?8:0),tc,'500 '+fs+'px '+MONO);const s=lab||(n.disk&&cur!==3?n.disk+' saved':'');if(s)text(s,cx,y+(fit?10:0),tc,'400 12px '+SANS)}}
+ c.globalAlpha=1;for(const m of M){const p=pos(m,Math.min(1,m.p));if(!p)continue;for(let k=5;k>0;k--){const q=pos(m,Math.max(0,m.p-k*.028));c.globalAlpha=.09*(6-k);circ(q[0],q[1],(m.big?9:5.5)*(1-k*.1));c.fillStyle=C[m.c];c.fill()}c.globalAlpha=1;circ(p[0],p[1],m.big?10:6);c.fillStyle=C[m.c];c.fill()}}
+let last=performance.now();const h=window.claude?.hot;h?.snapshot?.(()=>({cur,p:V.p,n:V.n,rate:V.rate}))
+const boot=d=>{if(d&&d.cur!=null){V.p=d.p;V.n=d.n;V.rate=d.rate;go(d.cur)}else if(!sc)go(0);sc=1}
+h?.ready?h.ready(boot):boot(h?.data)
+window.__t=ms=>{for(let i=0;i<ms/16;i++)tick(16);draw()}
+requestAnimationFrame(function f(t){if(!window.__stop){tick(Math.min(50,Math.max(0,t-last)));draw()}last=t;requestAnimationFrame(f)})
+}
+</script></body></html>

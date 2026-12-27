@@ -2,6 +2,10 @@
 
 27 December 2026 · Research for [Durable Objects Lab](../../README.md) · [Experiment designs and evaluation](EXPERIMENTS.md)
 
+[What should follow you to the next machine?](CONTINUITY.md) Try unplugging the same phone as a remote, a keyboard and the only audio player. The [six proposed cases](CONTINUITY-CASES.json) also cover stale commands, replacement hardware and project recovery.
+
+For the history behind these patterns, see [What can disappear while the name stays?](HISTORY.md) and [six experiments with a replay check](HISTORY-EXPERIMENTS.md). Start by rewinding Ada’s ninth request. First revoke her grant from a saved snapshot. Then replay the original intentions under a different ownership policy.
+
 Try guessing how many object identities sit behind five inboxes, two screens and one song. You can get five inboxes from one notification hub, several competing controllers in one room, and an entire audience from a timestamp.
 
 ## How to read the evidence
@@ -75,3 +79,9 @@ These are project descriptions, not verified substitutes. Ask what each system p
 | [superdurable/dex](https://github.com/superdurable/dex) | Durable workflow execution. Investigate what resumes at a step boundary and what requires a separate idempotency guarantee. |
 
 None of these descriptions establishes that every system uses only a bucket. For the narrower workerd claim, consult [the runtime configuration](https://github.com/cloudflare/workerd/blob/main/src/workerd/server/workerd.capnp). Keep [Cloudflare WebSocket hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/), [billing](https://developers.cloudflare.com/durable-objects/platform/pricing/) and [application ownership](https://developers.cloudflare.com/durable-objects/best-practices/architecture-guidance/) separate.
+
+## Homepage study
+
+[Homepage](HOMEPAGE.md) · [Give me a body](INVERTED-OBJECTS.md) · [Mission 03 for T3](T3-MISSION-03.md)
+
+Keep the radio and swap its speaker. Keep the speaker and swap the application. Explore twelve examples, including a red button that changes jobs halfway through a gesture.
