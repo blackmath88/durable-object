@@ -1,6 +1,6 @@
 # Homepage proposal · What survives when you unplug the phone?
 
-Discussion draft for T3. [Continuity](CONTINUITY.md) · [Synthetic cases](CONTINUITY-CASES.json) · [Field guide](FIELD-GUIDE.md)
+[Full T3 assignment](T3-MISSION-03.md) · [Twelve inverted objects](INVERTED-OBJECTS.md) · [Continuity](CONTINUITY.md) · [Synthetic cases](CONTINUITY-CASES.json) · [Field guide](FIELD-GUIDE.md)
 
 ## The first ten seconds
 
@@ -14,9 +14,9 @@ Start with the phone as a remote. Its line disappears. The player keeps time. Le
 | Keyboard | Its chord ends, the loop continues | Another player’s notes remain |
 | Only player | All sound stops | The arrangement can be restored silently. Start is explicit |
 
-Place the explanation after the first action. “Evening set remembers the arrangement. The player makes the sound.” Then ask **What deserves its own name?** Lead into the lab’s room versus speaker replay. A digital twin is one possible answer. The set itself is another.
+Place the explanation after the first action. “Evening set remembers the arrangement. The player makes the sound.” Then ask **What deserves its own name?** Let the equipment fade until only the named set remains. Introduce Radio as the next named example on the same stage. Let the visitor change the hardware around it, then keep the hardware and change the application. Try the red button handoff before the room versus speaker replay. A digital twin is one possible answer. The set itself is another.
 
-## T3 brief · proposed scope
+## Integration notes
 
 Work in blackmath88/durable-object. Inspect AGENTS.md if present, current branches, PRs and deployed previews. Record source SHAs and adapt to newer work. Keep the following responsibilities separate.
 
@@ -25,7 +25,7 @@ Work in blackmath88/durable-object. Inspect AGENTS.md if present, current branch
 - Open and interact with all three studies before editing. Use $refine-ui. Build the homepage in HTML, CSS and JavaScript. Start with the original stage geometry, type, spacing and controls. Keep the pale field, quiet left navigation and short right-hand lesson. Avoid a marketing hero, feature tiles and dashboards.
 - Follow the meaning of every mark. Filled circle awake, outline asleep, permanent nameplate, blue for messages and saved state, red for refusal or failure. A disconnected phone does not imply the object slept. Use text as well as colour. Messages travel continuously behind the Worker. Keep labels legible. Provide pause, replay, reduced motion and a readable static final state.
 - Make the three outcomes above executable through deterministic events. Preserve one world across the scene, caption and optional evidence. Distinguish the simulator’s view of the player from the coordinator’s last report, which can be stale. Use only synthetic data. Audio is optional and requires explicit user action. Never infer audibility from an acknowledgement.
-- Add quiet Story, Atlas and Code navigation. Keep the current example when a real mapping exists. Otherwise label the related study and provide a return to the exact previous scene. Do not invent matching source lines. Distinguish illustration, simulation and source example. Reuse the existing studies for deeper exploration. Limit bespoke work to this opening and the transition into the existing boundary replay.
+- Add quiet Story, Atlas, Code and Lab navigation. Keep the current example when a real mapping exists. Otherwise label the related study and provide a return to the exact previous scene. Do not invent matching source lines. Distinguish illustration, simulation and source example. Reuse the existing studies for deeper exploration. Add the twelve examples as a new Atlas collection with two playable cases and ten predictions. Follow the full assignment for scope.
 - Let visitors compare request nine under room and speaker ownership. Keep Ada in Kitchen borrowing the Studio speaker. Both runs have four owners. Show who sees the change from the execution trace. Ask the visitor to predict before replay. Keep the answer out of the first frame.
 
 ## Review before handoff
