@@ -116,6 +116,10 @@ try {
     for (const id of ["down", "shutter", "up"]) await act(id);
     await say(/Refused/);
     assert.equal((await check()).frames, 0);
+    await act("down");
+    await act("up");
+    await say(/current grant/);
+    assert.equal((await check()).frames, 0);
     for (const id of ["authorise", "down", "up"]) await act(id);
     await say(/One fictional frame/);
     await act("owners");

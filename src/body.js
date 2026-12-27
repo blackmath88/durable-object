@@ -189,6 +189,7 @@ export function bodyStep(w, { action, choice }, emit) {
         );
         break;
       }
+      if (s.report) s.report.stale = true;
       s.desired = value();
       s.cutaway[s.unit] = s.desired;
       s.gain = Math.min(70, s.limits[s.unit]);
@@ -213,7 +214,7 @@ export function bodyStep(w, { action, choice }, emit) {
       );
       break;
     case "remove":
-      s.delayed = s.report;
+      s.delayed = { ...s.report };
       s.last = { ...s.report, stale: true };
       bind(null);
       event(
@@ -320,7 +321,7 @@ export function bodyStep(w, { action, choice }, emit) {
       );
       break;
     case "authorise":
-      s.camera = grant("booth", "expose");
+      s.camera = { ...grant("booth", "expose"), issued: t };
       event("permit", "The booth now permits a frame. Try a new press.");
       break;
     case "up": {
@@ -336,7 +337,8 @@ export function bodyStep(w, { action, choice }, emit) {
         (held.generation !== s.generation ||
           held.owner !== s.name ||
           !valid(s.grant, "button", "release") ||
-          !valid(s.camera, "booth", "expose"))
+          !valid(s.camera, "booth", "expose") ||
+          held.at < s.camera.issued)
       ) {
         event(
           "refuse",

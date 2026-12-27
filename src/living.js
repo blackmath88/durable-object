@@ -180,8 +180,12 @@ function render() {
   trace = {
     coordinator:
       s &&
-      Object.fromEntries(Object.entries(s).filter(([k]) => k !== "cutaway")),
-    simulatorOnly: s?.cutaway,
+      Object.fromEntries(
+        Object.entries(s).filter(
+          ([k]) => !["cutaway", "gain", "delayed"].includes(k),
+        ),
+      ),
+    simulatorOnly: { ...s?.cutaway, gain: s?.gain, inTransit: s?.delayed },
     events: world.events,
   };
   const primary = (id, label) => button(id, label, true);
@@ -213,18 +217,20 @@ function render() {
     if (s.role !== "Remote" && action !== "strip")
       act += button("reset", "Reset story");
   } else if (scene === "body" || scene === "swap") {
-    const output = s.report?.output;
+    const output = s.report?.stale
+      ? s.report.output + " (stale)"
+      : s.report?.output;
     say =
       "Saved · " +
       dials[s.name][s.settings[s.name]] +
       (s.unit
-        ? "   /   " + s.unit + " reports " + (output || "unknown")
+        ? "   /   " + s.unit + (output ? " reports " + output : " · unknown")
         : s.last
           ? "   /   A · stale"
           : "");
     if (scene === "body") {
       title =
-        n < 5
+        n < 7
           ? "Give me a body."
           : n <= 8
             ? "Take the speaker away."
@@ -290,13 +296,15 @@ function render() {
           ? primary("shutter", "Switch to shutter")
           : primary("up", "Release");
     else if (s.name === "Shutter" && !s.camera)
-      act = primary("authorise", "Authorise the booth");
+      act =
+        primary("authorise", "Authorise the booth") +
+        button("down", "Try without permission");
     else
       act = primary(
         "down",
         s.name === "Drum" ? "Press & keep down" : "Press again",
       );
-    if (s.name === "Drum")
+    if (s.name === "Drum" && !s.held)
       fine = "Hold the red circle through the switch, or use the steps below.";
   } else if (scene === "owners") {
     title = "What deserves its own name?";
@@ -307,7 +315,8 @@ function render() {
     const seen = events
       .filter((e) => e.operation === "observe")
       .map((e) => e.person);
-    const key = events.find((e) => e.operation === "save")?.key;
+    const saved = events.find((e) => e.operation === "save");
+    const key = saved?.key;
     s = { keys: Object.keys(world.owners), policy, key, seen };
     trace = { ...s, events, speaker: world.speakers.S2 };
     say =
@@ -318,7 +327,9 @@ function render() {
       world.speakers.S2.reported.station;
     copy = done
       ? key +
-        " saved Jazz. " +
+        " saved " +
+        saved.after.station +
+        ". " +
         seen.join(" and ") +
         " saw the change. The Studio speaker reports " +
         world.speakers.S2.reported.station +
@@ -469,7 +480,8 @@ document.addEventListener("click", (e) => {
   perform(id);
   if (id !== "inspect" && !$("app").hidden) {
     const next =
-      document.querySelector('#act [data-do="' + id + '"]') ||
+      (!roles.includes(id) &&
+        document.querySelector('#act [data-do="' + id + '"]')) ||
       document.querySelector("#act .p,#act button");
     next?.focus({ preventScroll: true });
     if (next?.getBoundingClientRect().bottom > innerHeight)
