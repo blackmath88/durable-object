@@ -129,6 +129,14 @@ function act(commands) {
       "dropped",
     ].includes(e.operation),
   );
+  if (recent.at(-1)?.operation === "denied") {
+    const refusal = recent.at(-1);
+    feedback =
+      refusal.source +
+      " refused the request · " +
+      refusal.reason +
+      ". No owner contacted. Saved state unchanged.";
+  }
   if (!feedback)
     feedback = (important.length ? important : recent)
       .map(
@@ -144,6 +152,7 @@ function act(commands) {
       .join(" / ");
   request = (recent.findLast((e) => e.operation === "save") ?? w.events.at(-1))
     ?.request;
+  if (!feedback) feedback = "No delivery due at tick " + w.time;
   mode = "Request";
 }
 function controls() {
@@ -283,12 +292,13 @@ function render(focus) {
     inspect(w, entity, request, mode) +
     "</article>" +
     (evidence ? physical(w, entity) : "");
+  $("announcer").textContent = feedback;
   if (focus === "next" && !$("next")) focus = "reset";
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
 main.onclick = (e) => {
   const id = e.target.id;
-  if (id === "carry") {
+  if (id === "carry" && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
     carry = true;
     return;
   }
@@ -316,8 +326,14 @@ main.onchange = (e) => {
   if (id === "entity") entity = value;
   if (id === "mode") mode = value;
   if (id === "request") request = value;
-  if (id === "policy") policy = value;
-  if (id === "place") place = value;
+  if (id === "policy") {
+    policy = value;
+    feedback = "Selected " + policy + ". Replay to apply.";
+  }
+  if (id === "place") {
+    place = value;
+    feedback = "Selected " + place + ". Replay to apply.";
+  }
   render(id);
 };
 window.onhashchange = () => {

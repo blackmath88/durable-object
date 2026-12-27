@@ -232,6 +232,7 @@ export function dispatch(previous, command) {
       if (s.online) deliver("S1");
       break;
     case "stale": {
+      // Inject a deliberately invalid report, even if that target was never sent.
       const old = w.events.findLast(
         (e) =>
           e.operation === "target" &&
@@ -242,10 +243,21 @@ export function dispatch(previous, command) {
         emit("unavailable", "test harness", "gateway", {
           reason: "need two targets",
         });
-      else report("S1", old.after);
+      else {
+        emit("inject stale report", "test harness", "S1", {
+          target: old.after,
+        });
+        report("S1", old.after);
+      }
       break;
     }
     case "chime":
+      if (!p.connected || !p.write) {
+        emit("denied", p.handler, p.remote, {
+          reason: p.connected ? "write revoked" : "disconnected",
+        });
+        break;
+      }
       if (!s.online) {
         emit("unavailable", "gateway", "outbox", { reason: "offline" });
         break;
@@ -280,6 +292,14 @@ export function dispatch(previous, command) {
         emit("denied", p.handler, p.remote, { reason: "no access" });
         break;
       }
+      emit("contact", p.handler, key, {
+        key,
+        origin: p.origin,
+        worker: p.origin,
+        location: place,
+        storage: key,
+        remote: p.origin !== place,
+      });
       const revision = activate(key).saved.revision;
       emit("await external", key, "forecast", { revision });
       receive({ actor: 1, speaker: w.clients[1].speaker, station: "Folk" });

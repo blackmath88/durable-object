@@ -249,9 +249,9 @@ export function inspect(w, id, request, mode) {
             offline: Object.keys(w.speakers).filter(
               (k) => !w.speakers[k].online,
             ),
-            pending: Object.values(w.speakers)
-              .filter((s) => s.desired.revision !== s.reported.revision)
-              .map((s) => s.desired),
+            pending: Object.entries(w.speakers)
+              .filter(([, s]) => s.desired.revision !== s.reported.revision)
+              .map(([id, s]) => ({ id, target: s.desired })),
             mission: w.job,
             tickets: w.tickets,
             restricted: w.clients.filter((p) => !p.connected || !p.write),

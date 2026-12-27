@@ -156,3 +156,51 @@ test("local reservation and external await have different boundaries", () => {
   assert.equal(count(play({ type: "tickets", split: true }), "reserve"), 2);
   assert.equal(count(play("async"), "reject snapshot"), 1);
 });
+test("in-flight address stays fixed, current permission is enforced for every dial and bell", () => {
+  const change = { type: "move", actor: 0, room: "Studio" };
+  const w = play({ ...a, delay: 2 }, change, { type: "advance", by: 2 });
+  assert.equal(w.owners[k].saved.station, "Jazz");
+  assert.equal(w.speakers.S2.desired.revision, 0);
+  const restricted = play(
+    { type: "permission", allow: false },
+    "chime",
+    "async",
+    a,
+  );
+  assert.equal(count(restricted, "denied"), 3);
+  assert.deepEqual(restricted.owners, {});
+  assert.deepEqual(restricted.speakers, createWorld().speakers);
+});
+test("mission restart clears status, invalid retries cannot invent bruh receipts", () => {
+  const w = play("start", "retry", "replace", "retry", "old");
+  assert.equal(
+    w.events.filter((e) => e.operation === "reply").at(-1).source,
+    "linuc",
+  );
+  assert.equal(w.job.status, "running");
+  assert.deepEqual(createWorld(w.config).job, {
+    epoch: 0,
+    starts: [],
+    status: "idle",
+  });
+  assert.equal(count(play("retry"), "reply"), 0);
+});
+test("eviction is idempotent and changing Studio cannot wake Kitchen", () => {
+  const w = play(
+    a,
+    "evict",
+    "evict",
+    { type: "move", room: "Studio", actor: 1 },
+    b,
+  );
+  assert.equal(count(w, "evict"), 1);
+  assert.equal(w.owners[k].memory, null);
+  assert.equal(w.owners[k].saved.station, "Jazz");
+});
+test("repeated offline and reconnection actions preserve device evidence", () => {
+  const w = play("offline", a, "offline", b, "online", "online", "offline");
+  assert.equal(count(w, "acknowledge"), 1);
+  assert.deepEqual(w.speakers.S1.reported, w.speakers.S1.desired);
+  assert.equal(w.speakers.S1.online, false);
+  assert.equal(count(play("online"), "acknowledge"), 0);
+});
