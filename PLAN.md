@@ -39,6 +39,10 @@ Use synthetic devices first. Separate desired state from one-shot commands. Give
 
 Compare managed execution with a local runtime and then an isolated bucket-backed workerd cluster. Show routing, leader recovery and storage separately. Measure latency and failures on synthetic traffic. Keep credentials server-side. Explore Alchemy Domain mapping only after the plain objects are understandable. Port to Effect UI once the HTML interactions are stable, retaining the original for visual comparison.
 
+## 06 · What can disappear while the name stays?
+
+Use the [historical study](docs/research/HISTORY.md) and [six experiment specifications](docs/research/HISTORY-EXPERIMENTS.md) inside the existing lessons. Start by rewinding Ada’s ninth request. Compare revoking her grant from the same snapshot with replaying the original intentions under a different ownership policy. Next contrast reactivation with supervision. Keep all branches synthetic and preserve the same circle across transitions.
+
 ## Reading
 
 - [MCP Lab genesis](https://github.com/blackmath88/mcp/blob/main/GENESIS.md)
