@@ -79,3 +79,7 @@ These are project descriptions, not verified substitutes. Ask what each system p
 | [superdurable/dex](https://github.com/superdurable/dex) | Durable workflow execution. Investigate what resumes at a step boundary and what requires a separate idempotency guarantee. |
 
 None of these descriptions establishes that every system uses only a bucket. For the narrower workerd claim, consult [the runtime configuration](https://github.com/cloudflare/workerd/blob/main/src/workerd/server/workerd.capnp). Keep [Cloudflare WebSocket hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/), [billing](https://developers.cloudflare.com/durable-objects/platform/pricing/) and [application ownership](https://developers.cloudflare.com/durable-objects/best-practices/architecture-guidance/) separate.
+
+## Homepage study
+
+[Propose an interactive homepage using Claude’s three HTML studies](HOMEPAGE.md). A discussion draft for T3.
