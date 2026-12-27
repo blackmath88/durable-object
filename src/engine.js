@@ -69,9 +69,9 @@ export function dispatch(previous, command) {
     emit("set station", t.key, id, { target: t });
     report(id, t);
   }
-  function receive({ actor, speaker, station, read }) {
+  function receive({ actor, speaker, station, read, room }) {
     const p = w.clients[actor],
-      key = address(policy, p, speaker);
+      key = address(policy, { ...p, room: room ?? p.room }, speaker);
     emit("request", p.remote, p.handler, {
       actor: p.name,
       key,
@@ -170,6 +170,7 @@ export function dispatch(previous, command) {
       )
         throw Error("Invalid request");
       const body = {
+        room: p.room,
         actor,
         speaker,
         station: station ?? null,
