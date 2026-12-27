@@ -82,4 +82,6 @@ None of these descriptions establishes that every system uses only a bucket. For
 
 ## Homepage study
 
-[Propose an interactive homepage using Claude’s three HTML studies](HOMEPAGE.md). A discussion draft for T3.
+[Homepage](HOMEPAGE.md) · [Give me a body](INVERTED-OBJECTS.md) · [Mission 03 for T3](T3-MISSION-03.md)
+
+Keep the radio and swap its speaker. Keep the speaker and swap the application. Explore twelve examples, including a red button that changes jobs halfway through a gesture.
