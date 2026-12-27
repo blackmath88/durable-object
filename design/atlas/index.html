@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durable Objects atlas</title>
+<meta name="claude:search" content="An interactive atlas of Cloudflare Durable Objects. One black circle sits in the middle of a map, with seven abilities around it and eighteen playable use cases around those, such as live rooms, ticket sales, auctions and AI agents. Neutral, black and white with one blue. Also a visual concept, knowledge map or animated explainer library.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--sub:light-dark(#f9f9f9,#161616);--ink:light-dark(#0d0d0d,#fff);--inv:light-dark(#fff,#0d0d0d);--mid:light-dark(#5d5d5d,#afafaf);--dim:light-dark(#767676,#8f8f8f);--ring:light-dark(#b9b9b9,#4f4f4f);--soft:light-dark(#ededed,#282828);--line:light-dark(#0000001a,#ffffff1f);--blue:light-dark(#0285ff,#339cff);--red:light-dark(#e02e2a,#ff6764);--lift:light-dark(#fff,#414141);--ease:cubic-bezier(.19,1,.22,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 ui-sans-serif,-apple-system,system-ui,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+code,.mono{font:500 14px/20px ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}h1{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.seg{display:flex;background:var(--soft);border-radius:99px;padding:2px}.seg button{min-height:40px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mid)}.seg button[aria-pressed=true]{background:var(--lift);color:var(--ink);box-shadow:0 1px 3px #0002}
+#stage{position:relative;margin:0 0 12px 12px;border:1px solid var(--line);border-radius:16px;background:var(--sub);overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}
+#side{overflow-y:auto;padding:12px 24px 40px 28px}
+h2{font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 10px;outline:none}h3{font-size:14px;font-weight:500;color:var(--dim);margin:26px 0 6px}h2:focus-visible{outline:none}.lead{color:var(--mid);max-width:52ch}ul.lead li{margin-bottom:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:99px;font-size:15px;font-weight:500;background:var(--soft)}.btn:active{transform:scale(.97)}.p{background:var(--ink);color:var(--inv)}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:500;border:1px solid var(--line)}.chip[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:transparent}
+#list button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;align-items:center;border-bottom:1px solid var(--line);font-weight:500;font-size:15px}#list code{color:var(--dim);font-weight:400;flex:none}#list button:hover{color:var(--blue)}
+#beats button{display:block;width:100%;padding:7px 0 7px 20px;color:var(--dim);position:relative;transition:color .3s}#beats button::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:9px;box-shadow:inset 0 0 0 1.5px var(--ring)}#beats .done::before{background:var(--ring)}#beats [aria-current]{color:var(--ink)}#beats [aria-current]::before{background:var(--blue);box-shadow:none}
+#alt{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--sub);border:1px solid var(--line);font-size:15px}#alt:empty{display:none}
+dl{display:grid;grid-template-columns:112px minmax(0,1fr);border-top:1px solid var(--line);font-size:15px;margin-top:22px}dt,dd{padding:9px 0;border-bottom:1px solid var(--line)}dt{color:var(--dim)}
+pre{overflow-x:auto;margin:10px 0 0;padding:14px;border-radius:12px;background:var(--sub);border:1px solid var(--line);font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:24px}.small{font-size:14px;color:var(--dim);margin-top:18px}
+@media(max-width:760px){#app{grid-template:auto min(43%,390px) minmax(0,1fr)/minmax(0,1fr)}header{padding:6px 12px 6px 16px}#stage{margin:0;border-width:1px 0;border-radius:0}#side{padding:12px 18px calc(28px + env(safe-area-inset-bottom,0px))}h2{font-size:25px;line-height:30px}}
+</style>
+<div id="app"><header><h1>Durable Objects atlas</h1><div class="seg" role="group" aria-label="View"><button id="tmap">Map</button><button id="tlang">Language</button></div></header>
+<main id="stage"><canvas id="cv" role="img"></canvas></main><section id="side"></section></div>
+<script>
+{
+/* ---------- the knowledge ---------- */
+const POW={name:['A name','One object per name, reachable from anywhere.'],one:['One at a time','Requests line up. No two decisions overlap.'],disk:['A disk','A private database that survives crashes and sleep.'],alarm:['An alarm','It can wake itself at a set time.'],line:['Open lines','People stay connected and hear changes at once.'],sleep:['Sleep','Idle objects leave memory and stop costing compute time.'],many:['Many of them','Split work or people across as many names as you need.']}
+const FAM={together:'Being together',decide:'Deciding fairly',time:'Keeping time',work:'Finishing work',flow:'Handling floods',own:'Having a world of its own'}
+const o=(x,y,r,name,e={})=>({k:'o',x,y,r,name,...e}),d=(x,y,name='',side='b',e={})=>({k:'d',x,y,r:7,name,side,...e}),b=(x,y,name)=>({k:'b',x,y,r:26,name}),inn=(x,y,r,name)=>({k:'n',x,y,r,name})
+const ring=(names,R,cx=0,cy=0)=>Object.fromEntries(names.map((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/names.length,x=Math.cos(a),y=Math.sin(a);return['p'+i,d(cx+x*R,cy+y*R,t,Math.abs(y)<.3?(x<0?'l':'r'):y>0?'b':'t')]}))
+const col=(names,x=-190,gap=88,cy=0)=>Object.fromEntries(names.map((t,i)=>['p'+i,d(x,cy+(i-(names.length-1)/2)*gap,t)]))
+const to=(n,t='o')=>Array.from({length:n},(_,i)=>['p'+i,t]),R=n=>[...Array(n).keys()]
+
+const SC={
+name:{pw:'name',h:'A name',set:()=>[{o:o(100,-90,58,'room/42'),q:o(100,95,46,'room/43',{st:'sleep'}),...col(['Basel','Tokyo','São Paulo','Nairobi'])},to(4)],beats:[
+ ['Four people in four cities use the same name.',async x=>x.all(R(4).map(i=>x.send('p'+i,'o',{save:1,ms:800+i*150})))],
+ ['They all reach the same object. There is no second copy.',async x=>{x.glow('o');await x.wait(900)}],
+ ['A different name is a different object. You never create it first, you just call it.',async x=>{x.link('p1','q');await x.send('p1','q',{save:1})}]]},
+one:{pw:'one',h:'One at a time',set:()=>[{o:o(0,0,66,'counter/visits',{face:{v:'0'}}),...ring(R(12).map(()=>''),188)},[]],beats:[
+ ['Twelve requests arrive in the same second.',async x=>{x.S.n=0;x.S.p=x.all(R(12).map(i=>x.send('p'+i,'o',{ms:600+i*25,work:330}).then(()=>x.face('o',{v:String(++x.S.n)}))));await x.wait(1100)}],
+ ['They wait in line. The object finishes one before it starts the next.',async x=>{await x.S.p}],
+ ['Twelve went in and it counted twelve. Nobody worked from an old number.',async x=>{x.glow('o');await x.wait(600)}]]},
+disk:{pw:'disk',h:'A disk',set:()=>[{o:o(30,0,108,'room/42'),p0:d(-200,0,'You')},to(1)],beats:[
+ ['What you send is held in memory and written to disk.',async x=>{for(const _ of R(3))await x.send('p0','o',{save:1,ms:450,work:180})}],
+ ['Then it crashes. Memory is empty at once.',async x=>{x.crash('o',1900);await x.wait(1700)}],
+ ['It comes back under the same name. The disk is as it was.',async x=>{await x.wait(700);x.glow('o');await x.wait(900)}]]},
+alarm:{pw:'alarm',h:'An alarm',set:()=>[{o:o(0,-25,72,'reminder/ada'),p0:d(0,165,'Ada')},to(1)],beats:[
+ ['Ada asks to be reminded.',async x=>x.send('p0','o',{save:1})],
+ ['The object sets an alarm and goes to sleep. Nothing runs.',async x=>{x.S.a=x.alarm('o',4200);await x.wait(500);x.sleep('o');await x.wait(1800)}],
+ ['The alarm wakes it. Nobody had to call.',async x=>{await x.S.a;await x.send('o','p0',{t:'It\'s time'})}]]},
+line:{pw:'line',h:'Open lines',set:()=>[{o:o(0,0,58,'room/42'),...ring(['Ada','Ben','Cleo','Dan','Eva'],166)},[]],beats:[
+ ['Each person knocks once, and then the line stays open.',async x=>{for(const i of R(5)){await x.send('p'+i,'o',{ms:380,work:60});x.link('p'+i,'o')}}],
+ ['Now news travels both ways, without asking again and again.',async x=>{await x.send('p2','o',{save:1});await x.all(R(5).map(i=>x.send('o','p'+i)))}]]},
+sleep:{pw:'sleep',h:'Sleep',set:()=>[{o:o(0,0,64,'room/42',{mem:3,disk:3}),...ring(['Ada','Ben','Cleo','Dan'],170)},to(4)],beats:[
+ ['It goes quiet. The object leaves memory, but the lines stay open.',async x=>{await x.wait(700);x.sleep('o');await x.wait(1700)}],
+ ['One message wakes it. It reads what it needs from disk.',async x=>x.send('p1','o',{save:1,work:500})],
+ ['Everyone hears it. They never noticed the nap.',async x=>x.all(R(4).map(i=>x.send('o','p'+i)))]]},
+many:{pw:'many',h:'Many of them',set:()=>[{o:o(0,30,62,'map/world'),...Object.fromEntries(R(8).map(i=>['p'+i,d(-210+i*60,-185)]))},[]],beats:[
+ ['One object for the whole world gets too much to do. Requests are turned away.',async x=>{for(const i of R(26)){x.send('p'+i%8,'o',{ms:420,work:420});if(i>17)x.flash('o');await x.wait(80)}await x.wait(700)}],
+ ['The fix is not a bigger object. Give a name to smaller areas.',async x=>{x.clearq('o');x.put({o:o(-165,40,40,'map/north'),a:o(-55,40,40,'map/east'),b1:o(55,40,40,'map/south'),c1:o(165,40,40,'map/west'),...Object.fromEntries(R(8).map(i=>['p'+i,d(-210+i*60,-185)]))},[]);await x.wait(1100);for(const i of R(20)){x.send('p'+i%8,['o','a','b1','c1'][i%4],{ms:420,work:260});await x.wait(90)}await x.wait(900)}],
+ ['Go on, and you have thousands. Nearly all of them are asleep.',async x=>{x.put({o:o(0,0,4,'')},[]);x.crowd(1);await x.wait(3600)}]]},
+
+room:{f:'together',h:'Live room',n:'room/42',u:['name','one','disk','line'],one:'chat, class or meeting',never:'show messages in a different order',nots:'Nobody is there at the same time.',set:()=>[{o:o(0,0,58,'room/42'),...ring(['Ada','Ben','Cleo','Dan','Eva','Finn'],168)},to(6)],beats:[
+ ['Ada writes something.',async x=>x.send('p0','o',{t:'hi',save:1})],['The room saves it, then tells everyone.',async x=>x.all(R(6).map(i=>x.send('o','p'+i,{t:'hi'})))],
+ ['Ben and Eva write at the same moment.',async x=>x.all([x.send('p1','o',{t:'yes',save:1}),x.send('p4','o',{t:'no',save:1})])],['The room picks one order. Everybody sees the same one.',async x=>{await x.all(R(6).map(i=>x.send('o','p'+i,{t:'yes'})));await x.all(R(6).map(i=>x.send('o','p'+i,{t:'no'})))}]],
+ alt:{t:'Crash the room',from:3,x:'The lines drop and people reconnect. The messages come back from disk.',run:async x=>{await x.crash('o',1700);await x.all(R(6).map(i=>x.send('p'+i,'o',{ms:500+i*60,work:60})));await x.all(R(6).map(i=>x.send('o','p'+i)))}}},
+doc:{f:'together',h:'Shared document',n:'doc/plan',u:['name','one','disk','line'],one:'document',never:'lose somebody\'s edit',nots:'One person edits at a time.',set:()=>[{o:o(0,0,80,'doc/plan',{face:{l:[.9,.7,.8,.5]}}),...col(['Ada','Ben'],-195,170),r:d(195,0,'Cleo')},[...to(2),['r','o']]],beats:[
+ ['Three people have the same document open.',async x=>x.all(['p0','p1','r'].map(p=>x.send('o',p)))],
+ ['Ada and Ben change it together. The edits line up.',async x=>x.all([x.send('p0','o',{t:'edit',save:1,work:600}).then(()=>x.face('o',{l:[.9,.4,.8,.5],hot:1})),x.send('p1','o',{t:'edit',save:1,work:600}).then(()=>x.face('o',{l:[.9,.4,.8,.95],hot:3}))])],
+ ['Each change goes out as soon as it is saved.',async x=>x.all(['p0','p1','r'].map(p=>x.send('o',p,{t:'v3'})))]],
+ alt:{t:'Someone goes offline',from:2,x:'Cleo comes back with an old version. The object knows which changes she missed and sends only those.',run:async x=>{x.unlink('r');await x.wait(900);await x.send('p0','o',{t:'edit',save:1});x.face('o',{l:[.6,.4,.8,.95],hot:0});await x.wait(700);await x.send('r','o',{t:'have v3'});x.link('r','o');await x.send('o','r',{t:'v4'})}}},
+game:{f:'together',h:'Game match',n:'match/7',u:['name','one','line'],one:'match or map area',never:'let two players disagree about who won',nots:'Turns take days. Then an ordinary database is enough.',set:()=>[{o:o(0,0,64,'match/7',{face:{v:'0',s:'tick'}}),...ring(['Red','Blue','Gold','Grey'],168)},to(4)],beats:[
+ ['Players send what they want to do, at any moment.',async x=>x.all(R(4).map(i=>x.send('p'+i,'o',{ms:400+i*170,work:40})))],
+ ['The object moves the game forward in even ticks and tells everyone the result.',async x=>{for(const k of R(4)){x.face('o',{v:String(k+1),s:'tick'});x.glow('o');x.send('p'+(k+1)%4,'o',{ms:420,work:30});await x.all(R(4).map(i=>x.send('o','p'+i,{ms:420})));await x.wait(130)}}],
+ ['It stays awake for the whole match, because the clock is running. Afterwards it sleeps.',async x=>{x.face('o',{v:'Red',s:'wins'});x.save('o');await x.wait(1300);x.sleep('o');await x.wait(500)}]]},
+
+seats:{f:'decide',h:'Ticket sale',n:'seats/friday',u:['name','one','disk'],one:'show',never:'sell the same seat twice',nots:'You have endless stock.',set:()=>[{o:o(0,0,74,'seats/friday',{face:{g:[6,0]}}),...col(R(8).map(()=>''),-215,46),y:b(195,0,'Payment')},[['o','y']]],beats:[
+ ['Six seats, eight buyers, one moment.',async x=>{x.S.s=0;x.S.l=[];x.S.p=x.all(R(8).map(i=>x.send('p'+i,'o',{ms:500+i*50,work:300}).then(async()=>{if(x.S.s<6){x.S.s++;x.S.l.push(i);x.save('o');x.face('o',{g:[6,x.S.s]})}else await x.send('o','p'+i,{c:'red',t:'full'})})));await x.wait(1200)}],
+ ['Each buyer gets a seat reserved before any money moves.',async x=>{await x.S.p}],
+ ['Then they pay. The seat is already theirs.',async x=>{await x.all(x.S.l.slice(0,6).map((i,k)=>x.wait(k*160).then(()=>x.send('o','y',{ms:500})).then(()=>x.send('y','o',{work:40,ms:500})).then(()=>x.send('o','p'+i,{t:'seat'}))))}]],
+ alt:{t:'Take payment first',from:0,x:'While the object waits for the payment service, the next buyer is let in. All eight see a free seat.',run:async x=>{let s=0;await x.all(R(8).map(i=>x.send('p'+i,'o',{ms:450+i*50,work:90}).then(()=>x.send('o','y',{ms:500})).then(()=>x.wait(700)).then(()=>x.send('y','o',{work:90,ms:500})).then(()=>{s++;x.face('o',{v:s+' sold',s:'of 6'});if(s>6)x.flash('o');return x.send('o','p'+i,{c:s>6?'red':'blue',t:'seat'})})))}}},
+purse:{f:'decide',h:'Budget for AI agents',n:'purse/team-a',u:['name','one','disk'],one:'team or project',never:'spend the same money twice',nots:'A monthly report on spending is all you need.',set:()=>[{o:o(0,0,72,'purse/team-a',{face:{v:'10',s:'francs',b:1}}),...col(['Writer','Coder','Tester'],-195,130),m:b(195,0,'AI model')},to(3)],beats:[
+ ['Agents ask the purse before they spend.',async x=>{await x.send('p0','o',{t:'4 fr.',save:1});x.face('o',{v:'6',s:'francs',b:.6});await x.send('o','p0',{t:'ok'})}],
+ ['Two agents ask for 5 at the same moment. Only 6 are left.',async x=>{x.S.p=x.all([x.send('p1','o',{t:'5 fr.',work:700,save:1}).then(()=>x.face('o',{v:'1',s:'franc',b:.1})),x.send('p2','o',{t:'5 fr.',work:700})]);await x.S.p}],
+ ['The first gets a yes. The second hears no, because it sees the new balance.',async x=>x.all([x.send('o','p1',{t:'ok'}),x.send('o','p2',{t:'no',c:'red'})])],
+ ['Only an agent with a yes calls the model.',async x=>{x.link('p1','m');await x.send('p1','m',{ms:1000});x.unlink('p1','m')}]],
+ alt:{t:'Agent disappears',from:1,x:'Writer got 4 francs and never came back. An alarm returns the money after a while.',run:async x=>{x.fade('p0');const a=x.alarm('o',2600);await a;x.face('o',{v:'10',s:'francs',b:1});x.glow('o');await x.wait(900)}}},
+vote:{f:'decide',h:'Sealed vote',n:'vote/tuesday',u:['name','one','disk','line'],one:'question',never:'show a vote before everyone has voted',nots:'Open votes are fine.',set:()=>[{o:o(0,0,72,'vote/tuesday',{face:{e:[6,0]}}),...ring(['Ada','Ben','Cleo','Dan','Eva','Finn'],172)},to(6)],beats:[
+ ['Votes come in one by one. They stay closed.',async x=>{for(const i of R(5)){await x.send('p'+i,'o',{ms:420,work:130,save:1});x.face('o',{e:[6,i+1]})}}],
+ ['One person is still thinking. Nobody can peek, not even the host.',async x=>{x.tag('p5','Finn …');await x.wait(1800)}],
+ ['The last vote is in. Every phone shows the result at the same time.',async x=>{x.tag('p5','');await x.send('p5','o',{save:1});x.face('o',{v:'4 : 2',s:'yes'});x.glow('o');await x.all(R(6).map(i=>x.send('o','p'+i,{t:'4 : 2'})))}]],
+ alt:{t:'Someone never votes',from:2,x:'An alarm closes the vote. The group is never stuck waiting for one person.',run:async x=>{await x.alarm('o',2800);x.face('o',{v:'3 : 2',s:'yes'});await x.all(R(6).map(i=>x.send('o','p'+i,{t:'3 : 2'})))}}},
+
+promise:{f:'time',h:'Promise',n:'promise/ada-ben',u:['name','disk','alarm','sleep'],one:'agreement',never:'be forgotten',nots:'A calendar entry does the job.',set:()=>[{o:o(0,-20,68,'promise/ada-ben'),p0:d(-185,130,'Ada'),p1:d(185,130,'Ben')},to(2)],beats:[
+ ['Two people write down what they agreed.',async x=>x.all([x.send('p0','o',{save:1}),x.send('p1','o',{save:1})])],
+ ['It sleeps for 90 days. Nothing runs.',async x=>{x.S.a=x.alarm('o',4600);await x.wait(400);x.sleep('o');await x.wait(2600)}],
+ ['It wakes up and asks both how it went.',async x=>{await x.S.a;await x.all([x.send('o','p0',{t:'and?'}),x.send('o','p1',{t:'and?'})])}],
+ ['It keeps both answers, side by side.',async x=>{await x.all([x.send('p0','o',{t:'good',save:1}),x.send('p1','o',{t:'so-so',save:1})]);x.sleep('o')}]]},
+auction:{f:'time',h:'Auction',n:'auction/lot-9',u:['name','one','disk','alarm','line'],one:'item for sale',never:'accept a bid after the end',nots:'The price is fixed.',set:()=>[{o:o(0,0,72,'auction/lot-9',{face:{v:'100',s:'francs'}}),...ring(['Ada','Ben','Cleo','Dan'],172)},to(4)],beats:[
+ ['The clock is running. Ada offers 120.',async x=>{x.S.a=x.alarm('o',9000);await x.send('p0','o',{t:'120',save:1});x.face('o',{v:'120',s:'Ada'})}],
+ ['Ben and Dan offer 130 at the same moment. The first in line leads.',async x=>{await x.all([x.send('p1','o',{t:'130',save:1}).then(()=>x.face('o',{v:'130',s:'Ben'})),x.send('p3','o',{t:'130',ms:700})]);await x.send('o','p3',{t:'too low',c:'red'})}],
+ ['Everybody sees the new price.',async x=>x.all(R(4).map(i=>x.send('o','p'+i,{t:'130'})))],
+ ['The alarm ends it. The object closes the sale itself.',async x=>{await x.S.a;x.face('o',{v:'sold',s:'to Ben'});await x.send('o','p1',{t:'yours'})}]],
+ alt:{t:'Bid in the last second',from:3,x:'The object moves its own alarm. Everyone gets a little more time, by the same rule.',run:async x=>{x.unalarm('o');x.alarm('o',1500);await x.wait(500);await x.send('p2','o',{t:'140',ms:450,save:1});x.face('o',{v:'140',s:'Cleo'});x.unalarm('o');await x.alarm('o',3200);x.face('o',{v:'sold',s:'to Cleo'})}}},
+cart:{f:'time',h:'Held basket',n:'cart/ben',u:['name','disk','alarm','sleep'],one:'shopper',never:'block stock forever',nots:'Nothing in the shop is scarce.',set:()=>[{o:o(-70,0,60,'cart/ben',{face:{g:[3,0]}}),s:o(150,0,50,'stock/lamp',{face:{v:'3',s:'left'}}),p0:d(-215,0,'Ben')},[['p0','o'],['o','s']]],beats:[
+ ['Ben puts a lamp in his basket.',async x=>{await x.send('p0','o',{t:'lamp',save:1});x.face('o',{g:[3,1]})}],
+ ['The basket asks the stock object to hold one.',async x=>{await x.send('o','s',{t:'hold 1',save:1});x.face('s',{v:'2',s:'left'});await x.send('s','o',{t:'ok',work:60})}],
+ ['Ben wanders off. The basket sets an alarm and sleeps.',async x=>{x.S.a=x.alarm('o',3600);await x.wait(400);x.sleep('o');x.fade('p0');await x.wait(1500)}],
+ ['Time is up. It gives the lamp back without anyone asking.',async x=>{await x.S.a;x.face('o',{g:[3,0]});await x.send('o','s',{t:'release',save:1});x.face('s',{v:'3',s:'left'})}]]},
+
+mission:{f:'work',h:'Long mission',n:'mission/042',u:['name','disk','alarm'],one:'job',never:'start again from zero',nots:'The job takes two seconds.',set:()=>[{o:o(0,-60,76,'mission/042',{face:{p:[5,0]}}),m:b(-140,150,'AI model'),r:b(140,150,'Storage')},[['o','m'],['o','r']]],beats:[
+ ['A job with five steps begins. The plan is written down first.',async x=>{x.save('o');x.glow('o');await x.wait(1000)}],
+ ['Ask the model, save the answer, tick off the step.',async x=>{for(const k of [1,2]){await x.send('o','m',{ms:480});await x.wait(200);await x.send('m','o',{ms:480,save:1,work:120});x.face('o',{p:[5,k]})}}],
+ ['Between steps it could sleep. An alarm brings it back.',async x=>{const a=x.alarm('o',1900);await x.wait(200);x.sleep('o');await a}],
+ ['The last steps, then the result is stored.',async x=>{for(const k of [3,4,5]){await x.send('o','m',{ms:380});await x.send('m','o',{ms:380,save:1,work:100});x.face('o',{p:[5,k]})}await x.send('o','r',{big:1})}]],
+ alt:{t:'Crash at step 3',from:2,x:'The unfinished step is lost, the finished ones are not. It repeats step 3 and carries on.',run:async x=>{x.send('o','m',{ms:700});await x.wait(350);await x.crash('o',1700);await x.wait(400);for(const k of [3,4,5]){await x.send('o','m',{ms:420});await x.send('m','o',{ms:420,save:1,work:100});x.face('o',{p:[5,k]})}await x.send('o','r',{big:1})}}},
+agent:{f:'work',h:'Personal AI agent',n:'agent/ada',u:['name','one','disk','line','sleep'],one:'person or conversation',never:'forget what it was told',nots:'Every question stands alone.',set:()=>[{o:o(-20,0,70,'agent/ada',{face:{l:[.8]}}),p0:d(-205,0,'Ada'),m:b(180,-100,'AI model'),t1:b(180,100,'Calendar')},[['p0','o'],['o','m'],['o','t1']]],beats:[
+ ['Ada asks a question. The agent adds it to its notes.',async x=>{await x.send('p0','o',{t:'free on Friday?',save:1,ms:900});x.face('o',{l:[.8,.6],hot:1})}],
+ ['It asks the model, which wants to look at the calendar.',async x=>{await x.send('o','m',{ms:600});await x.wait(250);await x.send('m','o',{ms:600,work:80});await x.send('o','t1',{ms:600});await x.send('t1','o',{ms:600,save:1});x.face('o',{l:[.8,.6,.9],hot:2})}],
+ ['The answer flows back word by word.',async x=>{await x.send('o','m',{ms:500});for(const w of ['Yes,','after','two.']){x.send('m','o',{ms:480,work:30}).then(()=>x.send('o','p0',{t:w,ms:600}));await x.wait(420)}await x.wait(1100);x.save('o');x.face('o',{l:[.8,.6,.9,.5],hot:3})}],
+ ['Then it sleeps, notes and all, until the next question.',async x=>{x.sleep('o');await x.wait(1000)}]],
+ alt:{t:'Ada loses signal',from:2,x:'The agent keeps going without her. When she returns, she gets the part she missed.',run:async x=>{x.send('o','m',{ms:500});await x.wait(300);x.unlink('p0');x.tag('p0','Ada, offline');await x.wait(400);await x.send('m','o',{ms:500,save:1});x.face('o',{l:[.8,.6,.9,.5],hot:3});await x.wait(900);x.tag('p0','');await x.send('p0','o',{ms:500,work:60});x.link('p0','o');await x.send('o','p0',{t:'Yes, after two.'})}}},
+team:{f:'work',h:'Team of agents',n:'lead/launch',u:['name','one','disk','many'],one:'project, plus one per helper',never:'lose track of who does what',nots:'One agent can do it in one go.',set:()=>[{o:o(0,-105,58,'lead/launch',{face:{p:[3,0]}}),a:o(-165,90,44,'helper/research'),b1:o(0,90,44,'helper/text'),c1:o(165,90,44,'helper/images')},[['o','a'],['o','b1'],['o','c1']]],beats:[
+ ['The lead splits the job and writes down who gets what.',async x=>{x.save('o');await x.all(['a','b1','c1'].map(k=>x.send('o',k,{t:'task',save:1})))}],
+ ['Helpers work at the same time. Each has its own memory and disk.',async x=>{x.S.p=['a','b1','c1'].map((k,i)=>x.busy(k,1300+i*900));await x.S.p[0]}],
+ ['Results come back whenever they are ready.',async x=>{let n=0;await x.all(['a','b1','c1'].map((k,i)=>x.S.p[i].then(()=>x.send(k,'o',{t:'done',save:1})).then(()=>{x.face('o',{p:[3,++n]});x.sleep(k)})))}],
+ ['The lead has everything and finishes.',async x=>{x.glow('o');await x.wait(1000)}]],
+ alt:{t:'A helper crashes',from:1,x:'Only that helper is affected. It returns with its task still on disk, and the others never stop.',run:async x=>{const w=[x.busy('a',2400),x.busy('c1',3000)];await x.wait(500);await x.crash('b1',1500);w.push(x.busy('b1',1200));let n=0;await x.all(['a','c1','b1'].map((k,i)=>w[i].then(()=>x.send(k,'o',{t:'done',save:1})).then(()=>x.face('o',{p:[3,++n]}))))}}},
+
+cast:{f:'flow',h:'Broadcast',n:'final/eu',u:['name','line','many'],one:'topic and region',never:'make every viewer ask the source',nots:'Seconds of delay are fine. A cache is simpler.',set:()=>{const n={f:b(0,-175,'Live feed')},l=[];[-175,0,175].forEach((X,i)=>{const h=['h0','o','h2'][i];n[h]=o(X,-20,44,'final/'+['us','eu','asia'][i]);l.push(['f',h]);[-54,-18,18,54].forEach((v,k)=>{n['v'+i+k]=d(X+v,150);l.push([h,'v'+i+k])})});return[n,l]},beats:[
+ ['A goal. The source sends it three times, not three million times.',async x=>x.all(['h0','o','h2'].map(h=>x.send('f',h,{t:'goal',keep:1})))],
+ ['Each region has its own hub, close to its viewers.',async x=>x.all(['h0','o','h2'].flatMap((h,i)=>R(4).map(k=>x.send(h,'v'+i+k))))],
+ ['Too many viewers for one hub? Put another layer of hubs below it.',async x=>{x.add({e1:o(-46,92,18,''),e2:o(46,92,18,'')},[['o','e1'],['o','e2'],['e1','v10'],['e1','v11'],['e2','v12'],['e2','v13']]);R(4).forEach(k=>x.unlink('o','v1'+k));await x.wait(900);await x.send('f','o',{t:'goal'});await x.all([x.send('o','e1',{ms:400}),x.send('o','e2',{ms:400})]);await x.all(R(4).map(k=>x.send(k<2?'e1':'e2','v1'+k,{ms:400})))}]]},
+collect:{f:'flow',h:'Collecting events',n:'intake/1',u:['name','disk','alarm','many'],one:'slice of the stream',never:'drop an event it accepted',nots:'A ready-made queue already does it.',set:()=>{const n={r:b(0,155,'Storage')},l=[['o','r'],['k','r']];R(10).forEach(i=>{n['p'+i]=d(-216+i*48,-180);l.push(['p'+i,i<5?'o':'k'])});n.o=o(-115,-20,52,'intake/1',{face:{v:'0'}});n.k=o(115,-20,52,'intake/2',{face:{v:'0'}});return[n,l]},beats:[
+ ['Sensors report whenever they like. Each one has a fixed object.',async x=>{x.S.c={o:0,k:0};x.S.a=[x.alarm('o',5200),x.alarm('k',5900)];await x.all(R(20).map(i=>x.wait(i*120).then(()=>{const k=i%10<5?'o':'k';return x.send('p'+i%10,k,{ms:500,work:70,save:1}).then(()=>x.face(k,{v:String(++x.S.c[k])}))})))}],
+ ['Events rest on disk until the alarm rings.',async x=>{await x.S.a[0]}],
+ ['Then a whole batch leaves in one trip.',async x=>x.all(['o','k'].map((k,i)=>x.S.a[i].then(()=>{const c=x.S.c[k];x.face(k,{v:'0'});x.empty(k);return x.send(k,'r',{big:1,t:String(c)})})))]],
+ alt:{t:'Storage is down',from:1,x:'The objects keep their events and set a new alarm. The senders notice nothing.',run:async x=>{x.unalarm('o');x.unalarm('k');await x.all([x.send('o','r',{c:'red',ms:500}),x.send('k','r',{c:'red',ms:500})]);x.flash('r');await x.all([x.alarm('o',2600),x.alarm('k',2600)]);await x.all(['o','k'].map(k=>{x.face(k,{v:'0'});x.empty(k);return x.send(k,'r',{big:1,t:'10'})}))}}},
+queue:{f:'flow',h:'Waiting room',n:'queue/concert',u:['name','one','disk','alarm','many'],one:'event, plus one per region',never:'let the crowd reach the shop at once',nots:'The site can handle the crowd.',set:()=>[{o:o(0,-20,62,'queue/concert',{face:{v:'0',s:'inside'}}),a:o(-185,-20,42,'queue/eu',{face:{v:'0'}}),b1:o(185,-20,42,'queue/us',{face:{v:'0'}}),w:b(0,160,'Ticket shop'),...Object.fromEntries(R(8).map(i=>['p'+i,d((i<4?-245:125)+(i%4)*40,-185)]))},[['a','o'],['b1','o'],['o','w']]],beats:[
+ ['The crowd is counted in each region first.',async x=>{const c={a:0,b1:0};await x.all(R(16).map(i=>x.wait(i*70).then(()=>{const k=i%8<4?'a':'b1';return x.send('p'+i%8,k,{ms:420,work:50,save:1}).then(()=>x.face(k,{v:String(++c[k])}))})))}],
+ ['Regions report one number up. The central object never sees the whole crowd.',async x=>x.all([x.send('a','o',{t:'8'}),x.send('b1','o',{t:'8'})])],
+ ['It answers with how many each may let in.',async x=>x.all([x.send('o','a',{t:'3 in'}),x.send('o','b1',{t:'3 in'})])],
+ ['The shop gets a steady stream. The alarm lets in the next group.',async x=>{x.face('a',{v:'5'});x.face('b1',{v:'5'});for(const k of R(6)){x.send('o','w',{ms:500});x.face('o',{v:String(k+1),s:'inside'});await x.wait(260)}await x.alarm('o',1500);await x.wait(200)}]]},
+
+twin:{f:'own',h:'Device twin',n:'radio/kitchen',u:['name','one','disk','line'],one:'device',never:'lose the last instruction',nots:'The device is always online.',set:()=>[{o:o(0,0,66,'radio/kitchen',{face:{v:'Jazz',s:'wanted'}}),p0:d(-200,0,'You'),v:b(195,0,'Radio: Jazz')},[['p0','o'],['o','v']]],beats:[
+ ['The radio in the kitchen loses its connection.',async x=>{x.unlink('v');x.fade('v',.4);await x.wait(900)}],
+ ['You change the station anyway. The twin remembers what you want.',async x=>{await x.send('p0','o',{t:'Funk',save:1});x.face('o',{v:'Funk',s:'wanted'});await x.send('p0','o',{t:'Echo',save:1});x.face('o',{v:'Echo',s:'wanted'})}],
+ ['The radio returns and asks what it missed. Only the latest wish counts.',async x=>{x.fade('v',1);x.link('v','o');await x.send('v','o',{t:'Jazz?'});await x.send('o','v',{t:'Echo'});x.name('v','Radio: Echo')}],
+ ['It confirms. Wish and reality match again.',async x=>{await x.send('v','o',{t:'Echo',save:1});x.face('o',{v:'Echo',s:'playing'});x.glow('o')}]]},
+tenant:{f:'own',h:'One world per customer',n:'shop/acme',u:['name','disk','sleep','many'],one:'customer',never:'mix two customers\' data',nots:'You often need answers across all customers.',set:()=>[{a:o(-165,-15,46,'shop/blum',{disk:4}),o:o(0,-15,56,'shop/acme',{disk:6}),b1:o(165,-15,46,'shop/cora',{st:'sleep',disk:2}),p0:d(-165,-180,'Blum','t'),p1:d(0,-180,'Acme','t'),p2:d(165,-180,'Cora','t'),l:b(0,165,'Shared reports')},[['p0','a'],['p1','o'],['p2','b1']]],beats:[
+ ['Every customer has a whole database of their own.',async x=>x.all([x.send('p0','a',{save:1}),x.send('p1','o',{save:1})])],
+ ['Acme has a busy day. Blum notices nothing.',async x=>{for(const _ of R(12)){x.send('p1','o',{ms:420,work:190});await x.wait(90)}await x.send('p0','a',{t:'fast',save:1});await x.wait(1200)}],
+ ['Cora is on holiday. Her shop sleeps.',async x=>{x.glow('b1');await x.wait(1300)}],
+ ['For the big picture, each one sends a short summary to a shared database.',async x=>{x.link('a','l');x.link('o','l');await x.all([x.send('a','l',{t:'sum'}),x.send('o','l',{t:'sum'})])}]],
+ alt:{t:'Crash one shop',from:1,x:'Only Acme blinks. The damage stays inside one name.',run:async x=>{x.crash('o',1800);await x.wait(300);await x.send('p0','a',{t:'fine',save:1});await x.wait(1500)}}},
+app:{f:'own',h:'Tiny app from an AI',n:'app/tiny-poll',u:['name','one','disk'],one:'app somebody asked for',never:'see beyond its own room',nots:'You write and publish the app yourself.',set:()=>[{o:o(0,0,112,'app/tiny-poll'),p0:d(-215,0,'You'),m:b(200,-135,'AI model'),w:b(200,135,'Internet')},[['p0','o'],['o','m']]],beats:[
+ ['You describe a small tool. The host asks an AI to write it.',async x=>{await x.send('p0','o',{t:'a lunch poll',ms:900});await x.send('o','m',{ms:600})}],
+ ['The host saves the code and runs it inside itself, with its own private disk.',async x=>{await x.send('m','o',{t:'code',big:1,save:1});x.add({i:inn(0,8,52,'poll')},[]);await x.wait(1200)}],
+ ['Every request passes the host first. It can count, limit or stop.',async x=>{await x.send('p0','o',{t:'pizza',work:300});x.tag('i','1 vote');await x.send('p0','o',{t:'soup',work:300});x.tag('i','2 votes')}],
+ ['The app tries to reach the internet. The host said no.',async x=>{await x.send('i','w',{c:'red',ms:900,stop:.42});await x.wait(700)}]]}}
+const USES=Object.keys(SC).filter(k=>SC[k].f),POWS=Object.keys(POW)
+
+/* ---------- engine ---------- */
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+const MONO='ui-monospace,SFMono-Regular,Menlo,monospace',SANS='ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif'
+let C={},W=0,H=0,S=1,now=0,N={},L=[],M=[],T=[],tok=0,crowdOn=0,crowd=0,cells=[],awake=new Map(),pulse=0,view='map',sel=null,hov=null
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe)
+const theme=()=>{for(const k of['bg','sub','ink','inv','mid','dim','ring','soft','blue','red']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
+theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme)
+const X=x=>W/2+x*S,Y=y=>H/2-6+y*S,rnd=n=>Math.floor(Math.random()*n)
+function put(ns,links,merge){const f=merge?N.o||{x:0,y:0}:N.o||{x:0,y:0};for(const[id,g]of Object.entries(ns)){let n=N[id];if(!n||n.k!==g.k){n=N[id]={id,k:g.k,x:merge?f.x:f.x*.6+g.x*.4,y:merge?f.y:f.y*.6+g.y*.4,r:1,a:0,flash:0,q:[],mem:0,disk:0,st:'awake'}}Object.assign(n,{t:g,name:g.name,side:g.side,gone:0,op:1,off:0});if(!merge)Object.assign(n,{q:[],job:null,al:0,tag:'',mem:g.mem||0,disk:g.disk||0,st:g.st||'awake',face:g.face,up:0});if(calm)Object.assign(n,{x:g.x,y:g.y,r:g.r,a:1})}
+ if(!merge)for(const id in N)if(!ns[id])N[id].gone=1
+ const l=(links||[]).map(([a,b])=>({a,b,v:0,on:1}));if(merge)L.push(...l);else L=l}
+const wake=n=>{if(n.st!=='awake'){n.st='awake';n.rip=1}}
+function eff(id,o){const n=N[id];if(!n)return;if(o.save){n.mem+=o.save;n.disk+=o.save}if(o.keep)n.mem+=o.keep}
+function api(my,fast){const ok=()=>my===tok,P=f=>new Promise(r=>f(v=>ok()&&r(v))),G=id=>N[id]||{q:[]}
+ const at=(ms,f)=>T.push({at:now+ms,f})
+ return{S:{},all:a=>Promise.all(a),wait:ms=>fast.on?Promise.resolve():P(r=>at(ms,r)),
+ send(a,b,o={}){if(fast.on){if(N[b]?.k==='o')wake(N[b]);eff(b,o);return Promise.resolve()}return P(r=>{if(ok())M.push({a,b,o,p:0,c:o.c||'blue',ms:o.ms||620,f(){const n=N[b];if(!n||n.gone)return r();if(n.k==='o'&&o.work!==0){if(n.st==='down')return;n.q.push({w:o.work||230,f(){eff(b,o);r()}})}else{eff(b,o);r()}}})})},
+ busy(id,ms){if(fast.on)return Promise.resolve();return P(r=>{const n=G(id);wake(n);n.q.push({w:ms,f:r})})},
+ save(id){eff(id,{save:1})},empty(id){G(id).mem=G(id).disk=0},face(id,f){if(ok())G(id).face=f},name(id,t){G(id).name=t},tag(id,t){G(id).tag=t},glow(id){G(id).rip=1},flash(id){G(id).flash=1},clearq(id){G(id).q=[];M=[]},
+ sleep(id){const n=G(id);if(ok()&&n.st==='awake'){n.st='sleep';n.mem=0}},fade(id,v=.3){G(id).op=v},
+ crash(id,ms=1500){const n=G(id);n.mem=0;if(fast.on)return Promise.resolve();M=M.filter(m=>m.a!==id&&m.b!==id);n.st='down';n.q=[];n.job=null;n.flash=1;return P(r=>at(ms,()=>{wake(n);r()}))},
+ alarm(id,ms){const n=G(id);if(fast.on){return Promise.resolve()}return P(r=>{n.al0=now;n.al=now+ms;n.ring=()=>{wake(n);n.rip=1;r()}})},unalarm(id){G(id).al=0},
+ link(a,b){const e=L.find(l=>l.a===a&&l.b===b||l.a===b&&l.b===a);if(e)e.on=1;else L.push({a,b,v:0,on:1})},unlink(a,b){L.forEach(l=>{if((l.a===a||l.b===a)&&(!b||l.a===b||l.b===b))l.on=0})},
+ add(n,l){put(n,l,1)},put(n,l){put(n,l);M=[]},crowd(v){crowdOn=v}}}
+
+/* ---------- player ---------- */
+let P={id:null,i:0,play:false,altOn:false},fast={on:false},cur=null
+function reset(id){tok++;M=[];T=[];crowdOn=0;const[n,l]=SC[id].set();put(n,l);fast={on:false};cur=api(tok,fast)}
+async function play(id,i,go=true){reset(id);const my=tok,x=cur;P={id,i,play:go,altOn:false};marks();fast.on=true;for(let k=0;k<i;k++){await SC[id].beats[k][1](x);if(my!==tok)return}fast.on=false;L.forEach(l=>l.v=l.on);if(my!==tok)return
+ await x.wait(i?250:700)
+ for(let k=i;k<SC[id].beats.length;k++){P.i=k;marks();const t=now,[txt,f]=SC[id].beats[k];await f(x);const min=1500+txt.length*42;await x.wait(Math.max(700,min-(now-t)));if(!P.play){P.end=k;break}}
+ P.play=false;marks()}
+async function alt(id){reset(id);const my=tok,x=cur,a=SC[id].alt;P={id,i:-1,play:true,altOn:true};marks();fast.on=true;for(let k=0;k<a.from;k++)await SC[id].beats[k][1](x);fast.on=false;if(my!==tok)return;L.forEach(l=>l.v=l.on);await x.wait(900);await a.run(x);await x.wait(1200);P.play=false;marks()}
+function marks(){const s=SC[P.id],B=[...document.querySelectorAll('#beats button')];if(!B.length)return;B.forEach((e,k)=>{e.className=!P.altOn&&k<P.i?'done':'';k===P.i&&!P.altOn?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current')});$('alt').textContent=P.altOn?s.alt.x:'';$('pp').textContent=P.play&&!P.altOn?'Pause after this':P.altOn||P.i>=s.beats.length-1?'Play again':'Continue'
+ const n=P.altOn?$('alt'):B[P.i],r=$('side').getBoundingClientRect(),q=n?.getBoundingClientRect();if(q&&(q.bottom>r.bottom-6||q.top<r.top))$('side').scrollBy({top:q.bottom>r.bottom?q.bottom-r.bottom+16:q.top-r.top-16,behavior:calm?'auto':'smooth'})}
+
+/* ---------- views ---------- */
+const el=(h)=>{$('side').innerHTML=h;$('side').scrollTop=0}
+function mapNodes(){const wide=W>560,k=wide?Math.min(1.15,(W/2-168)/(196*S),(H/2-30)/(196*S)):Math.min((H/2-22)/(196*S),(W/2-22)/(196*S)),n={o:o(0,0,34*Math.min(1,k),'')};POWS.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/7;n['w_'+p]={...o(Math.cos(a)*102*k,Math.sin(a)*102*k,11,''),map:p}})
+ USES.forEach((u,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/18,cs=Math.cos(a);n['u_'+u]={...o(cs*196*k,Math.sin(a)*196*k,6.5,'',{st:'sleep'}),map:u,ang:a}});return n}
+function links(){return[...POWS.map(p=>['o','w_'+p]),...USES.flatMap(u=>SC[u].u.map(p=>['w_'+p,'u_'+u]))]}
+function showMap(p){view='map';sel=p||null;tok++;M=[];T=[];crowdOn=0;put(mapNodes(),links());tabs()
+ el(`<h2 tabindex="-1">One simple thing, many uses</h2><p class="lead">${sel?POW[sel][1]+' These use cases depend on it.':'A Durable Object has seven abilities. Every use case is a mix of a few of them. Pick an ability or go straight to a use case.'}</p><div class="row">${POWS.map(k=>`<button class="chip" data-p="${k}" aria-pressed="${k===sel}">${POW[k][0]}</button>`).join('')}</div>${sel?`<div class="row"><button class="btn p" data-go="${sel}">Watch how it works</button></div>`:''}<div id="list">${Object.entries(FAM).map(([f,t])=>{const l=USES.filter(u=>SC[u].f===f&&(!sel||SC[u].u.includes(sel)));return l.length?`<h3>${t}</h3>`+l.map(u=>`<button data-go="${u}"><span>${SC[u].h}</span><code>${SC[u].n}</code></button>`).join(''):''}).join('')}</div>`)
+ cv.setAttribute('aria-label','Map: one object in the centre, seven abilities around it, eighteen use cases around those.')}
+function showScene(id,focus){view='scene';const s=SC[id],all=s.f?USES:POWS,nx=all[(all.indexOf(id)+1)%all.length];tabs()
+ el(`<p class="small" style="margin:0">${s.f?FAM[s.f]:'Ability'}</p><h2 tabindex="-1">${s.h}</h2>${s.pw?`<p class="lead">${POW[s.pw][1]}</p>`:''}<div id="beats" style="margin-top:8px">${s.beats.map((b,i)=>`<button data-b="${i}">${b[0]}</button>`).join('')}</div><div class="row"><button class="btn p" id="pp">Play again</button>${s.alt?`<button class="btn" data-alt="1">${s.alt.t}</button>`:''}</div><div id="alt" aria-live="polite"></div>${s.f?`<dl><dt>One per</dt><dd>${s.one}</dd><dt>It must never</dt><dd>${s.never}</dd><dt>Not needed if</dt><dd>${s.nots}</dd></dl><h3>Abilities it uses</h3><div class="row" style="margin-top:0">${s.u.map(k=>`<button class="chip" data-go="${k}">${POW[k][0]}</button>`).join('')}</div>`:`<div class="row"><button class="btn" data-p="${id}">Use cases that need it</button></div>`}<div class="foot"><button class="btn" data-map="1">Back to map</button><button class="btn" data-go="${nx}">Next: ${SC[nx].h}</button></div>`)
+ cv.setAttribute('aria-label',s.h+'. '+s.beats.map(b=>b[0]).join(' '));if(focus)$('side').querySelector('h2').focus({preventScroll:true});play(id,0,!calm)}
+const LANG={set:()=>[{a:o(-170,-150,34,'awake'),b1:o(0,-150,34,'asleep',{st:'sleep'}),c1:o(170,-150,34,'crashed'),d1:o(-170,0,34,'working'),o:o(0,0,34,'waiting line'),f1:o(170,0,34,'alarm set'),g1:o(-170,145,34,'saved to disk'),h1:o(0,145,34,'its content',{face:{g:[6,4]}}),i1:o(170,145,34,'app inside'),i2:inn(170,145,17,''),s1:d(-85,72),s2:d(85,72)},[]]}
+SC._l={...LANG,beats:[]}
+async function showLang(){view='lang';sel=null;tabs();el(`<h2 tabindex="-1">One visual language</h2><p class="lead">Every scene uses the same few signs, so a new use case needs no new explanation.</p><h3>What things are</h3><ul class="lead"><li>A black circle is an object at work. An outline is asleep.</li><li>The plate below is its name. Others only know that.</li><li>Its content sits inside: seats, a balance, a plan.</li><li>Small dots are people or devices. Boxes are other services.</li></ul><h3>What things do</h3><ul class="lead"><li>A blue dot is a message, with a word if it matters.</li><li>Blue around the edge means it is working. Dots circling it are waiting.</li><li>Blue marks at the bottom are saved. White marks at the top are only in memory.</li><li>A turning black ring is an alarm.</li><li>Red is a no, a crash or a mistake. It means nothing else.</li></ul><h3>How to add a use case</h3><p class="lead">Finish four sentences: one per what, it must never do what, it wakes when, and what if it goes wrong. Then write three or four beats. This is a complete one:</p><pre>lamp: {
+  f: 'own', h: 'Night lamp', n: 'lamp/kids',
+  u: ['name', 'alarm', 'sleep'],
+  one: 'lamp', never: 'stay on all night',
+  nots: 'It has a timer switch.',
+  set: () =&gt; [{ o: o(0, 0, 70, 'lamp/kids'),
+                p0: d(-190, 0, 'Eva') },
+              [['p0', 'o']]],
+  beats: [
+    ['Eva turns it on.', async x =&gt; {
+      await x.send('p0', 'o', { t: 'on', save: 1 })
+    }],
+    ['An hour later it turns itself off.', async x =&gt; {
+      await x.alarm('o', 3000)
+      x.sleep('o')
+    }]
+  ]
+}</pre><p class="small">Everything here is a model running in your browser. Times are shortened and numbers are examples. Patterns follow Cloudflare's documentation, checked in December 2026. The app inside an object relies on a feature in open beta.</p>`)
+ cv.setAttribute('aria-label','Nine circles showing each state of the visual language.');reset('_l');const x=cur,my=tok;N.c1.st='down';N.c1.hold=1;N.f1.al0=now
+ const loop=async f=>{while(my===tok){await f();await x.wait(calm?4000:300)}}
+ if(calm){N.o.q=R(6).map(()=>({w:1e9,f(){}}));N.g1.disk=4;return}
+ loop(()=>x.busy('d1',1600));loop(async()=>{for(const _ of R(6))N.o.q.push({w:480,f(){}});await x.wait(2580)});loop(()=>x.alarm('f1',3200));loop(async()=>{await x.send('s1','g1',{save:1,ms:700});if(N.g1.disk>4)x.empty('g1')});loop(async()=>{for(const k of R(7)){x.face('h1',{g:[6,k]});await x.wait(420)}});loop(async()=>{x.sleep('b1');await x.wait(1500)});loop(()=>x.send('s2','i1',{ms:800}))}
+function tabs(){$('tmap').setAttribute('aria-pressed',view!=='lang');$('tlang').setAttribute('aria-pressed',view==='lang')}
+function route(focus){const h=location.hash.slice(1);if(h==='language')showLang();else if(SC[h]&&h[0]!=='_')showScene(h,focus);else if(h.startsWith('with-')&&POW[h.slice(5)])showMap(h.slice(5));else showMap()}
+const nav=h=>{if(location.hash.slice(1)===h)route(1);else location.hash=h}
+addEventListener('hashchange',()=>route(1));$('tmap').onclick=()=>nav('map');$('tlang').onclick=()=>nav('language')
+$('side').onclick=e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;if(D.go)nav(D.go);else if(D.p)nav(D.p===sel&&view==='map'?'map':'with-'+D.p);else if(D.map)nav('map');else if(D.b)play(P.id,+D.b);else if(D.alt)alt(P.id);else if(t.id==='pp'){if(P.play&&!P.altOn){P.play=false;t.textContent='Continue'}else play(P.id,P.altOn||P.i>=SC[P.id].beats.length-1?0:P.i+1)}}
+const near=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,m=26;for(const k in N)if(N[k].t?.map&&!N[k].gone){const q=Math.hypot(X(N[k].x)-x,Y(N[k].y)-y);if(q<m){m=q;b=N[k].t.map}}return b}
+cv.onpointermove=e=>{if(view==='map'){hov=near(e);cv.style.cursor=hov?'pointer':''}else{cv.style.cursor='';if(crowdOn){const r=cv.getBoundingClientRect();cells.forEach((p,i)=>{if(Math.hypot(p[0]-e.clientX+r.left,p[1]-e.clientY+r.top)<32)awake.set(i,now)})}}}
+cv.onpointerleave=()=>hov=null;cv.onclick=e=>{if(view==='map'){const k=near(e);if(k)POW[k]?nav('with-'+k):nav(k)}}
+function size(){const D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D;c.setTransform(D,0,0,D,0,0);S=Math.min(W/510,(H-14)/440,1.5);cells=[];const g=Math.max(9,Math.sqrt(W*H/1500)),nx=Math.floor(W/g),ny=Math.floor(H/g);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)cells.push([(x+.5)*W/nx,(y+.5)*H/ny]);awake.clear();if(view==='map'&&N.o)put(mapNodes(),links())}
+const RO=new ResizeObserver(size);RO.observe(cv);size()
+
+/* ---------- drawing ---------- */
+function tick(dt){now+=dt;const e=calm?1:1-Math.exp(-dt/170);crowd+=(crowdOn-crowd)*(1-Math.exp(-dt/380))
+ for(const t of[...T])if(now>=t.at&&T.includes(t)){T.splice(T.indexOf(t),1);t.f()}
+ for(const l of L)l.v+=((l.on&&!(N[l.a]?.st==='down'&&N[l.b]?.k==='d'||N[l.b]?.st==='down'&&N[l.a]?.k==='d')?1:0)-l.v)*(1-Math.exp(-dt/220))
+ for(const id in N){const n=N[id],g=n.t;n.x+=(g.x-n.x)*e;n.y+=(g.y-n.y)*e;n.r+=((n.gone?1:g.r)-n.r)*e;n.a+=((n.gone?0:n.op)-n.a)*e;n.flash=Math.max(0,n.flash-dt/650);n.rip=n.rip?Math.max(0,n.rip-dt/900):0;n.f=(n.f??(n.st==='awake'?1:0));n.f+=((n.st==='awake'?1:0)-n.f)*(1-Math.exp(-dt/140))
+  if(n.gone&&n.a<.02){delete N[id];continue}if(n.k!=='o'||n.st==='down')continue
+  if(n.al&&now>=n.al){n.al=0;n.ring()}
+  if(!n.job&&n.q.length){wake(n);n.job={...n.q.shift(),t:0}}
+  if(n.job){n.job.t+=dt;if(n.job.t>=n.job.w){const f=n.job.f;n.job=null;f()}}}
+ for(const m of[...M]){m.p+=calm?1:dt/m.ms;if(m.o.stop&&m.p>=m.o.stop){m.p=m.o.stop;if(!m.end){m.end=now+700;if(N[m.a])N[m.a].flash=1}if(now<m.end)continue}else if(m.p<1)continue;const i=M.indexOf(m);if(i>=0){M.splice(i,1);m.o.stop?m.f.call({}):m.f()}}}
+function pos(m,p){const a=N[m.a],z=N[m.b];if(!a||!z)return;const x1=X(a.x),y1=Y(a.y),x2=X(z.x),y2=Y(z.y),D=Math.hypot(x2-x1,y2-y1)||1,q=p<.5?2*p*p:1-(2-2*p)**2/2,ra=a.k==='d'?0:a.r*S*.9,rb=z.k==='d'?0:z.r*S*.9,l=ra+Math.max(0,D-ra-rb)*q;return[x1+(x2-x1)/D*l,y1+(y2-y1)/D*l]}
+const circ=(x,y,r)=>{c.beginPath();c.arc(x,y,Math.max(.1,r),0,7)}
+const text=(t,x,y,col,f,al='center')=>{c.font=f;c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(t,x,y)}
+const plate=(t,x,y,f,col)=>{c.font=f;const w=c.measureText(t).width+10;c.fillStyle=C.sub;c.beginPath();c.roundRect(x-w/2,y-9,w,18,5);c.fill();text(t,x,y+.5,col,f)}
+function face(f,x,y,r,tc){if(f.v!==undefined){const z=Math.min(30,Math.max(13,r*(f.v.length>4?.34:.5)));text(f.v,x,y-(f.s?r*.1:0),tc,'600 '+z+'px '+SANS);if(f.s)text(f.s,x,y+r*.1+z*.55,tc,'400 '+Math.max(11,Math.min(14,r*.2))+'px '+SANS);if(f.b!==undefined){const w=r*.9;c.beginPath();c.roundRect(x-w/2,y+r*.56,w,5,3);c.save();c.globalAlpha*=.3;c.fillStyle=tc;c.fill();c.restore();c.beginPath();c.roundRect(x-w/2,y+r*.56,Math.max(5,w*f.b),5,3);c.fillStyle=C.blue;c.fill()}}
+ const cellsOf=(n,k,sq)=>{const cols=n>5?3:n,rows=Math.ceil(n/cols),s=Math.min(16,r*.27),g=s*.38;for(let i=0;i<n;i++){const xx=x-(cols*s+(cols-1)*g)/2+(i%cols)*(s+g),yy=y-(rows*s+(rows-1)*g)/2+Math.floor(i/cols)*(s+g);c.beginPath();c.roundRect(xx,yy,s,s,sq);if(i<k){c.fillStyle=C.blue;c.fill()}else{c.strokeStyle=tc;c.lineWidth=1.2;c.save();c.globalAlpha*=.55;c.stroke();c.restore()}}}
+ if(f.g)cellsOf(f.g[0],f.g[1],3)
+ if(f.e){const[n,k]=f.e,s=Math.min(20,r*.32),h=s*.7,g=s*.35;for(let i=0;i<n;i++){const xx=x-(3*s+2*g)/2+(i%3)*(s+g),yy=y-(2*h+g)/2+Math.floor(i/3)*(h+g);c.beginPath();c.roundRect(xx,yy,s,h,2);c.strokeStyle=tc;c.lineWidth=1.2;c.save();if(i>=k)c.globalAlpha*=.3;c.stroke();if(i<k){c.beginPath();c.moveTo(xx,yy);c.lineTo(xx+s/2,yy+h*.55);c.lineTo(xx+s,yy);c.stroke()}c.restore()}}
+ if(f.p){const[n,k]=f.p,w=r*1.2,gap=w/(n-1);c.strokeStyle=tc;c.lineWidth=1.5;c.save();c.globalAlpha*=.4;c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x+w/2,y);c.stroke();c.restore();for(let i=0;i<n;i++){circ(x-w/2+i*gap,y,Math.max(4,r*.085));c.fillStyle=n?C[tc===C.inv?'ink':'sub']:tc;c.fill();if(i<k){c.fillStyle=C.blue;c.fill()}else{c.strokeStyle=tc;c.lineWidth=1.3;c.stroke()}}}
+ if(f.l){const g=Math.min(15,r*.24);f.l.forEach((v,i)=>{c.beginPath();c.roundRect(x-r*.55,y+(i-(f.l.length-1)/2)*g-2,r*1.1*v,4,2);c.fillStyle=i===f.hot?C.blue:tc;c.save();if(i!==f.hot)c.globalAlpha*=.75;c.fill();c.restore()})}}
+function draw(){c.clearRect(0,0,W,H)
+ if(crowd>.02){if(crowdOn&&!calm&&now>pulse){pulse=now+70;awake.set(rnd(cells.length),now)}for(const[i,t]of awake)if(now-t>2600)awake.delete(i);c.lineWidth=1;cells.forEach(([x,y],i)=>{const D=Math.hypot(x-W/2,y-H/2)/Math.hypot(W/2,H/2),k=Math.max(0,Math.min(1,crowd*1.8-D*.8));if(k<.02)return;const w=awake.get(i),v=w===undefined?0:Math.min(1,(now-w)/120)*Math.min(1,(2600-now+w)/900);c.globalAlpha=k;circ(x,y,Math.min(4.6,Math.max(2,W/200)*(.86+v*.75)));if(v>.02){c.globalAlpha=k*v;c.fillStyle=C.ink;c.fill();c.globalAlpha=k*(1-v)}c.strokeStyle=C.ring;c.stroke()})}
+ const hl=hov||sel,rel=k=>!hl||k===hl||(POW[hl]?SC[k]?.u?.includes(hl):SC[hl].u.includes(k)),isMap=view==='map'
+ for(const l of L){const p=N[l.a],q=N[l.b];if(!p||!q)continue;let al=l.v*Math.min(p.a,q.a),col=C.ring;if(isMap){const pw=p.t.map,us=q.t.map;if(!pw)al*=hl?.35:1;else if(hl){const on=pw===hl||us===hl;al*=on?1:.12;if(on)col=C.ink}else al*=.45}c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.moveTo(X(p.x),Y(p.y));c.lineTo(X(q.x),Y(q.y));c.stroke()}
+ for(const id in N){const n=N[id],x=X(n.x),y=Y(n.y),r=n.r*S;c.globalAlpha=n.a
+  if(n.t.map){const k=n.t.map,on=rel(k),me=k===hl,pw=!!POW[k],rr=pw?Math.max(7,r):Math.max(5,r)*(me?1.35:1);c.globalAlpha=n.a*(on?1:.22);circ(x,y,rr);c.fillStyle=pw?C.ink:hl&&on?C.blue:C.sub;c.fill();if(!pw){c.strokeStyle=hl&&on?C.blue:C.mid;c.lineWidth=1.5;c.stroke()}
+   if(pw){if(W>560||me||!hl&&H>330)plate(POW[k][0],x,y+rr+12,'500 '+(W>560?14:12)+'px '+SANS,C.ink)}else if(W>560||me){const a=n.t.ang,cs=Math.cos(a),al=W>560?(Math.abs(cs)<.1?'center':cs<0?'right':'left'):'center',dx=al==='center'?0:(rr+8)*Math.sign(cs),dy=al==='center'||W<=560?(Math.sin(a)<0?-1:1)*(rr+12):0;if(W<=560){const f='500 13px '+SANS;c.font=f;const w=c.measureText(SC[k].h).width/2+8;plate(SC[k].h,Math.max(w,Math.min(W-w,x)),Math.sin(a)<0?y+rr+13:y-rr-13,f,C.ink)}else text(SC[k].h,x+dx,y+dy,C.ink,'500 14px '+SANS,al)}continue}
+  if(n.k==='d'){const q=Math.max(4,r*.9);circ(x,y,q);c.fillStyle=C.mid;c.fill();const t=n.tag||n.name;if(t){const O={t:[0,-q-12],b:[0,q+12],l:[0,q+12],r:[0,q+12]}[n.side||'b'];text(t,x+O[0],y+O[1],C.mid,'500 13px '+SANS)}continue}
+  if(n.k==='b'){const f='500 14px '+SANS;c.font=f;const w=c.measureText(n.name).width+26,cx=Math.max(w/2+6,Math.min(W-w/2-6,x));c.beginPath();c.roundRect(cx-w/2,y-19,w,38,10);c.fillStyle=C.bg;c.fill();c.lineWidth=n.flash?2:1;c.strokeStyle=n.flash?C.red:C.ring;c.stroke();text(n.name,cx,y+.5,C.ink,f);continue}
+  if(n.k==='n'){circ(x,y,r);c.fillStyle=C.inv;c.fill();if(n.flash){c.strokeStyle=C.red;c.lineWidth=3*n.flash+1;c.stroke()}if(n.name&&r>20){text(n.name,x,y-(n.tag?8:0),C.ink,'500 13px '+MONO);if(n.tag)text(n.tag,x,y+10,C.blue,'500 13px '+SANS)}continue}
+  if(n.rip){circ(x,y,r+(1-n.rip)*32);c.globalAlpha=n.a*n.rip*.4;c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();c.globalAlpha=n.a}
+  const cx=x+(n.st==='down'&&!calm?Math.sin(now/18)*3*n.flash:0),dn=n.st==='down';circ(cx,y,r);c.fillStyle=C.sub;c.fill();c.globalAlpha=n.a*n.f;c.fillStyle=C.ink;c.fill();c.globalAlpha=n.a*(1-n.f*.999);c.strokeStyle=dn?C.red:C.ring;c.lineWidth=1.5;c.setLineDash(dn?[5,5]:[]);c.stroke();c.setLineDash([]);c.globalAlpha=n.a
+  if(n.flash&&!dn){circ(cx,y,r+3);c.globalAlpha=n.a*n.flash;c.strokeStyle=C.red;c.lineWidth=3;c.stroke();c.globalAlpha=n.a}
+  if(n.job&&r>10){c.beginPath();c.arc(cx,y,r+5,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,n.job.t/n.job.w));c.strokeStyle=C.blue;c.lineWidth=3;c.lineCap='round';c.stroke()}
+  if(n.al){const p=(now-n.al0)/(n.al-n.al0),a=-Math.PI/2+Math.PI*2*p;circ(cx,y,r+12);c.strokeStyle=C.soft;c.lineWidth=3;c.stroke();c.beginPath();c.arc(cx,y,r+12,-Math.PI/2,a);c.strokeStyle=C.ink;c.lineCap='round';c.stroke();circ(cx+Math.cos(a)*(r+12),y+Math.sin(a)*(r+12),4.5);c.fillStyle=C.ink;c.fill()}
+  const qr=r+(n.al?26:19);n.q.forEach((_,i)=>{const Q=qr+Math.floor(i/26)*12,a=-Math.PI/2+i*(13/Q)+(calm?0:now/2600);circ(cx+Math.cos(a)*Q,y+Math.sin(a)*Q,4.2);c.fillStyle=C.blue;c.fill()})
+  if(r<13)continue;const tc=n.f>.5?C.inv:C.mid
+  if(!dn){if(n.face)face(n.face,cx,y,r,tc);else if(n.st==='sleep'&&r>26&&!n.disk)text('asleep',cx,y,tc,'400 13px '+SANS)
+   const big=r>38&&n.t.r>55&&!n.face&&!N.i&&Object.values(N).filter(q=>q.k==='o'&&!q.gone).length===1,pips=(v,yy,col,t)=>{const m=Math.min(v,6),w=m*8-2;if(big){text(t,cx-10,yy,tc,'400 14px '+SANS,'right');if(!v)text('empty',cx+2,yy,tc,'400 14px '+SANS,'left')}const x0=big?cx+2:cx-w/2;for(let i=0;i<m;i++){c.beginPath();c.roundRect(x0+i*8,yy-4,5.5,8,1.5);c.fillStyle=col;c.fill()}}
+   if(big){pips(n.mem,y-13,tc,'Memory');pips(n.disk,y+13,C.blue,'Disk')}else if(r>24){if(!n.face?.b){if(n.mem&&n.f>.5)pips(n.mem,y-r*.68,tc);if(n.disk)pips(n.disk,y+r*.7,C.blue)}}}
+  else if(r>28)text('crashed',cx,y,C.red,'400 13px '+SANS)
+  if(n.name)plate(n.name,cx,y+r+(n.al?28:n.q.length?32:17),'500 13px '+MONO,C.ink)}
+ for(const m of M){const p=pos(m,Math.min(1,m.p));if(!p)continue;const col=C[m.c];for(let k=5;k>0;k--){const q=pos(m,Math.max(0,m.p-k*.028));c.globalAlpha=.09*(6-k);circ(q[0],q[1],(m.o.big?9:5.5)*(1-k*.1));c.fillStyle=col;c.fill()}c.globalAlpha=1;if(m.o.t){const f='600 13px '+SANS;c.font=f;const w=c.measureText(m.o.t).width+16,px=Math.max(w/2+3,Math.min(W-w/2-3,p[0]));c.beginPath();c.roundRect(px-w/2,p[1]-11.5,w,23,12);c.fillStyle=col;c.fill();text(m.o.t,px,p[1]+.5,'#fff',f)}else{circ(p[0],p[1],m.o.big?10:6);c.fillStyle=col;c.fill()}}
+ c.globalAlpha=1}
+let last=performance.now();route()
+window.__adv=async ms=>{for(let i=0;i<ms/16;i++){tick(16);await null;await null;await null;await null;await null;await null}draw()}
+window.__P=()=>({...P});window.__N=()=>N;window.__SC=SC
+requestAnimationFrame(function f(t){if(!window.__stop){tick(Math.min(50,Math.max(0,t-last)));draw()}last=t;requestAnimationFrame(f)})
+}
+</script></body></html>
