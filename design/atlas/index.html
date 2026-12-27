@@ -289,8 +289,8 @@ function draw(){c.clearRect(0,0,W,H)
   if(n.al){const p=(now-n.al0)/(n.al-n.al0),a=-Math.PI/2+Math.PI*2*p;circ(cx,y,r+12);c.strokeStyle=C.soft;c.lineWidth=3;c.stroke();c.beginPath();c.arc(cx,y,r+12,-Math.PI/2,a);c.strokeStyle=C.ink;c.lineCap='round';c.stroke();circ(cx+Math.cos(a)*(r+12),y+Math.sin(a)*(r+12),4.5);c.fillStyle=C.ink;c.fill()}
   const qr=r+(n.al?26:19);n.q.forEach((_,i)=>{const Q=qr+Math.floor(i/26)*12,a=-Math.PI/2+i*(13/Q)+(calm?0:now/2600);circ(cx+Math.cos(a)*Q,y+Math.sin(a)*Q,4.2);c.fillStyle=C.blue;c.fill()})
   if(r<13)continue;const tc=n.f>.5?C.inv:C.mid
-  if(!dn){if(n.face)face(n.face,cx,y,r,tc);else if(n.st==='sleep'&&r>26&&!n.disk)text('asleep',cx,y,tc,'400 13px '+SANS)
-   const big=r>38&&n.t.r>55&&!n.face&&!N.i&&Object.values(N).filter(q=>q.k==='o'&&!q.gone).length===1,pips=(v,yy,col,t)=>{const m=Math.min(v,6),w=m*8-2;if(big){text(t,cx-10,yy,tc,'400 14px '+SANS,'right');if(!v)text('empty',cx+2,yy,tc,'400 14px '+SANS,'left')}const x0=big?cx+2:cx-w/2;for(let i=0;i<m;i++){c.beginPath();c.roundRect(x0+i*8,yy-4,5.5,8,1.5);c.fillStyle=col;c.fill()}}
+  if(!dn){if(n.face)face(n.face,cx,y,r,tc);else if(n.st==='sleep'&&r>26&&!n.disk&&!(r>60&&n.t.r>55))text('asleep',cx,y,tc,'400 13px '+SANS)
+   const big=r>60&&n.t.r>55&&!n.face&&!N.i&&Object.values(N).filter(q=>q.k==='o'&&!q.gone).length===1,pips=(v,yy,col,t)=>{const m=Math.min(v,6),w=m*8-2;if(big){text(t,cx-10,yy,tc,'400 14px '+SANS,'right');if(!v)text('empty',cx+2,yy,tc,'400 14px '+SANS,'left')}const x0=big?cx+2:cx-w/2;for(let i=0;i<m;i++){c.beginPath();c.roundRect(x0+i*8,yy-4,5.5,8,1.5);c.fillStyle=col;c.fill()}}
    if(big){pips(n.mem,y-13,tc,'Memory');pips(n.disk,y+13,C.blue,'Disk')}else if(r>24){if(!n.face?.b){if(n.mem&&n.f>.5)pips(n.mem,y-r*.68,tc);if(n.disk)pips(n.disk,y+r*.7,C.blue)}}}
   else if(r>28)text('crashed',cx,y,C.red,'400 13px '+SANS)
   if(n.name)plate(n.name,cx,y+r+(n.al?28:n.q.length?32:17),'500 13px '+MONO,C.ink)}
