@@ -1,17 +1,20 @@
 # Durable Objects Lab
 
-**Two remotes. One radio.** Turn either dial, then point one remote at another room. What needs its own address?
+**Who remembers?** Turn a kitchen radio with two remotes. Then keep the people, speakers and requests fixed while changing who gets to decide.
 
-Download [index.html](./index.html) and open it in a browser. The entire lab works offline. No packages, accounts, audio streams or infrastructure are required.
+Run `npm start` with Node 22+ in this directory. Open [the story](http://127.0.0.1:4173/#story), [the experiments](http://127.0.0.1:4173/#radio) or [an executed request](http://127.0.0.1:4173/#evidence). No package install, internet connection, cloud account or device is needed to run the lab. Keep the loopback server running for reloads. The optional source links go online.
 
-1. **Radio** · Explore shared identity and independent rooms.
-2. **Memory** · Evict the radio and discover what survives.
-3. **Town** · Compare four sharding strategies on one workload. Change geography separately.
-4. **Twin** · Set a target while the radio is offline and reconcile on reconnect.
-5. **Mission** · Lose a reply, retry a job, replace a machine and reject an old result.
+1. [The radio](http://127.0.0.1:4173/#radio)
+2. [What survives?](http://127.0.0.1:4173/#memory)
+3. [Who decides?](http://127.0.0.1:4173/#decide)
+4. [Move the boundary](http://127.0.0.1:4173/#boundary)
+5. [Where does it live?](http://127.0.0.1:4173/#place)
+6. [The device goes offline](http://127.0.0.1:4173/#offline)
+7. [The missing reply](http://127.0.0.1:4173/#reply)
+8. [Who may act?](http://127.0.0.1:4173/#permission)
 
-Open **Inspect the model** for implementation notes or **Event history** for the last twelve actions. The radio and memory share state. Other experiments are independent. Reload or reset to start over.
+Follow the buttons in order or try them freely. Use **Keep this radio** for continuity from radio through memory and coordination to the offline speaker. Direct navigation, reset and reload return to prepared states. Everything in the lab is simulated.
 
-Everything is simulated in one tab. No real Cloudflare objects, hardware or agents are contacted. The counters are computed from the model, not measured network traffic.
+Run `npm test` for domain and original checks. For browser checks run `npm ci`, `npx playwright install chromium --only-shell`, then `npm run test:browser`.
 
-Run `node test.mjs` with a recent Node release for model and scene checks. Browser testing is separate. See [the build plan](PLAN.md) for live experiments and acceptance criteria.
+[Original offline prototype](prototype/index.html) · [Origin](GENESIS.md) · [Concept](CONCEPT.md) · [Route](docs/LEARNING-ROUTE.md) · [Engineering](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Next steps](PLAN.md) · [Handoff](docs/HANDOFF.md)
