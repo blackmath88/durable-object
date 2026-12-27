@@ -19,6 +19,10 @@ One HTML file, offline, no build. Keep the same experiment visible while the vis
 
 Test a newcomer with the labels hidden. Ask them to predict what changing a name will do, which value survives eviction, and who can finish an old assignment. Record confusion before extending the collection. Verify keyboard, reduced motion, zoom, 360 px, desktop, contrast and screen reader announcements. Compare two phones side by side. Add a town replay with individual message paths and a shared-seat reservation race.
 
+### Field experiments before the live radio
+
+See the [GitHub field guide](docs/research/FIELD-GUIDE.md) and [ranked experiment designs](docs/research/EXPERIMENTS.md). First compare a continuous broadcast with a station that waits for its last listener, both with and without eviction. Then hand control to the other remote while both remain connected. Use the five-inbox example to test whether learners can distinguish visible names from coordination boundaries. These are proposed extensions.
+
 ## 03 · Real radio
 
 Keep simulation available. Add a separately labelled live mode with one Worker and a SQLite-backed Radio class, deployed via Alchemy in an isolated preview. Verify the installed Alchemy API before choosing the binding syntax. Deployment declares the class and namespace. Runtime derives a tenant-scoped key from a validated room, obtains a stub and calls it. Authenticate both listeners, authorise every change, cap room creation, expire demo data. Persist station and revision atomically before broadcasting. Reconnect from a snapshot. Two browsers must converge, a different room must stay independent, and a revoked listener must lose write access. Inspect actual RPCs separately from the model trace.
