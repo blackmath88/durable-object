@@ -1,0 +1,269 @@
+{
+  "format": "lab-scenario-proposal-v1",
+  "scope": "Synthetic teaching cases. Each run begins from the stated seed. Times are logical seconds. Expected results are design assertions, not recorded observations.",
+  "cases": [
+    {
+      "id": "pixel",
+      "seed": {
+        "desired": 6,
+        "reported": 6,
+        "physical": 6
+      },
+      "runs": [
+        {
+          "label": "offline",
+          "actions": [
+            [
+              1,
+              "approve",
+              7
+            ],
+            [
+              2,
+              "dispatchOffline",
+              7
+            ]
+          ],
+          "expected": {
+            "desired": 7,
+            "reported": 6,
+            "physical": 6,
+            "observation": "not-sent"
+          }
+        },
+        {
+          "label": "reply-lost",
+          "actions": [
+            [
+              1,
+              "approve",
+              7
+            ],
+            [
+              2,
+              "send",
+              7
+            ],
+            [
+              3,
+              "deviceApply",
+              7
+            ],
+            [
+              4,
+              "loseReport",
+              7
+            ],
+            [
+              8,
+              "timeout",
+              7
+            ]
+          ],
+          "expected": {
+            "desired": 7,
+            "reported": 6,
+            "physical": 7,
+            "observation": "unknown"
+          }
+        },
+        {
+          "label": "repair",
+          "actions": [
+            [
+              1,
+              "approve",
+              7
+            ],
+            [
+              2,
+              "send",
+              7
+            ],
+            [
+              3,
+              "deviceApply",
+              7
+            ],
+            [
+              4,
+              "loseReport",
+              7
+            ],
+            [
+              8,
+              "timeout",
+              7
+            ],
+            [
+              9,
+              "readBack",
+              7
+            ],
+            [
+              10,
+              "lateReport",
+              6
+            ]
+          ],
+          "expected": {
+            "desired": 7,
+            "reported": 7,
+            "physical": 7,
+            "observation": "confirmed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch",
+      "seed": {
+        "head": "A",
+        "listed": "A"
+      },
+      "runs": [
+        {
+          "label": "stale-catalogue",
+          "actions": [
+            [
+              1,
+              "prepare",
+              "Ada",
+              "A",
+              "B"
+            ],
+            [
+              2,
+              "prepare",
+              "Bo",
+              "A",
+              "C"
+            ],
+            [
+              3,
+              "commit",
+              "Ada"
+            ],
+            [
+              4,
+              "dropCatalogueUpdate"
+            ],
+            [
+              5,
+              "commit",
+              "Bo"
+            ]
+          ],
+          "expected": {
+            "head": "B",
+            "listed": "A",
+            "rejected": [
+              "Bo"
+            ]
+          }
+        },
+        {
+          "label": "repair",
+          "actions": [
+            [
+              1,
+              "prepare",
+              "Ada",
+              "A",
+              "B"
+            ],
+            [
+              2,
+              "prepare",
+              "Bo",
+              "A",
+              "C"
+            ],
+            [
+              3,
+              "commit",
+              "Ada"
+            ],
+            [
+              4,
+              "dropCatalogueUpdate"
+            ],
+            [
+              5,
+              "commit",
+              "Bo"
+            ],
+            [
+              6,
+              "refreshCatalogue"
+            ]
+          ],
+          "expected": {
+            "head": "B",
+            "listed": "B",
+            "rejected": [
+              "Bo"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "seed": {
+        "scheduled": [
+          10,
+          10,
+          25
+        ],
+        "completed": [],
+        "nextAlarm": 10
+      },
+      "runs": [
+        {
+          "label": "late-duplicate",
+          "actions": [
+            [
+              17,
+              "wake"
+            ],
+            [
+              17,
+              "wake"
+            ],
+            [
+              25,
+              "wake"
+            ]
+          ],
+          "checkpoints": [
+            {
+              "afterAction": 1,
+              "completed": [
+                0,
+                1
+              ],
+              "nextAlarm": 25
+            },
+            {
+              "afterAction": 2,
+              "completed": [
+                0,
+                1
+              ],
+              "nextAlarm": 25
+            }
+          ],
+          "expected": {
+            "completed": [
+              0,
+              1,
+              2
+            ],
+            "nextAlarm": null
+          }
+        }
+      ]
+    }
+  ]
+}
