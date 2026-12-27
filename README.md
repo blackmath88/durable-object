@@ -1,5 +1,7 @@
 # Durable Objects Lab
 
+[Give me a body](https://review.durable-objects-03.pages.dev/) opens with the unplug experiment. Run `npm start` and visit [the new story](http://127.0.0.1:4173/) locally. [Owner review, comparisons and verification](docs/review/README.md).
+
 **Who remembers?** Turn a kitchen radio with two remotes. Then keep the people, speakers and requests fixed while changing who gets to decide.
 
 Run `npm start` with Node 22+ in this directory. Open [the story](http://127.0.0.1:4173/#story), [the experiments](http://127.0.0.1:4173/#radio) or [an executed request](http://127.0.0.1:4173/#evidence). No package install, internet connection, cloud account or device is needed to run the lab. Keep the loopback server running for reloads. The optional source links go online.

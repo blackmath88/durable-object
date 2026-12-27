@@ -34,6 +34,47 @@ try {
         await p.locator("#act button").first().tap();
         await p.waitForTimeout(260);
         await capture("unplug");
+        if (process.argv[2] === "pass3") {
+          const click = (id) =>
+            p
+              .locator('[data-do="' + id + '"]')
+              .first()
+              .tap();
+          for (const id of ["Only player", "unplug", "restore", "strip"])
+            await click(id);
+          await p.waitForTimeout(750);
+          await capture("asleep");
+          for (const id of [
+            "body",
+            "A",
+            "screen",
+            "knob",
+            "turn",
+            "play",
+            "report",
+            "remove",
+            "turn",
+            "try",
+            "B",
+            "late",
+          ])
+            await click(id);
+          await capture("refusal");
+        }
+      }
+      if (name === "boundary" && process.argv[2] === "pass3") {
+        const click = (id) =>
+          p
+            .locator('[data-do="' + id + '"]')
+            .first()
+            .tap();
+        await click("Ada and Ben");
+        await p.waitForTimeout(480);
+        await capture("room");
+        await click("policy");
+        await click("Cleo and Dan");
+        await p.waitForTimeout(1400);
+        await capture("speaker");
       }
       if (name === "body") {
         await p.locator('[data-do="turn"]').tap();
