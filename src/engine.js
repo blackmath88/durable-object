@@ -1,3 +1,4 @@
+import { bodyStep } from "./body.js";
 import { createWorld, address, rooms, stations } from "./world.js";
 export function dispatch(previous, command) {
   const w = structuredClone(previous);
@@ -159,6 +160,7 @@ export function dispatch(previous, command) {
     );
   }
   switch (c.type) {
+    case "body": bodyStep(w,c,emit); break;
     case "tune":
     case "read": {
       const { actor = 0, speaker = p.speaker, station, delay = 0, fault } = c;
