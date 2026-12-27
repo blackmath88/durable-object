@@ -4,7 +4,9 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/domain.test.js && node prototype/test.mjs",
-    "test:browser": "node tests/browser.js"
+    "test:browser": "node tests/browser.js",
+    "test:living": "node tests/living.js",
+    "test:story": "node tests/story.js"
   },
   "devDependencies": {
     "playwright": "1.66.1"
