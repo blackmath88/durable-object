@@ -23,6 +23,10 @@ Test a newcomer with the labels hidden. Ask them to predict what changing a name
 
 See the [GitHub field guide](docs/research/FIELD-GUIDE.md) and [ranked experiment designs](docs/research/EXPERIMENTS.md). First compare a continuous broadcast with a station that waits for its last listener, both with and without eviction. Then hand control to the other remote while both remain connected. Use the five-inbox example to test whether learners can distinguish visible names from coordination boundaries. These are proposed extensions.
 
+### Application boundaries and demo architecture
+
+The [second source review](docs/research/APPLICATION-BOUNDARIES.md) traces dgit, Pairmodoro and the LED wall alongside additional implementations. Use the [ranked experiments](docs/research/APPLICATION-EXPERIMENTS.md) and [six synthetic fixtures](docs/research/APPLICATION-SCENARIOS.json) for the next build. Share the room rules between manual replay and the browser. Show what a remote can actually know before revealing the physical pixel. Then transfer the version check to Git and add delayed alarm delivery. These are design inputs, not runtime results.
+
 ## 03 · Real radio
 
 Keep simulation available. Add a separately labelled live mode with one Worker and a SQLite-backed Radio class, deployed via Alchemy in an isolated preview. Verify the installed Alchemy API before choosing the binding syntax. Deployment declares the class and namespace. Runtime derives a tenant-scoped key from a validated room, obtains a stub and calls it. Authenticate both listeners, authorise every change, cap room creation, expire demo data. Persist station and revision atomically before broadcasting. Reconnect from a snapshot. Two browsers must converge, a different room must stay independent, and a revoked listener must lose write access. Inspect actual RPCs separately from the model trace.
