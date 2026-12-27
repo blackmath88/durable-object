@@ -5,7 +5,7 @@ export function serve(port = 4173) {
     const path = new URL(req.url, "http://localhost").pathname;
     const file = path === "/" ? "index.html" : path.slice(1);
     if (
-      !/^(index\.html|story\.html|style\.css|src\/[a-z]+\.js|prototype\/index\.html)$/.test(
+      !/^(design\/(north-star|atlas|catalogue)\/index\.html|lab\.html|living\.css|sw\.js|index\.html|story\.html|style\.css|src\/[a-z]+\.js|prototype\/index\.html)$/.test(
         file,
       )
     ) {
