@@ -2,6 +2,8 @@
 
 27 December 2026 · Research for [Durable Objects Lab](../../README.md) · [Experiment designs and evaluation](EXPERIMENTS.md)
 
+For the history behind these patterns, see [What can disappear while the name stays?](HISTORY.md) and [six experiments with a replay check](HISTORY-EXPERIMENTS.md). Start by rewinding Ada’s ninth request. First revoke her grant from a saved snapshot. Then replay the original intentions under a different ownership policy.
+
 Try guessing how many object identities sit behind five inboxes, two screens and one song. You can get five inboxes from one notification hub, several competing controllers in one room, and an entire audience from a timestamp.
 
 ## How to read the evidence
