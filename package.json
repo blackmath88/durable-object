@@ -7,7 +7,9 @@
     "test:browser": "node tests/browser.js",
     "test:living": "node tests/living.js",
     "test:story": "node tests/story.js",
-    "test:learn": "node tests/learn.js"
+    "test:learn": "node tests/learn.js",
+    "build:shallows": "node preview/shallows/build.mjs",
+    "test:shallows": "node preview/shallows/build.mjs && node tests/shallows.js"
   },
   "devDependencies": {
     "miniflare": "4.20260730.0",

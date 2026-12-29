@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A thing that remembers. — Durable Objects</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./catalogue.css">
+</head>
+<body>
+  <div id="fleck-bridge" class="fleck-bridge" aria-hidden="true"></div>
+
+  <section id="shallows" class="shallows" aria-label="The Shallows">
+    <header class="shallows-header">
+      <span class="shallows-mark">Durable Objects</span>
+      <button type="button" id="shallows-pause" class="shallows-pause" aria-pressed="false">Pause</button>
+    </header>
+    <figure class="shallows-figure">
+      <canvas id="shallows-canvas" class="shallows-canvas" role="img" aria-label="A black monolith surrounded by chimpanzees in a moonlit lagoon"></canvas>
+    </figure>
+    <article class="shallows-bar">
+      <h1 class="shallows-title">A thing that<br>remembers.</h1>
+      <a class="shallows-down" href="#what-is-a-durable-object" aria-label="Continue to What is a Durable Object?">
+        <span aria-hidden="true">↓</span>
+      </a>
+    </article>
+  </section>
+
+  <canvas id="shallows-seam" class="shallows-seam" aria-hidden="true"></canvas>
+
+  <section id="what-is-a-durable-object" class="explain" aria-labelledby="explain-heading">
+    <div class="margin-ornaments" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <div class="explain-inner">
+      <div class="explain-copy">
+        <h2 id="explain-heading">What is a Durable Object?</h2>
+        <p>A Durable Object is a small program with a name and its own storage. It can do something and remember the result.</p>
+        <p>Two people ask the same counter to add one. The first gets 1. The second gets 2.</p>
+        <div class="explain-controls">
+          <button type="button" id="counter-replay" class="sh-btn">Replay</button>
+          <span class="explain-honest">Simulation in the browser</span>
+        </div>
+        <p id="counter-status" class="sr-only" aria-live="polite"></p>
+      </div>
+      <div class="explain-stage-wrap">
+        <div class="explain-stage">
+          <canvas id="counter-canvas" class="explain-canvas" role="img" aria-label="Durable Object counter diagram"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="catalogue" aria-labelledby="catalogue-heading">
+    <!-- {{CATALOGUE_HTML}} -->
+  </section>
+
+  <footer class="shallows-footer">
+    <a class="shallows-legacy" href="https://review.durable-objects-03.pages.dev/">Legacy version</a>
+  </footer>
+
+  <!-- {{CATALOGUE_DIALOG}} -->
+
+  <script src="./catalogue.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
