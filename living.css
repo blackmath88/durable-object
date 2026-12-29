@@ -731,7 +731,8 @@ circle.wrong {
 .learn #snippet small { color:var(--mid); font-size:13px; }
 .learn #snippet pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.55 ui-monospace,monospace; margin:6px 0 0; }
 .learn mark { color:inherit; background:var(--soft); }
-.learn output:empty { display:none; }
+.learn output:empty, .learn #why:empty { display:none; }
+.learn #why { margin:0; }
 .learn #run { justify-self:start; }
 .learn #menu button { white-space:pre; }
 @media (max-width:700px) {

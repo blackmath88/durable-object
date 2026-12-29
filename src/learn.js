@@ -14,7 +14,7 @@ const examples = [
     "memory",
     "Restart",
     "What survives a restart?",
-    "Save Jazz, evict the instance and read again. The new field starts at zero. Storage keeps the station.",
+    "Save Jazz, evict the instance and read again. The new field starts at zero. Storage keeps the station. The marked line drops the field, while saved is untouched.",
     [jazz, { type: "evict" }, read],
     "o.memory = null;",
     "Jazz · 0 changes",
@@ -131,6 +131,45 @@ const routes = [
   ["alpha", "alpha"],
   ["alpha", "beta", "alpha"],
 ];
+// What answers request 2, shortened. The real counter keeps its value in storage only.
+const handler = (name, level) =>
+  name === "stateless"
+    ? {
+        lines: [
+          "// Worker, once per request",
+          "let count = 0;",
+          "count += 1;",
+          "return Response.json({ count });",
+        ],
+        key: "let count = 0;",
+      }
+    : {
+        lines: [
+          "// Worker, the name picks the object",
+          `const id = env.COUNTERS.idFromName("${name}");`,
+          "const count = await env.COUNTERS.get(id).increment();",
+          "return Response.json({ count });",
+          "// Object, if it used a field",
+          "this.count += 1; // gone after a restart",
+          "// Object, as it runs here",
+          "UPDATE counter SET value = value + 1 // stored",
+        ],
+        key:
+          level === 3
+            ? `const id = env.COUNTERS.idFromName("${name}");`
+            : "UPDATE counter SET value = value + 1 // stored",
+      };
+// Say why, from the route and the actual reply rather than from the level.
+function because(names, counts, guess) {
+  const [first, second] = names;
+  const reason =
+    second === "stateless"
+      ? "The Worker starts at 0 for every request, so nothing from request 1 is left."
+      : first === second
+        ? `Both requests reached ${second}. Request 1 stored ${counts[0]}, and request 2 added to it.`
+        : `${second} has its own storage, and request 1 went to ${first === "stateless" ? "the Worker" : first}. So ${second} starts at 1.`;
+  return (Number(guess) === counts[1] ? "As you predicted. " : "Not what you predicted. ") + reason;
+}
 const endpoint = (names) => "/run/" + names.join("/");
 const runCounter = async (names) => {
   const response = await fetch(endpoint(names), {
@@ -198,7 +237,7 @@ function show(event) {
     (ex
       ? ""
       : '<label>Second request <select id="route"><option>stateless</option><option>alpha</option><option>beta</option></select></label><label>Predict its reply <select id="guess"><option value="">Choose</option><option>1</option><option>2</option></select></label>') +
-    '<button class="btn p" id="run">Run example</button><output aria-live="polite"></output><a id="lablink"></a><a id="next"></a>';
+    '<button class="btn p" id="run">Run example</button><output aria-live="polite"></output><p id="why" role="status"></p><a id="lablink"></a><a id="next"></a>';
   $("next").href = href(n + 1);
   $("next").textContent =
     n === 10
@@ -222,20 +261,20 @@ function show(event) {
     code.replaceChildren();
     const excerpt = ex
       ? dispatch.toString().split("\n")
-      : ["POST " + endpoint(paths)];
-    const changed = excerpt.findIndex((l) =>
-      ex ? l.trim() === ex[5] : l.startsWith("POST "),
+      : handler(paths[1], n).lines;
+    const changed = excerpt.findIndex(
+      (l) => l.trim() === (ex ? ex[5] : handler(paths[1], n).key),
     );
     if (changed < 0) throw Error("Source excerpt missing");
     const [before, after] = [
-      [0, 1],
+      [5, 1],
       [1, 2],
       [0, 6],
       [0, 5],
       [1, 5],
       [2, 7],
       [2, 11],
-    ][i - 3] ?? [0, 1];
+    ][i - 3] ?? [changed, excerpt.length];
     for (const line of excerpt.slice(changed - before, changed + after)) {
       const element = document.createElement(
         line === excerpt[changed] ? "mark" : "span",
@@ -245,10 +284,11 @@ function show(event) {
     }
 
     output.textContent = ex ? "Expect " + ex[6] : "";
+    $("why").textContent = "";
   };
   act.querySelector("small").textContent = ex
     ? "src/engine.js · simulation excerpt"
-    : "src/learn.js · POST request";
+    : "Shortened handler for request 2";
   if (paths) {
     $("route").value = paths[1];
     $("route").onchange = (e) => {
@@ -297,6 +337,7 @@ function show(event) {
     button.disabled = $("route").disabled = $("guess").disabled = true;
     picture("Worker", "Request 2", "…");
     output.textContent = "Running…";
+    $("why").textContent = "";
     try {
       const counts = await runCounter(paths);
       if (!output.isConnected) return;
@@ -312,6 +353,7 @@ function show(event) {
         " for request 2. Local workerd returned " +
         counts.join(", ") +
         ".";
+      $("why").textContent = because(paths, counts, guess);
       picture(
         "Worker",
         paths[1] === "stateless" ? "Request 2" : paths[1],

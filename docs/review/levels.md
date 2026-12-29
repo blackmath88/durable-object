@@ -27,7 +27,7 @@ The separate accepted fixture uses a COUNTERS binding and a SQLite-backed Counte
 
 ## What actually runs
 
-The page shows the outbound request for the first three levels. The rest call the existing browser engine directly in `src/learn.js`, with highlighted lines extracted from `dispatch` in `src/engine.js`. The animated lab links open the original studies separately.
+The first three levels show a shortened handler for request 2: the per-request variable, the named route, and a field next to stored state. After a run the page says whether the prediction held and why, derived from the chosen route and the actual reply. The listing is a sketch. Its field line is for comparison and does not run. Level 4 shows the whole eviction step, including the saved value it keeps. The rest call the existing browser engine directly in `src/learn.js`, with highlighted lines extracted from `dispatch` in `src/engine.js`. The animated lab links open the original studies separately.
 
 | URL fragment | Source and scope | Observed result |
 | --- | --- | --- |

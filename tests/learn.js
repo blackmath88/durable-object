@@ -62,6 +62,24 @@ try {
           text.endsWith((i < 3 ? "returned " : "Observed ") + value + "."),
           text,
         );
+      const why = await p.locator("#why").textContent();
+      if (i < 3 && process.env.LESSON_COUNTER)
+        assert.match(
+          why,
+          [
+            /^As you predicted.*starts at 0 for every request/,
+            /^Not what you predicted.*Both requests reached alpha.*stored 1/,
+            /^As you predicted.*beta has its own storage/,
+          ][i],
+        );
+      else assert.equal(why, "");
+      if (i < 3)
+        assert.match(
+          await p.locator("#snippet mark").textContent(),
+          [/let count = 0/, /value = value \+ 1.*stored/, /idFromName\("beta"\)/][i],
+        );
+      if (i === 3)
+        assert.match(await p.locator("#snippet code").textContent(), /saved: o\.saved/);
       if (i >= 3) {
         const code = await p.locator("#snippet code").textContent();
         assert.equal(code.split("{").length, code.split("}").length);
@@ -74,7 +92,9 @@ try {
       if (i === 2 && process.env.LESSON_COUNTER) {
         await p.selectOption("#route", "alpha");
         await p.selectOption("#guess", "2");
+        assert.equal(await p.locator("#why").textContent(), "");
         assert.match(await run(), /returned 1, 2, 3\./);
+        assert.match(await p.locator("#why").textContent(), /^As you predicted.*Both requests reached alpha/);
       }
       assert.ok(
         await p.evaluate(
