@@ -1,5 +1,5 @@
 import { run, dispatch } from "./engine.js";
-import { tune, workload } from "./scenarios.js";
+import { tune } from "./scenarios.js";
 import { box, line, group, label, owner } from "./draw.js";
 
 const $ = (id) => document.getElementById(id);
@@ -103,15 +103,15 @@ const examples = [
     "boundary",
     "Boundaries",
     "When do we need more than one object?",
-    "Borrow Studio’s speaker from Kitchen. Its latest command wins. The two rooms still have separate histories. One room cannot commit both writes atomically.",
-    workload,
+    "Kitchen plays Jazz. Studio asks for News on the same speaker while it is offline. The rooms save independently. Can either guarantee what the speaker plays?",
+    [jazz, { type: "offline" }, tune(2, "News", { speaker: "S1" })],
     "if (last.key && last.key !== key) {",
-    "4 owners · 1 handoff",
-    (w) =>
-      Object.keys(w.owners).length +
-      " owners · " +
-      w.events.filter((e) => e.operation === "handoff").length +
-      " handoff",
+    "Jazz reported · News pending",
+    (w) => {
+      const s = w.speakers.S1;
+      return s.reported.station + " reported · " + s.desired.station +
+        (w.events.at(-1).operation === "pending" ? " pending" : " delivered");
+    },
   ],
 ];
 const titles = ["Worker", "Storage", "Names", ...examples.map((x) => x[1])];
@@ -230,11 +230,11 @@ function show(event) {
     const [before, after] = [
       [0, 1],
       [1, 2],
+      [0, 6],
       [0, 5],
-      [0, 5],
-      [1, 2],
+      [1, 5],
       [2, 7],
-      [0, 3],
+      [2, 11],
     ][i - 3] ?? [0, 1];
     for (const line of excerpt.slice(changed - before, changed + after)) {
       const element = document.createElement(
@@ -258,9 +258,30 @@ function show(event) {
     };
   }
   draw();
+  let interrupted;
   button.onclick = async () => {
+    if (interrupted) {
+      // Continue the same trace. The old room's late report cannot win.
+      interrupted = dispatch(interrupted, { type: "online" });
+      interrupted = dispatch(interrupted, { type: "stale" });
+      const speaker = interrupted.speakers.S1;
+      const rejected = interrupted.events.at(-1).operation === "reject report";
+      output.textContent = "Observed " + speaker.reported.station +
+        " after reconnect. Old report " + (rejected ? "rejected" : "not rejected") +
+        ". Kitchen still stores " + interrupted.owners["Radio/room/Kitchen"].saved.station +
+        ". Studio stores " + interrupted.owners["Radio/room/Studio"].saved.station + ".";
+      picture("Studio", "Speaker", speaker.reported.station);
+      $("say").textContent = "Simulation · two independent histories";
+      interrupted = null;
+      button.textContent = "Run again";
+      return;
+    }
     if (ex) {
       const w = run(ex[4]);
+      if (n === 10) {
+        interrupted = w;
+        button.textContent = "Reconnect and challenge";
+      }
       output.textContent = "Expected " + ex[6] + ". Observed " + ex[7](w) + ".";
       const result = ex[7](w);
       picture("Client", ex[1], result.split(" · ")[0]);

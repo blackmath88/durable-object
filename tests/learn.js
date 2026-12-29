@@ -17,7 +17,7 @@ const expected = [
   "Denied · revision 1",
   "042-01 · 1 start",
   "News · old report rejected",
-  "4 owners · 1 handoff",
+  "Jazz reported · News pending",
 ];
 try {
   const errors = [];
@@ -62,6 +62,15 @@ try {
           text.endsWith((i < 3 ? "returned " : "Observed ") + value + "."),
           text,
         );
+      if (i >= 3) {
+        const code = await p.locator("#snippet code").textContent();
+        assert.equal(code.split("{").length, code.split("}").length);
+      }
+      if (i === 9) {
+        await p.click("#run");
+        assert.match(await p.locator("output").innerText(),
+          /News after reconnect.*Old report rejected.*Kitchen still stores Jazz.*Studio stores News/);
+      }
       if (i === 2 && process.env.LESSON_COUNTER) {
         await p.selectOption("#route", "alpha");
         await p.selectOption("#guess", "2");

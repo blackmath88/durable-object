@@ -40,9 +40,9 @@ The page shows the outbound request for the first three levels. The rest call th
 | #level-07 | permission · revoked write then read | denial, revision stays 1 |
 | #level-08 | reply · retry same job | one recorded start of 042-01 |
 | #level-09 | offline · inject older report | News retained, old report rejected |
-| #level-10 | boundary · original nine inputs | four owners, one handoff |
+| #level-10 | boundary · Kitchen, offline, Studio, reconnect, stale report | Jazz stays reported until News arrives. Old report refused |
 
-The real counter stores each increment. Its output does not demonstrate a volatile class field or the exact getByName example. The seat and job analogies stand in for the speaker and preset exercises. The last example models competing room preferences and does not demonstrate an atomic recovery protocol. Full self-contained Worker listings, the remaining runtime exercises and a learner study are outstanding. See Cloudflare’s [definition](https://developers.cloudflare.com/durable-objects/concepts/what-are-durable-objects/) and [storage guidance](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/).
+The real counter stores each increment. Its output does not demonstrate a volatile class field or the exact getByName example. The seat and job analogies stand in for the speaker and preset exercises. The last example now pauses during a failed delivery. Choose Reconnect and challenge to retry delivery, reject the old report and compare both rooms. The room writes remain independent. No atomic recovery protocol is implied. The separate boundary lab retains its original nine inputs. Full self-contained Worker listings, the remaining runtime exercises and a learner study are outstanding. See Cloudflare’s [definition](https://developers.cloudflare.com/durable-objects/concepts/what-are-durable-objects/) and [storage guidance](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/).
 
 ## Review observations
 
