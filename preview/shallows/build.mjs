@@ -203,6 +203,11 @@ function deriveCatalogueJs(rawScript) {
     "if(calm)Object.assign(n,{x:g.x,y:g.y,r:g.r,a:1,f:(g.st||'awake')==='awake'?1:0})",
   );
 
+  // Next starts on an empty stage instead of fading the previous example out behind new text
+  const stopDecl = "stop(){tok++;M=[];T=[]}";
+  assertIncludes(enginePart, stopDecl, "Stage stop function");
+  enginePart = enginePart.replace(stopDecl, "stop(){tok++;M=[];T=[];N={};L=[];cam=null}");
+
   // Remove the leading `{` from the block wrapper — we will wrap in an IIFE
   enginePart = enginePart.replace(/^\s*\{/, "");
 
@@ -298,6 +303,7 @@ function openExample(id) {
   };
   $('cat-cv').setAttribute('aria-label', s.h + '. ' + s.beats.map(b => b[0]).join(' '));
   $('cat-side').firstElementChild.focus({ preventScroll: true });
+  big.stop();
   if (calm) settle(big, id);
   else big.play(id, 0);
   ensureRaf();

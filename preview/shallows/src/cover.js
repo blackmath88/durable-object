@@ -162,12 +162,6 @@ export function initCover({ canvas, pauseBtn, onPauseChange, isReducedMotion }) 
     // Crown moonlight rim
     head("M-10 -12 Q0 -21 11 -10 L2 -14Z", "#b6b6b6");
 
-    // Subtle ground contact shadow separating paws from bright shore
-    g.fillStyle = ink;
-    g.beginPath();
-    g.ellipse(0, 1.5, stride ? 62 : 42, 3.2, 0, 0, Math.PI * 2);
-    g.fill();
-
     // Eye and mouth are single pixels, set after the tones are fixed.
     if (size > 24)
       for (const [px, py] of [[12, -3], [16, 5], [19, 5]]) {
@@ -175,7 +169,8 @@ export function initCover({ canvas, pauseBtn, onPauseChange, isReducedMotion }) 
         features.push([x + (dir * size * p.x) / 100, y + (size * p.y) / 100]);
       }
 
-    // Rim light separates every silhouette from ridge and shore. It stops at the ground.
+    // Rim light separates every silhouette from ridge and shore. It stops at the ground,
+    // where the bright bank takes over.
     g.save();
     g.beginPath();
     g.rect(-90, -130, 180, 126);
@@ -337,10 +332,10 @@ export function initCover({ canvas, pauseBtn, onPauseChange, isReducedMotion }) 
     for (let x = 0; x < w; x++) {
       const q = Math.abs(x - mx) / bank;
       const top = sea - H * 0.048 + Math.sin(x * 0.132) * 1.4 + rnd() * 1.8;
-      const end = sea + H * (0.072 + 0.011 * Math.cos(x * 0.08) - 0.11 * Math.pow(q, 5));
+      const end = sea + H * (0.105 + 0.011 * Math.cos(x * 0.08) - 0.1 * Math.pow(q, 9));
       for (let y = top; y < end; y++) {
         const p = (y - top) / Math.max(1, end - top);
-        dot(x, y, 1, 1, rnd() < 0.94 * Math.pow(1 - p, 0.75) ? paper : black);
+        dot(x, y, 1, 1, rnd() < 0.96 * Math.pow(1 - p, 0.5) ? paper : black);
       }
     }
 
@@ -399,7 +394,7 @@ export function initCover({ canvas, pauseBtn, onPauseChange, isReducedMotion }) 
     // Moonlight on the water: fine rows by the shore, wider and sparser towards the reader.
     glints = [];
     const shadows = group.map(([gx, , k]) => [mx + gx * bank, k * H * 0.42]);
-    for (let j = Math.ceil(H * 0.075); j < h - sea; j += 1 + Math.floor((j / (h - sea)) * 2.4)) {
+    for (let j = Math.ceil(H * 0.11); j < h - sea; j += 1 + Math.floor((j / (h - sea)) * 2.4)) {
       const f = j / (h - sea);
       for (let n = 0; n < w / 7; n++) {
         const u = rnd() * w;

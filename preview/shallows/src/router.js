@@ -3,22 +3,18 @@
 // ArrowRight inside modal, and scroll + focus restoration.
 
 export function initRouter({ catalogue }) {
-  // Where the reader was when the example opened. A deep link has no such place.
-  let origin = null;
-
   // The rest of the page leaves the tab order and the accessibility tree while an example is open.
   const setBackground = (inert) => {
     for (const el of document.querySelectorAll("body > :not(#cat-view, script)")) el.inert = inert;
   };
 
-  function lockScroll(id, deepLink) {
-    origin = deepLink ? null : { id, y: window.scrollY };
+  function lockScroll() {
     setBackground(true);
     document.body.style.top = `-${window.scrollY}px`;
     document.documentElement.classList.add("cat-modal-open");
   }
 
-  function unlockScroll(shownCard) {
+  function unlockScroll(shownCard, origin) {
     setBackground(false);
     document.documentElement.classList.remove("cat-modal-open");
     document.body.style.top = "";
@@ -26,17 +22,21 @@ export function initRouter({ catalogue }) {
     if (origin) window.scrollTo({ top: origin.y, behavior: "instant" });
     else card.scrollIntoView({ block: "center", behavior: "instant" });
     card.focus({ preventScroll: true });
-    origin = null;
   }
 
-  function syncFromHash(deepLink = false) {
+  // Where the reader was when the example opened. It lives in the history entry, so it
+  // survives a reload. A deep link has no such place.
+  let origin = null;
+
+  function syncFromHash() {
     const id = location.hash.slice(1);
     const shown = catalogue.getOpen();
     if (catalogue.hasExample(id)) {
-      if (!shown) lockScroll(id, deepLink);
+      if (!shown) lockScroll();
+      origin = history.state?.origin ?? null;
       if (shown !== id) catalogue.openExample(id);
     } else if (shown) {
-      unlockScroll(catalogue.closeExample());
+      unlockScroll(catalogue.closeExample(), origin);
     }
   }
 
@@ -44,13 +44,13 @@ export function initRouter({ catalogue }) {
     if (!catalogue.hasExample(id)) return;
     // Moving between examples keeps one history entry, so Back always leads to the gallery.
     if (catalogue.getOpen()) history.replaceState(history.state, "", "#" + id);
-    else history.pushState({ fromGallery: true }, "", "#" + id);
+    else history.pushState({ origin: { id, y: window.scrollY } }, "", "#" + id);
     syncFromHash();
   }
 
   function close() {
     if (!catalogue.getOpen()) return;
-    if (history.state?.fromGallery) {
+    if (history.state?.origin) {
       history.back();
     } else {
       history.replaceState(null, "", "#catalogue");
@@ -58,8 +58,8 @@ export function initRouter({ catalogue }) {
     }
   }
 
-  window.addEventListener("popstate", () => syncFromHash());
-  window.addEventListener("hashchange", () => syncFromHash());
+  window.addEventListener("popstate", syncFromHash);
+  window.addEventListener("hashchange", syncFromHash);
 
   window.addEventListener("keydown", (e) => {
     const currentOpen = catalogue.getOpen();
@@ -78,7 +78,7 @@ export function initRouter({ catalogue }) {
   const api = { open, close, navigate: open, syncFromHash };
   window.__shallowsRouter = api;
 
-  syncFromHash(true);
+  syncFromHash();
 
   return api;
 }

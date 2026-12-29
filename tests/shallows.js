@@ -247,6 +247,12 @@ await check("Next then Back, and Back, Forward, Escape, all return to the opened
   await card(page, "counter").click();
   await page.goBack();
   await home();
+  await card(page, "counter").click();
+  await dialog(page).getByRole("button", { name: "Next example" }).click();
+  await page.reload();
+  await dialog(page).waitFor();
+  await page.goBack();
+  await home();
   await page.goForward();
   await dialog(page).waitFor();
   await page.keyboard.press("Escape");
