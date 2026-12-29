@@ -12,6 +12,8 @@ const files = [
   ),
   ...[
     "app",
+    "entry",
+    "learn",
     "atlas",
     "body",
     "draw",

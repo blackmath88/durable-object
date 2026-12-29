@@ -264,3 +264,6 @@ export function draw(scene, s, action, caseRow, reveal) {
   } else marks = equipment(s, action);
   return `<svg viewBox="-250 -158 500 316" aria-hidden="true">${marks}</svg>`;
 }
+
+// Reuse the study’s geometry in the learning path.
+export { box, line, group, label, owner };

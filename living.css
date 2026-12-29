@@ -722,3 +722,21 @@ circle.wrong {
 #act .btn:focus-visible {
   outline-offset: 3px;
 }
+
+.learn #act { display:grid; width:100%; gap:12px; font-size:14px; }
+.learn #act label { display:flex; align-items:center; justify-content:space-between; }
+.learn #act select { display:block; min-height:44px; padding:0 12px; font:inherit; }
+.learn #act a { display:block; padding-block:5px; }
+.learn #next { border-top:1px solid var(--line); padding-top:14px; }
+.learn #snippet small { color:var(--mid); font-size:13px; }
+.learn #snippet pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.55 ui-monospace,monospace; margin:6px 0 0; }
+.learn mark { color:inherit; background:var(--soft); }
+.learn output:empty { display:none; }
+.learn #run { justify-self:start; }
+.learn #menu button { white-space:pre; }
+@media (max-width:700px) {
+  .learn #app { grid-template-rows:clamp(215px,32dvh,320px) auto; }
+  .learn #act { gap:8px; }
+  .learn #drawing { inset:38px 0 34px; }
+  .learn #say { bottom:0; }
+}

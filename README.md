@@ -1,6 +1,8 @@
 # Durable Objects Lab
 
-[Give me a body](https://review.durable-objects-03.pages.dev/) opens with the unplug experiment. Run `npm start` and visit [the new story](http://127.0.0.1:4173/) locally. [Owner review, comparisons and verification](docs/review/README.md).
+The local entry now opens a [ten-level reading path](docs/review/levels.md) using the existing experiments. With no external counter installed, start with the [memory simulation](http://127.0.0.1:4173/lab.html#memory) or [level 4](http://127.0.0.1:4173/#level-04). The optional counter for levels 1–3 needs separate local setup.
+
+[Give me a body](https://review.durable-objects-03.pages.dev/) opens with the unplug experiment. Run `npm start` and visit [the unplug experiment](http://127.0.0.1:4173/#phone) locally. [Owner review, comparisons and verification](docs/review/README.md).
 
 **Who remembers?** Turn a kitchen radio with two remotes. Then keep the people, speakers and requests fixed while changing who gets to decide.
 

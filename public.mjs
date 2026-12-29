@@ -21,6 +21,8 @@ const assets = [
   ),
   ...[
     "app",
+    "entry",
+    "learn",
     "atlas",
     "body",
     "draw",

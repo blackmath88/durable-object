@@ -6,9 +6,11 @@
     "test": "node --test tests/domain.test.js && node prototype/test.mjs",
     "test:browser": "node tests/browser.js",
     "test:living": "node tests/living.js",
-    "test:story": "node tests/story.js"
+    "test:story": "node tests/story.js",
+    "test:learn": "node tests/learn.js"
   },
   "devDependencies": {
+    "miniflare": "4.20260730.0",
     "playwright": "1.66.1"
   }
 }
