@@ -1,36 +1,40 @@
 # A thing that remembers.
 
-An interactive introduction to Durable Objects · Mission 05
+Owner direction · 29 December 2026 · [Build plan](BUILD.md) · [Agent prompt](T3.md)
 
-**Start here if you are building the next preview.** This owner direction changes the opening of [#9](https://github.com/blackmath88/durable-object/issues/9). Keep its ten experiments and code. A first-time visitor should be able to enter without knowing what a Worker is. The first interaction is already the first lesson.
+Build one vertical page. Open with **The Shallows**, answer one question, then let the existing catalogue take over. Stop there. This replaces the [earlier eight-beat brief](https://github.com/blackmath88/durable-object/tree/da9a4c22f0b4d31a5c0e5ee1051d4a8e00cf3be2/docs/mission-05) for this iteration. Keep the longer journey available in history.
 
-[Build plan](BUILD.md) · [T3 on bruh](T3.md) · [Opening study](opening.html) · [Existing preview](https://review.durable-objects-03.pages.dev/)
+## 01 · The Shallows
 
-## The opening
+Use [Monolith 03](studies/Monolith-03.html), first scene only. This composition is the owner's choice. Keep the low shore, moon behind the monolith, dithered ridges, reflections, white flecks and chimpanzee silhouettes. Preserve the solid black front and darker right-hand side in perspective. Keep the face unmarked. Refine posture, spacing, grain and the water loop in context. Preserve the original framing on desktop and recompose carefully on phones.
 
-A still black slab stands in a shallow sea. A huge white moon hangs behind it. Distant ridges dissolve into dots. A few reflections move across the water. On a phone the horizon extends beyond the frame. Leave space for a quiet sans-serif title, **A thing that remembers.** One invitation, **Begin**. No waiting, sound, catalogue or rail.
+Keep the large two-line title **A thing that remembers.** Preserve the small Durable Objects mark and Pause control. Replace study numbering and comparison controls with a quiet down arrow to the question. No start gate, horizontal carousel or forced scroll snapping. The other two compositions are references only.
 
-The owner references are [the essay](https://avi-loeb.medium.com/is-consciousness-our-monolith-e889f1d01aae), [the still](https://i.ytimg.com/vi/5NShEY1ScSY/maxresdefault.jpg) and [Hal Hefner’s illustration](https://cdna.artstation.com/p/assets/images/images/005/703/462/large/hal-hefner-2001-the-monolith-hal-hefner-2.jpg?1493141084). Take the sense of scale, mystery and discovery. Use original geography, framing and motion. No copied scene, image downloads, tracing, embedded links in the experience or film audio.
+## 02 · What is a Durable Object?
 
-Let the visitor put a white square away. Hide it. Bring it back. The slab appears twice in this story. First it is a mystery. Later we open it and see how it works.
+Suggested page copy, in full:
 
-## One stage, one idea at a time
+> A Durable Object is a small program with a name and its own storage. It can do something and remember the result.
+>
+> Two people ask the same counter to add one. The first gets 1. The second gets 2.
 
-1. **Two things.** “Think about a photo. You can keep it. You can crop it.” Pair a message with sending, a number with adding one. Let the visitor separate things we remember from things we do. Only then name data and compute.
-2. **Remember.** Save a number in a container, hide it and read it back. “A database is a place a program can keep and find information.” Say how long this demonstration actually keeps it.
-3. **Do.** Give a moving circle 4 and watch it return 5. Repeat with 4. “A Worker is a little program that runs when a request arrives.” This one only adds one to its input. A Worker can use external storage.
-4. **Do both.** Follow a single count through read, add and save. Add a second visitor. Freeze the instant both read 4. If each writes 5, where did the sixth count go? Show the two writes. This is a deliberately naive implementation. A database can solve it with an atomic update too.
-5. **The reveal.** Paths fall quiet. The black slab returns. “What if the thing that does something could also remember?” Show the circle and the stored square inside. “A Durable Object is a little program with a name and its own persistent storage.” The name gives callers a shared place to meet. Show a coordinated increment returning 5 then 6. Make the atomic operation explicit.
-6. **Give it a name.** Start fresh. Kitchen twice, Studio once, Kitchen again. The replies are 1, 2, 1, 3. Drop the running instance. Its temporary field disappears. Its saved count survives. Kitchen returns 4 next. Same logical object, potentially a different process. A name alone grants no permission.
-7. **Pull back.** Reveal one object per room. Let two phones meet in one room. Then reveal many rooms working independently. Only now say “distributed system”. A field of objects is illustrative. Avoid promises about placement, latency or unlimited throughput for one busy room.
-8. **Give me a body.** One room becomes a radio. Keep the station, replace the speaker, unplug the remote. Ask what still exists while the hardware is off. Reuse the animated studies. Label the inverted device idea as an architectural experiment.
+Let one white fleck settle on the dark edge of the cover. As the reader scrolls, align it with the first sender in the light diagram. A short crossfade is enough. The rest of the flecks stay in the margins and leave the diagram clear. Keep the reading position stable. In reduced motion, show the same relationship immediately.
 
-## The interface
+Use the visual language of [The missing reply](https://review.durable-objects-03.pages.dev/#mission). Two senders, one named circle, two blue requests in sequence. Show 0 → 1 → 2. Keep the final number visible. A small Replay action is enough. If a Worker box appears, explain it inline as “the program that sends your request to the right counter”. Show the saved value changing, never a white square on the monolith. This is a browser illustration. Temporary variables can disappear on restart. Saved values survive.
 
-A square is data. A circle is work. A line appears only while something travels. The slab holds the two together. Its name stays attached even when the circle fades. Keep the cover strictly black and white. Preserve original colours and motion in the existing studies.
+## 03 · The Durable Objects catalogue, drawn
 
-One primary action per beat. Keep the result next to the action. Offer Back, Replay, Pause, chapters and Show code quietly after entry. Let the visitor open code without losing state. Keep Atlas, Lab, original story and inspector in Further exploration. Never require a timer, prediction or modal to continue.
+Use this exact heading. Show the actual [catalogue](../../design/catalogue/index.html) in the reading flow. Lead with its **Build a counter** example. Opening it reveals the existing animation, linked code beats and link to Cloudflare's original. Preserve all 19 examples from the current snapshot and their groups. Let the visitor return to the card they opened. Credit Cloudflare as the source of the examples and identify the illustrations as independent. End here.
 
-**Success** means a newcomer can tell you why Kitchen remembers, why Studio differs and what can disappear when a process stops. Ask before explaining again. Record unanswered questions honestly.
+## Reference order
 
-[Cloudflare’s model](https://developers.cloudflare.com/durable-objects/concepts/what-are-durable-objects/) · [Worker runtime](https://developers.cloudflare.com/workers/reference/how-workers-works/)
+| Source | Use |
+| --- | --- |
+| [Monolith-03.html](studies/Monolith-03.html) | Approved direction, first composition only |
+| [Monolith-Studies.html](studies/Monolith-Studies.html) | Earlier three-way comparison |
+| [Monolith.html](studies/Monolith.html) | First motion and typography sketch |
+| [opening.html](opening.html) | Historical proof of concept, superseded |
+| [story.html](../../story.html#mission) and [design notes](../../design/README.md) | Diagram shapes, spacing, pacing, interaction and semantics |
+| [Legacy](https://review.durable-objects-03.pages.dev/) | Keep this deployment and every old route accessible |
+
+Treat the study files as immutable. Make refinements in a fresh implementation. Leave the legacy site intact and give it a quiet **Legacy version** link in the new footer.

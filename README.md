@@ -1,6 +1,6 @@
 # Durable Objects Lab
 
-**Next preview · [A thing that remembers.](docs/mission-05/README.md)** Start here for the [build plan](docs/mission-05/BUILD.md) and [bruh assignment](docs/mission-05/T3.md). The current app entry remains unchanged on this briefing branch.
+**Current build brief · [The Shallows → short explanation → illustrated catalogue](docs/mission-05/README.md)** · [Agent prompt](docs/mission-05/T3.md) · [HTML studies](docs/mission-05/studies/) · [Legacy version](https://review.durable-objects-03.pages.dev/)
 
 The local entry now opens a [ten-level reading path](docs/review/levels.md) using the existing experiments. With no external counter installed, start with the [memory simulation](http://127.0.0.1:4173/lab.html#memory) or [level 4](http://127.0.0.1:4173/#level-04). The optional counter for levels 1–3 needs separate local setup.
 

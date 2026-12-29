@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>A thing that remembers. — Durable Objects</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#fafafa;font:16px Arial,Helvetica,sans-serif;--pad:5vw}main{display:flex;flex-direction:column;min-height:100svh}header,footer,.action,button,.row{display:flex;align-items:center}header,footer,.row{justify-content:space-between}header{height:80px;padding:0 var(--pad);position:absolute;inset:0 0 auto;z-index:2}header,.tag,small{font:12px 'Courier New',monospace;letter-spacing:1.2px;text-transform:uppercase}.tag{display:flex;align-items:center;gap:13px}.mark{width:9px;height:21px;background:currentColor;display:inline-block}button{background:none;color:inherit;font:inherit;cursor:pointer;border:0;min-height:44px;gap:14px;padding:0}button:focus-visible{outline:2px dashed;outline-offset:4px}button:hover{opacity:.73}#pause{font-size:11px;text-transform:uppercase;letter-spacing:1px}#pause:before{content:"";border-inline:3px solid;width:4px;height:13px}#pause[aria-pressed=true]:before{border:7px solid transparent;border-left:11px solid;width:0;height:0}
+#view{position:relative;flex:1 0 max(385px,60svh);display:grid;place-items:center}canvas{position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelated}article{padding:2vh var(--pad) 5vh}h1{font-size:clamp(48px,6.6vw,126px);line-height:.94;letter-spacing:-.068em;font-weight:500;margin:0;text-wrap:balance}
+p{font-size:clamp(17px,1.5vw,24px);line-height:1.35;max-width:42ch;margin:16px 0 0;color:#bdbdbd}.row{gap:3vw;align-items:flex-end}.action{gap:22px;flex-shrink:0}#next{font-size:19px;letter-spacing:-.04em;white-space:nowrap}i{font:36px Arial;display:grid;place-items:center;border:1px solid;border-radius:50%;width:68px;height:68px;transition:transform .2s}#next:hover i{transform:translateX(4px);background:white;color:black}#back{font-size:24px}button[hidden],p[hidden]{display:none}footer{margin:0 var(--pad);border-top:1px solid #424242;min-height:65px;gap:16px;color:#ababab}#track{display:flex;gap:5px}#track button{width:clamp(13px,2.3vw,44px);position:relative}#track button:before{content:"";height:2px;width:100%;background:#525252}#track button[aria-current=true]:before,#track button:hover:before{background:white;height:4px}#demo{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,100px);margin-top:54px}.unit{display:grid;justify-items:center;gap:22px}.shape{height:clamp(92px,15vw,220px);aspect-ratio:1;display:grid;place-items:center;border:1px solid white;font-size:clamp(38px,6vw,97px);letter-spacing:-.06em;font-weight:400}.round{border-radius:50%;background:white;color:black}.slab{height:clamp(172px,29vh,360px);aspect-ratio:.56;background:black}.op{font-size:34px;margin-bottom:40px}small{font-size:11px}#demo .unit:has(button){position:relative}#demo button{position:absolute;top:100%;white-space:nowrap;border-bottom:1px solid #aaa;font-size:17px}#demo button:active{transform:translateY(2px)}
+@media(max-width:760px){body{--pad:6vw}header{height:68px}.tag,small{font-size:10px}#view{flex-basis:max(320px,49svh)}.row{align-items:flex-start;flex-direction:column;gap:24px}h1{font-size:clamp(42px,10vw,68px)}.action{justify-content:space-between;width:100%}#next{justify-content:space-between;flex:1}i{height:50px;width:50px;font-size:28px}article{padding-bottom:24px}footer{min-height:56px}#track{gap:4px}#demo{gap:2vw}#demo .shape:not(.slab){height:min(22vw,120px);font-size:min(7vw,42px)}#demo small{letter-spacing:0}.op{font-size:22px}.unit{gap:14px}}
+@media(prefers-reduced-motion:reduce){i{transition:none}}
+</style>
+<main><header><div class=tag><span class=mark></span>Durable Objects</div><button id=pause>Pause</button></header>
+<section id=view><canvas aria-hidden=true></canvas><div id=demo></div></section>
+<article><div class=row><div aria-live=polite><h1>A thing that<br>remembers.</h1><p hidden></p></div>
+<div class=action><button id=back aria-label="Previous scene" hidden>←</button><button id=next><span>Begin</span><i aria-hidden=true>→</i></button></div></div></article>
+<footer><small id=label></small><nav aria-label="Scenes" id=track></nav></footer></main>
+<script>
+const $=q=>document.querySelector(q),c=$('canvas'),g=c.getContext('2d'),media=matchMedia('(prefers-reduced-motion:reduce)');
+let step=0,w,h,t=0,frame,last=0,paused=media.matches,base,sea,slab,counts=[0,0];
+function rect(x,y,a,b,v=true){g.fillStyle=v?'#fafafa':'#050505';g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b))}
+function paint(){
+ const k=Math.max(1.5,Math.round(c.clientWidth/620));w=c.width=Math.round(c.clientWidth/k);h=c.height=Math.round(c.clientHeight/k);sea=Math.floor(h*.765);
+ let seed=71;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ rect(0,0,w,h,false);
+ if(step>=3&&step<=5||step===7){for(let y=39;y<h-6;y+=10)for(let x=0;x<w;x+=10)if(rand()<.35){g.fillStyle="#404040";g.fillRect(x,y,1,1)};base=g.getImageData(0,0,w,h);draw();return}
+ for(let n=0;n<w*h/335;n++){let x=rand()*w,y=rand()*sea;if(y<h*.18&&(x<w*.3||x>w*.78))continue;rect(x,y,1,1);if(n%48===0){rect(x-1,y,3,1);rect(x,y-1,1,3)}}
+ const r=Math.min(w*.324,h*.337),cx=w*.466,cy=sea-r*.73;
+ for(let y=-Math.ceil(r);y<=r;y++)for(let x=-Math.ceil(r);x<=r;x++){
+ let d=Math.hypot(x,y)/r;
+ if(d<1){let tone=1.04-.44*(y/r+.55)-.07*Math.sin(x*.1+y*.25)*Math.cos(x*.08)+.04*Math.cos(y*.5);rect(x+cx,y+cy,1,1,rand()<tone)}
+ }
+ for(let z=0;z<4;z++){
+ let noise=0;
+ for(let x=0;x<w;x++){
+ let u=x/w,D=Math.abs(u-.5)*2;noise=noise*.86+rand()*2.4-1.2;
+ let ridge=sea-h*(.225-.069*z+(.14+.06*z)*D*D+.052*Math.sin(17*u+2*z)+.032*Math.sin(34*u+z)+.015*Math.sin(77*u))+noise;
+ rect(x,ridge,1,sea-ridge+1,false);
+ for(let y=ridge;y<sea;y++){let f=(y-ridge)/h;let face=.48+.28*Math.sin(x*.24+y*.31+z)+.19*Math.sin(x*.093+y*.14);if(rand()<(.91-z*.22)*face*Math.exp(-f*10))rect(x,y,1,1)}
+ }}
+ const a=Math.round(Math.min(h*.132,w*.14)),b=Math.floor(h*.477),x=Math.floor((w-a)/2),y=sea-b;slab=[x,y,a,b];rect(x,y,a,b,false);rect(x-1,y,1,b);rect(x+a,y,1,b);rect(x,y,a,1);
+ rect(0,sea,w,h-sea,false);
+ base=g.getImageData(0,0,w,h);draw()
+}
+function draw(){
+ g.putImageData(base,0,0);
+ if(step>=3&&step<=5||step===7)return;
+ const [x,y,a,b]=slab;
+ for(let j=0;j<h-sea;j++){
+ let f=j/(h-sea),dx=Math.sin(t*1.4+j*.66)*f*12+Math.sin(j*41+t)*5*f;
+ for(let q=0;q<Math.floor(w/6);q++){
+ let u=(q*197+j*47)%w,dist=Math.abs(u-w*.47)/h;
+ if(Math.sin(q*92+j*753+t*.55)>.12+f*.65+dist*.9&&Math.abs(u-w/2)>a*.5+dx)rect(u+dx,sea+j,1+(q%4),1)
+ }}
+ if(step===1||step===6)rect(x+a/2-3,y+b*.52,6,6);
+ if(step===8)for(let j=0;j<46;j++){let u=(j*107%113)/113;if(Math.abs(u-.5)<.11)continue;let v=sea+(j%7)*h*.023,l=4+j%7;rect(u*w,v-l*2,l,l*2,false);rect(u*w,v-l*2,1,l*2);rect(u*w,v-l*2,l,1)}
+}
+function loop(now){if(now-last>32){t+=Math.min(70,now-last)/1000;last=now;draw()}frame=requestAnimationFrame(loop)}
+function motion(){cancelAnimationFrame(frame);$('#pause').textContent=paused?'Play':'Pause';$('#pause').setAttribute('aria-pressed',paused);if(!paused&&!document.hidden&&[0,1,2,6,8].includes(step))frame=requestAnimationFrame(loop)}
+$('#pause').onclick=()=>{paused=!paused;motion()};media.onchange=()=>{paused=media.matches;motion()};document.onvisibilitychange=motion;
+const scenes=[
+['Prologue','A thing that<br>remembers.','','Begin'],
+['Data','Keep this.','A white square. One tiny piece of information.','Hide it'],
+['Storage','Still there?','You can’t see the square anymore. What would it take to find it again?','Look inside'],
+['Two things','Keep it. Change it.','The square is still here. A database can keep data like this. A program can change it. We call those two ingredients storage and compute.','Try compute'],
+['Worker','Do it again.','A Worker is a little program that runs when a request arrives. Give this one 4 and it adds one. Every time.','Add memory'],
+['Shared state','Who remembers?','Two people read 4. Both add one. Both save 5. We’ve lost a count. An atomic database update could fix this. Here’s another way to organise it.','Bring them together'],
+['Durable Object','Give it a name.','A Durable Object is a program with a name and its own persistent storage. Everyone asking for Kitchen reaches the same logical object.','Try two rooms'],
+['Simulation','Same code. Two lives.','Count in Kitchen, then Studio. Come back to Kitchen. Each room remembers its own number in this browser demo until you reload.','Zoom out'],
+['Distributed systems','A world of things.','One object for each room. Each keeps its own history. Together, across many computers, they can form a distributed system.','Start again']];
+const unit=(value,label,cls='',extra='')=>'<div class="unit"><div class="shape '+cls+'">'+value+'</div><small>'+label+'</small>'+extra+'</div>';
+const op=s=>'<span class=op>'+s+'</span>';
+function show(n){
+ step=n;let [label,title,copy,action]=scenes[n];$('h1').innerHTML=title;$('p').hidden=!copy;$('p').textContent=copy;$('#back').hidden=!n;$('#next span').textContent=action;$('#label').textContent='0'+n+' / '+label;
+ document.querySelectorAll('#track button').forEach((el,i)=>el.setAttribute('aria-current',i===n));
+ let d=$('#demo');d.innerHTML='';
+ if(n===3)d.innerHTML=unit('▪','Storage')+op('+')+unit('+1','Compute','round');
+ if(n===4){d.innerHTML=unit('4','Input')+op('→')+unit('+1','Worker','round','<button id=run>Run</button>')+op('→')+unit('·','Output');let out=d.lastElementChild.firstElementChild;out.setAttribute('aria-live','polite');$('#run').onclick=()=>{out.textContent='5';if(!paused)out.animate([{opacity:.2},{opacity:1}],260)}}
+ if(n===5)d.innerHTML=unit('4→5','Ada','round')+op('→')+unit('5','Saved')+op('←')+unit('4→5','Ben','round');
+ if(n===7){d.innerHTML=['Kitchen','Studio'].map((s,i)=>unit(counts[i],s,'slab','<button aria-label="Count in '+s+'">Count +1</button>')).join('');d.querySelectorAll('button').forEach((el,i)=>{let out=el.parentElement.firstChild;out.setAttribute('aria-live','polite');el.onclick=()=>out.textContent=++counts[i]})}
+ paint();motion()
+}
+scenes.forEach(([name],i)=>{let el=document.createElement('button');el.title=name;el.setAttribute('aria-label',name);el.onclick=()=>show(i);$('#track').append(el)});
+$('#next').onclick=()=>show((step+1)%scenes.length);$('#back').onclick=()=>show(Math.max(0,step-1));document.onkeydown=e=>{if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#back').click()};
+new ResizeObserver(paint).observe($('#view'));show(0)
+</script></html>
