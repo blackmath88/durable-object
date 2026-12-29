@@ -332,7 +332,7 @@ export function initCover({ canvas, pauseBtn, onPauseChange, isReducedMotion }) 
     for (let x = 0; x < w; x++) {
       const q = Math.abs(x - mx) / bank;
       const top = sea - H * 0.048 + Math.sin(x * 0.132) * 1.4 + rnd() * 1.8;
-      const end = sea + H * (0.105 + 0.011 * Math.cos(x * 0.08) - 0.1 * Math.pow(q, 9));
+      const end = sea + H * (0.105 + 0.011 * Math.cos(x * 0.08) - 0.1 * Math.pow(q * 0.9, 9));
       for (let y = top; y < end; y++) {
         const p = (y - top) / Math.max(1, end - top);
         dot(x, y, 1, 1, rnd() < 0.96 * Math.pow(1 - p, 0.5) ? paper : black);
