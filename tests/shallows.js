@@ -147,6 +147,7 @@ await check("reduced motion is still and complete", { reducedMotion: "reduce" },
   await page.evaluate(() => document.querySelectorAll("section:not([role=dialog] section)")[1].scrollIntoView());
   await page.waitForTimeout(300);
   assert.equal(await count(page), "2");
+  assert.equal(await page.getByRole("button", { name: /^(play|pause)$/i }).count(), 0);
   const shot = await page.screenshot();
   await page.waitForTimeout(700);
   assert.ok(shot.equals(await page.screenshot()), "something moves");
@@ -230,6 +231,37 @@ await check("the example is a real dialog: focus stays inside", {}, async (page)
   }
 });
 
+await check("Next then Back, and Back, Forward, Escape, all return to the opened card", { viewport: { width: 360, height: 780 } }, async (page) => {
+  await page.evaluate(() => scrollTo({ top: document.querySelector("[data-id=counter]").getBoundingClientRect().top + scrollY - 120, behavior: "instant" }));
+  await page.waitForTimeout(200);
+  const before = await page.evaluate(() => scrollY);
+  const home = async () => {
+    await dialog(page).waitFor({ state: "hidden" });
+    await page.waitForTimeout(200);
+    assert.deepEqual(await page.evaluate(() => [document.activeElement.dataset.id, scrollY]), ["counter", before]);
+  };
+  await card(page, "counter").click();
+  await dialog(page).getByRole("button", { name: "Next example" }).click();
+  await page.goBack();
+  await home();
+  await card(page, "counter").click();
+  await page.goBack();
+  await home();
+  await page.goForward();
+  await dialog(page).waitFor();
+  await page.keyboard.press("Escape");
+  await home();
+});
+
+await check("a deep link never leads out of the site on Escape", {}, async (page) => {
+  await page.goto("about:blank");
+  await page.goto(url + "#kv");
+  await dialog(page).getByRole("button", { name: "Next example" }).click();
+  await page.keyboard.press("Escape");
+  await dialog(page).waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.id), "stream");
+});
+
 await check("Replay and examples still play while the cover is paused", {}, async (page) => {
   await page.getByRole("button", { name: /pause/i }).click();
   await page.evaluate(() => document.querySelectorAll("section")[1].scrollIntoView());
@@ -251,8 +283,8 @@ await check("reduced motion shows a chosen code step at once", { reducedMotion: 
   assert.equal(await dialog(page).locator("canvas").evaluate((canvas) => canvas.toDataURL()), shown);
 });
 
-for (const [width, height] of [[360, 780], [768, 1024], [860, 900], [861, 900], [1440, 900]]) {
-  await check(`one fleck becomes the first sender, both ways, clear of text at ${width}`, { viewport: { width, height } }, async (page) => {
+for (const [width, height] of [[360, 640], [360, 780], [720, 450], [768, 1024], [860, 900], [861, 900], [1440, 900]]) {
+  await check(`one fleck becomes the first sender, both ways, clear of text at ${width} × ${height}`, { viewport: { width, height } }, async (page) => {
     await page.waitForTimeout(8000); // the opening drift ends first
     const at = (y) =>
       page.evaluate(async (y) => {
@@ -266,16 +298,18 @@ for (const [width, height] of [[360, 780], [768, 1024], [860, 900], [861, 900], 
           range.selectNodeContents(e);
           return [...range.getClientRects()].some((r) => r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top);
         });
-        return { x: box.x + box.width / 2, y: box.y + box.height / 2 + scrollY, shown: +getComputedStyle(fleck).opacity > 0, hit };
+        const outside = box.bottom > innerHeight + 1 || box.top < -1;
+        return { outside, x: box.x + box.width / 2, y: box.y + box.height / 2 + scrollY, shown: +getComputedStyle(fleck).opacity > 0, hit };
       }, y);
-    const end = await page.evaluate(() => document.querySelectorAll("section")[1].offsetTop);
+    const end = await page.evaluate(() => document.querySelectorAll("section")[1].offsetTop + (innerHeight < 700 ? 400 : 0)); // short screens land once the diagram is in view
     const down = [];
     for (let y = 0; y <= end; y += 12) down.push(await at(y));
     assert.ok(down[0].shown && !down.at(-1).shown);
     assert.ok(!down.some((p) => p.shown && p.hit), "the fleck crosses text");
+    assert.ok(!down.some((p) => p.shown && p.outside), "the fleck leaves the screen");
     const path = down.filter((p) => p.shown);
     for (let i = 1; i < path.length; i++)
-      assert.ok(Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y) < 60, "the fleck jumps");
+      assert.ok(Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y) < 45, "the fleck jumps");
     for (let y = Math.floor(end / 12) * 12, i = down.length - 1; y >= 0; y -= 12, i--) {
       const back = await at(y);
       assert.equal(back.shown, down[i].shown);

@@ -455,6 +455,7 @@ export function initCover({ canvas, pauseBtn, onPauseChange, isReducedMotion }) 
     cancelAnimationFrame(rafId);
     rafId = 0;
     const stopped = paused;
+    pauseBtn.hidden = isReducedMotion(); // nothing moves, so there is nothing to pause
     pauseBtn.textContent = stopped ? "Play" : "Pause";
     pauseBtn.setAttribute("aria-pressed", String(stopped));
     if (base) draw();

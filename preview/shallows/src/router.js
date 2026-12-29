@@ -3,90 +3,63 @@
 // ArrowRight inside modal, and scroll + focus restoration.
 
 export function initRouter({ catalogue }) {
-  let savedScrollY = null;
-  let initialOpenedId = null;
-  let pushedHistory = false;
+  // Where the reader was when the example opened. A deep link has no such place.
+  let origin = null;
 
   // The rest of the page leaves the tab order and the accessibility tree while an example is open.
   const setBackground = (inert) => {
     for (const el of document.querySelectorAll("body > :not(#cat-view, script)")) el.inert = inert;
   };
 
-  function lockScroll() {
+  function lockScroll(id, deepLink) {
+    origin = deepLink ? null : { id, y: window.scrollY };
     setBackground(true);
-    savedScrollY = window.scrollY;
+    document.body.style.top = `-${window.scrollY}px`;
     document.documentElement.classList.add("cat-modal-open");
-    document.body.style.top = `-${savedScrollY}px`;
   }
 
-  function unlockScroll(targetCard, sameAsInitial) {
+  function unlockScroll(shownCard) {
     setBackground(false);
     document.documentElement.classList.remove("cat-modal-open");
     document.body.style.top = "";
-    if (savedScrollY !== null && sameAsInitial) {
-      window.scrollTo({ top: savedScrollY, behavior: "instant" });
-    } else if (targetCard) {
-      targetCard.scrollIntoView({ block: "center", behavior: "instant" });
-    }
-    if (targetCard) {
-      targetCard.focus({ preventScroll: true });
-    }
-    savedScrollY = null;
-    initialOpenedId = null;
+    const card = origin ? document.querySelector(`#cat-grid [data-id="${origin.id}"]`) : shownCard;
+    if (origin) window.scrollTo({ top: origin.y, behavior: "instant" });
+    else card.scrollIntoView({ block: "center", behavior: "instant" });
+    card.focus({ preventScroll: true });
+    origin = null;
   }
 
-  function syncFromHash() {
-    const id = location.hash.replace(/^#/, "");
-    const currentOpen = catalogue.getOpen();
-
+  function syncFromHash(deepLink = false) {
+    const id = location.hash.slice(1);
+    const shown = catalogue.getOpen();
     if (catalogue.hasExample(id)) {
-      if (!currentOpen) {
-        lockScroll();
-        // A deep link has no earlier reading position, so it returns to its card instead.
-        initialOpenedId = pushedHistory ? id : null;
-      }
-      if (currentOpen !== id) {
-        catalogue.openExample(id);
-      }
-      return;
-    }
-
-    // Hash is not a catalogue example — close modal if open
-    if (currentOpen) {
-      const same = currentOpen === initialOpenedId;
-      const card = catalogue.closeExample();
-      unlockScroll(card, same);
-      pushedHistory = false;
+      if (!shown) lockScroll(id, deepLink);
+      if (shown !== id) catalogue.openExample(id);
+    } else if (shown) {
+      unlockScroll(catalogue.closeExample());
     }
   }
 
   function open(id) {
     if (!catalogue.hasExample(id)) return;
-    if (catalogue.getOpen()) {
-      // Navigating between examples inside modal
-      history.replaceState({ shallowsExample: id }, "", "#" + id);
-      catalogue.openExample(id);
-      return;
-    }
-    pushedHistory = true;
-    history.pushState({ shallowsExample: id }, "", "#" + id);
+    // Moving between examples keeps one history entry, so Back always leads to the gallery.
+    if (catalogue.getOpen()) history.replaceState(history.state, "", "#" + id);
+    else history.pushState({ fromGallery: true }, "", "#" + id);
     syncFromHash();
   }
 
   function close() {
     if (!catalogue.getOpen()) return;
-    if (pushedHistory) {
-      pushedHistory = false;
+    if (history.state?.fromGallery) {
       history.back();
     } else {
-      // Opened via direct deep link (no prior gallery history entry)
       history.replaceState(null, "", "#catalogue");
       syncFromHash();
     }
   }
 
-  window.addEventListener("popstate", syncFromHash);
-  window.addEventListener("hashchange", syncFromHash);
+  window.addEventListener("popstate", () => syncFromHash());
+  window.addEventListener("hashchange", () => syncFromHash());
 
   window.addEventListener("keydown", (e) => {
     const currentOpen = catalogue.getOpen();
@@ -105,8 +78,7 @@ export function initRouter({ catalogue }) {
   const api = { open, close, navigate: open, syncFromHash };
   window.__shallowsRouter = api;
 
-  // Handle direct deep link on initial load
-  syncFromHash();
+  syncFromHash(true);
 
   return api;
 }

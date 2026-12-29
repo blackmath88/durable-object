@@ -119,12 +119,12 @@ export function initCounterDiagram({
   }
 
   function durationFor(ev) {
-    if (ev.kind === "save") return 460;
-    return 860;
+    if (ev.kind === "save") return 560;
+    return 1050;
   }
 
   function pauseAfter(ev) {
-    if (ev.kind === "reply" && ev.senderId === "p1") return 480;
+    if (ev.kind === "reply" && ev.senderId === "p1") return 900;
     if (ev.kind === "save") return 140;
     return 120;
   }

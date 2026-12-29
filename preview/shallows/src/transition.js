@@ -26,7 +26,8 @@ export function initFleckTransition({ bridgeEl, coverEl, explainEl, diagram, isR
     const sender = diagram.getFirstSenderScreenPos();
     const cover = coverEl.getBoundingClientRect();
     const vh = window.innerHeight;
-    const travel = explainEl.offsetTop - Math.min(vh * 0.16, 110);
+    // Land when section 2 has arrived and the sender is well inside the screen.
+    const travel = Math.max(explainEl.offsetTop - Math.min(vh * 0.16, 110), sender.y + window.scrollY - vh * 0.65);
     const t = clamp(window.scrollY / travel);
 
     if (t === 1 || isReducedMotion()) {
@@ -43,15 +44,19 @@ export function initFleckTransition({ bridgeEl, coverEl, explainEl, diagram, isR
     let y = mix(from.y, sender.y, smooth(clamp(t / 0.85)));
     let x = mix(from.x, sender.x, smooth(clamp((t - 0.4) / 0.6)));
 
-    // When the copy stands above the diagram, go round it through the page margin.
+    // When the copy stands above the diagram: cross to the page margin in the gap above it,
+    // go down beside it, then turn in towards the sender.
     const stageBox = stage.getBoundingClientRect();
     const copyBox = copy.getBoundingClientRect();
     if (stageBox.top >= copyBox.bottom) {
       const margin = copyBox.left / 2;
-      const out = smooth(clamp((y - from.y) / (copyBox.top - 10 - from.y)));
-      const back = smooth(clamp((t - 0.8) / 0.2));
+      const out = smooth(clamp(t / 0.42));
+      const down = smooth(clamp((t - 0.42) / 0.4));
+      const back = smooth(clamp((t - 0.82) / 0.18));
+      y = mix(mix(from.y, copyBox.top - 14, out), sender.y, down);
       x = mix(mix(from.x, margin, out), sender.x, back);
     }
+    y = Math.min(y, vh - size / 2);
 
     // The first drift from the water to the edge, in whole pixels like the other flecks.
     const falling = (1 - drifted / DRIFT) * clamp(1 - t * 8);
