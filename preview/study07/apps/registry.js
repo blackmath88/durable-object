@@ -12,12 +12,24 @@ import sleepingCity from "./hib/sleeping-city.js";
 import saveFile from "./hib/save-file.js";
 import workshop from "./session/workshop.js";
 import relayCamera from "./session/relay-camera.js";
+import eggPrice from "./kv/egg-price.js";
+import printTheDelay from "./kv/print-the-delay.js";
+import eveningMode from "./control/evening-mode.js";
+import missingNote from "./control/missing-note.js";
+import fortyWindows from "./meta/forty-windows.js";
+import dubTheFilm from "./meta/dub-the-film.js";
+import firstBrokenPage from "./stream/first-broken-page.js";
+import infinitePostcard from "./stream/infinite-postcard.js";
 
 const SIMULATIONS = {
   counter: [nightclub, turntable, gpuHour, camera],
   ws: [nightBus, patchCables],
   hib: [sleepingCity, saveFile],
   session: [workshop, relayCamera],
+  kv: [eggPrice, printTheDelay],
+  control: [eveningMode, missingNote],
+  meta: [fortyWindows, dubTheFilm],
+  stream: [firstBrokenPage, infinitePostcard],
 };
 
 function firstSentence(text) {
