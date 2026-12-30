@@ -3,6 +3,7 @@ import test from "node:test";
 import { JSDOM } from "jsdom";
 import { createEventStore } from "../../events.js";
 import { deriveBus, message, nextPerson, replacement, seedBus } from "./bus.js";
+import { drawNightBus, drawPatch } from "./drawing.js";
 import nightBus from "./night-bus.js";
 import patchCables from "./patch-cables.js";
 
@@ -29,7 +30,8 @@ test("close clears a held key, replacement sees settings, stale permission chang
   assert.deepEqual(joined.saved, dropped.saved);
   const refused = add({ ...old, id: "late" });
   assert.equal(refused.last.kind, "refused");
-  assert.deepEqual({ ...refused, last: joined.last }, joined);
+  assert.equal(refused.retired, null, "a late message is late once");
+  assert.deepEqual({ ...refused, last: joined.last, retired: joined.retired }, joined);
   assert.deepEqual(add({ id: "late", ...message(read(), "turn", "filter") }), refused);
 });
 
@@ -344,4 +346,80 @@ test("both stages agree at every prefix of the same 180-press walk, even with in
     }
     dom.window.close();
   }
+});
+
+function room() {
+  let events = [];
+  return {
+    get events() { return events; },
+    get state() { return deriveBus(events); },
+    press(app, label) {
+      const control = app.controls(events, {}).find((c) => c.label.startsWith(label) && !c.disabled);
+      assert.ok(control, `${label} can be pressed`);
+      events = [...events, { id: `e${events.length}`, ...control.event }];
+    },
+  };
+}
+
+test("when everybody has left, somebody can come back and take a cable", () => {
+  const r = room();
+  for (let i = 0; i < 2; i++) { r.press(nightBus, "Lose the keys phone"); r.press(nightBus, "Connect replacement keys"); }
+  r.press(nightBus, "Lose the keys phone");
+  r.press(patchCables, "Pull the dial cable");
+  r.press(patchCables, "Plug the keys to Rue");
+  r.press(nightBus, "Lose the keys phone");
+  assert.deepEqual(Object.keys(r.state.live), ["Speaker"]);
+  r.press(patchCables, "Reconnect");
+  assert.match(patchCables.report(r.events), /connected again.*no cable/);
+  r.press(patchCables, "Plug the keys");
+  assert.ok(r.state.jobs.keys);
+});
+
+test("both apps keep something to do and a true picture on 200 shared walks", () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    let n = seed * 7919, events = [];
+    const roll = () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+    for (let i = 0; i < 120; i++) {
+      const s = deriveBus(events);
+      const open = [nightBus, patchCables].map((app) => {
+        const all = app.controls(events, {});
+        assert.equal(new Set(all.map((c) => c.label)).size, all.length, "every button says something else");
+        const enabled = all.filter((c) => !c.disabled);
+        assert.ok(enabled.length, `${app.slug} is stuck, walk ${seed}, step ${i}`);
+        return enabled;
+      });
+      const valid = s.dark && s.jobs.keys?.permission === s.pendingClose.permission;
+      if (!valid) assert.doesNotMatch(drawNightBus(s, {}), /still valid/);
+      if (!s.jobs.keys) {
+        const joined = deriveBus([...events, { type: "join", role: "keys", actor: replacement(s) }]);
+        assert.ok(joined.jobs.keys, "a replacement can always connect");
+      }
+      const choices = open[Math.floor(roll() * 2)];
+      events = [...events, { id: `w${i}`, ...choices[Math.floor(roll() * choices.length)].event }];
+    }
+  }
+});
+
+test("a refused late key makes room for the next phone to go dark", () => {
+  const r = room();
+  r.press(nightBus, "Lose the keys phone"); r.press(nightBus, "Connect replacement keys");
+  r.press(nightBus, "Send a late key");
+  assert.equal(r.state.last.kind, "refused");
+  r.press(nightBus, "Lose keys before the close notice");
+  assert.ok(r.state.dark);
+});
+
+test("a buffered key after the cable moved is shown as refused", () => {
+  const r = room();
+  r.press(nightBus, "Lose keys before the close notice");
+  r.press(patchCables, "Hand the keys to");
+  assert.match(drawNightBus(r.state, {}), /Permission 6 has ended/);
+  r.press(nightBus, "Send a buffered key");
+  assert.match(drawNightBus(r.state, {}), /Permission 6 refused/);
+});
+
+test("without any connection both stages draw the object hollow", () => {
+  const s = { ...deriveBus([]), live: {}, jobs: { keys: null, filter: null, speaker: null } };
+  assert.match(drawPatch(s, {}), /cx="280.0" cy="34.0" r="15.0" fill="var\(--bg\)"/);
+  assert.match(drawNightBus(s, {}), /cx="280.0" cy="145.0" r="50.0" fill="var\(--bg\)"/);
 });

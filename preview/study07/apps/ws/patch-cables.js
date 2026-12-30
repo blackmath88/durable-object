@@ -1,5 +1,5 @@
 import { thumbSvg, tCircle, tLine } from "../../draw.js";
-import { deriveBus, seedBus, message, nextPerson, people, muteOption, busReport } from "./bus.js";
+import { deriveBus, seedBus, message, nextPerson, absent, people, muteOption, busReport } from "./bus.js";
 import { mountBus } from "./stage.js";
 import { drawPatch, movePatch } from "./drawing.js";
 
@@ -26,8 +26,11 @@ export default {
     const from = keys?.actor === s.dark ? nextPerson(s, "keys") :
       keys?.actor ?? (s.live[s.lastOwner.keys] && s.lastOwner.keys !== s.dark
         ? s.lastOwner.keys : people.find((actor) => s.live[actor] && actor !== s.dark));
+    const gone = absent(s);
     const next = (role, label) => {
       const actor = nextPerson(s, role);
+      const back = !actor && gone.shift(); // nobody free: someone who left returns
+      if (back) return { label: `Reconnect ${back}`, event: { type: "return", actor: back } };
       return { label: actor ? `${s.jobs[role] ? "Hand" : "Plug"} the ${label} to ${actor}` : `No one free for the ${label}`,
         disabled: !actor, event: { type: "plug", role, actor } };
     };

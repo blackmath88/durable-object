@@ -18,8 +18,11 @@ export function nextPerson(s, role) {
       !roles.some((job) => s.jobs[job]?.actor === actor));
 }
 
+// People whose connection has closed. They can always come back.
+export const absent = (s) => people.filter((actor) => !s.live[actor]);
+
 export function replacement(s) {
-  return [...people].reverse().find((actor) => actor !== s.lastOwner.keys &&
+  return [...people].reverse().find((actor) => actor !== s.lastOwner.keys && actor !== s.dark &&
     actor !== s.lastOwner.speaker && !roles.some((job) => s.jobs[job]?.actor === actor)) ??
     s.lastOwner.keys;
 }
@@ -59,6 +62,12 @@ export function deriveBus(events) {
         grant(role, actor);
         mark("plug", ev, { actor });
       }
+      continue;
+    }
+    if (type === "return") {
+      if (!people.includes(actor) || s.live[actor]) continue;
+      s.live[actor] = ++s.serial;
+      mark("return", ev, { actor });
       continue;
     }
     if (type === "join") {
@@ -101,6 +110,8 @@ export function deriveBus(events) {
     if (!people.includes(actor)) continue;
     const job = s.jobs[role];
     if (!s.live[actor] || s.live[actor] !== connection || (permission != null && job?.permission !== permission)) {
+      // A late message is late once. After that, the next phone can be lost.
+      if (connection === s.retired?.connection) s.retired = null;
       mark("refused", ev, { actor, current: job?.permission });
       continue;
     }
@@ -137,6 +148,7 @@ export function busReport(s) {
     case "join":
       return a.event.role === "speaker" ? "The speaker reconnected, so it can keep its own beat again." :
         `${who} gets a new permission and the saved filter at ${s.saved.filter}%, but no key is held.`;
+    case "return": return `${who} is connected again, but gets no cable back because the old permission ended with the old connection.`;
     case "refused": return a.event.permission == null
       ? `${who}’s message was refused because the connection is no longer current.`
       : `${who}’s message was refused because permission ${a.event.permission} is no longer current.`;

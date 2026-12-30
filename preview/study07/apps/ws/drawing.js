@@ -77,7 +77,8 @@ export function drawNightBus(s, ui, moving = false) {
     dialIcon(280, 249, Boolean(filter), s.saved.filter) +
     text(322, 245, filter ? `${filter.actor} · dial` : "Dial unplugged", ink, 16).replace('text-anchor="middle"', 'text-anchor="start"') +
     text(322, 268, `Filter saved at ${s.saved.filter}%`).replace('text-anchor="middle"', 'text-anchor="start"') +
-    (s.dark ? text(124, 220, `Permission ${s.pendingClose.permission} still valid`, ink) +
+    (s.dark && !refused ? text(124, 220, `Permission ${s.pendingClose.permission} ${
+      keys?.permission === s.pendingClose.permission ? "still valid" : "has ended"}`, ink) +
       text(124, 242, s.held && keys?.actor === s.dark ? "Note held until notice" : "Close notice not seen") :
       refused ? text(124, 220, s.last.event.permission == null ? "Old connection refused" :
         `Permission ${s.last.event.permission} refused`, red) :
@@ -106,7 +107,7 @@ export function drawPatch(s, ui, moving = false) {
     const x = xOf(actor);
     return path([[x, 69], [x, 37], [280 + (x - 280) * 0.26, 33], [280, 33]]);
   }).join("");
-  return links + circle(280, 34, 15, ink) + text(280, 61, "One object") +
+  return links + circle(280, 34, 15, Object.keys(s.live).length ? ink : bg, ink) + text(280, 61, "One object") +
     (speaker && keys ? path(reply("keys")) : "") +
     (speaker && filter ? path(reply("filter")) : "") +
     (filter ? cable(filter.actor, "filter") : "") + (keys ? cable(keys.actor, "keys") : "") +
@@ -150,6 +151,7 @@ export function moveNightBus(s, t) {
   if (a.kind === "refused") return emit([[118, 145], [153, 124], [184, 124], [212, 145]], t * 1.22,
     t < 0.75 ? note : (x, y) => note(x, y, red));
   if (a.kind === "join") return pulse(role === "speaker" ? 450 : 95, 145, 38, t);
+  if (a.kind === "return") return pulse(280, 145, 52, t);
   if (a.kind === "close" || a.kind === "dark") {
     return pulse(role === "speaker" ? 450 : 95, 145, 37, t, ring);
   }
@@ -172,7 +174,7 @@ export function movePatch(s, t) {
     return emit([[x, 133], [x - 3, 145], [x + 3, 155], [x, 158]], t,
       a.kind === "unplugged" ? note : (x, y) => note(x, y, red));
   }
-  if (["join", "close", "dark"].includes(a.kind)) {
+  if (["join", "return", "close", "dark"].includes(a.kind)) {
     return role === "speaker" ? pulse(280, 273, 37, t, ring) :
       pulse(xOf(a.actor), 89, 15, t, ring);
   }
