@@ -3,6 +3,7 @@
   "type": "module",
   "scripts": {
     "build": "node preview/study07/build.mjs && cp preview/study07/dist/Durable-Objects-07-Gallery.html index.html",
+    "deploy": "npm run build && mkdir -p site && cp index.html site/ && npx wrangler@4 deploy",
     "test": "npm --prefix preview/study07 test && cmp preview/study07/dist/Durable-Objects-07-Gallery.html index.html",
     "build:shallows": "node preview/shallows/build.mjs",
     "test:shallows": "node preview/shallows/build.mjs && node tests/shallows.js",
