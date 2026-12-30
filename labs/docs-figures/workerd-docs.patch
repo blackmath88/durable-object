@@ -1,0 +1,447 @@
+diff --git a/site/docs-site/content/docs/cluster-takeover.svg b/site/docs-site/content/docs/cluster-takeover.svg
+new file mode 100644
+index 0000000..8e0caa7
+--- /dev/null
++++ b/site/docs-site/content/docs/cluster-takeover.svg
+@@ -0,0 +1,133 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 424" width="480" height="424" role="img" aria-labelledby="cluster-takeover-title cluster-takeover-desc">
++  <title id="cluster-takeover-title">Cluster takeover after a leader crashes</title>
++  <desc id="cluster-takeover-desc">Instance b leads an object at epoch 1. It saves three commits to the bucket and answers 1, 2 and 3. SIGKILL stops instance b. For about 20 seconds, until the lease of b expires, requests for the object fail. Then instance c claims leader.json at epoch 2, restores the three commits from the bucket, saves a snapshot, answers 3 and continues with 4 and 5.</desc>
++  <style>
++    .d-ink { color: #1f1f1f; }
++    .d-soft { color: #5c5c5c; }
++    .d-faint { color: #8c8c8c; }
++    .d-acc { color: #f46021; }
++    .d-panel { color: #ffffff; }
++    .d-sunk { color: #f5f5f5; }
++    .d-tint { color: #ffd581; }
++    @media (prefers-color-scheme: dark) {
++    .d-ink { color: #ffffff; }
++    .d-soft { color: #c2c2c2; }
++    .d-faint { color: #8c8c8c; }
++    .d-acc { color: #f46021; }
++    .d-panel { color: #1f1f1f; }
++    .d-sunk { color: #2a2a2a; }
++    .d-tint { color: #2a2a2a; }
++    }
++    text, tspan { fill: currentColor; }
++    .t-sans { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 12px; font-weight: 400; }
++    .t-small { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 11px; font-weight: 400; }
++    .t-mono { font-family: var(--nb-font-mono, ui-monospace, SFMono-Regular, monospace); font-size: 11px; }
++    .line { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
++    .dash { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
++    .fill { fill: currentColor; stroke: none; }
++  </style>
++
++  <!-- Outer frame -->
++  <rect x="0.5" y="0.5" width="479" height="423" class="fill d-panel" />
++  <rect x="0.5" y="0.5" width="479" height="423" class="line d-ink" />
++
++  <!-- Column headers -->
++  <rect x="1" y="1" width="478" height="41" class="fill d-sunk" />
++  <line x1="1" y1="42" x2="479" y2="42" class="line d-ink" />
++  <line x1="148" y1="1" x2="148" y2="423" class="line d-faint" />
++  <line x1="332" y1="1" x2="332" y2="423" class="line d-faint" />
++
++  <text x="74" y="19" text-anchor="middle" class="t-mono d-ink">INSTANCE b</text>
++  <text x="74" y="34" text-anchor="middle" class="t-small d-soft">leader · epoch 1</text>
++
++  <text x="240" y="19" text-anchor="middle" class="t-mono d-ink">BUCKET</text>
++  <text x="240" y="34" text-anchor="middle" class="t-small d-soft">leader.json · log/</text>
++
++  <text x="406" y="19" text-anchor="middle" class="t-mono d-ink">INSTANCE c</text>
++  <text x="406" y="34" text-anchor="middle" class="t-small d-soft">takes over · epoch 2</text>
++
++  <!-- Phase 1: Instance b leads at epoch 1 -->
++  <g id="phase-epoch-1">
++    <line x1="74" y1="50" x2="74" y2="148" class="line d-ink" />
++
++    <!-- Bucket epoch 1 state box -->
++    <rect x="160" y="52" width="160" height="82" class="fill d-tint" />
++    <rect x="160" y="52" width="160" height="82" class="line d-ink" />
++    <text x="170" y="70" class="t-mono d-ink">leader: b, epoch 1</text>
++    <line x1="160" y1="78" x2="320" y2="78" class="line d-faint" />
++    <text x="170" y="95" class="t-mono d-ink">commit 1</text>
++    <text x="170" y="111" class="t-mono d-ink">commit 2</text>
++    <text x="170" y="127" class="t-mono d-ink">commit 3</text>
++
++    <!-- Commits b -> bucket -->
++    <line x1="74" y1="91" x2="158" y2="91" class="line d-acc" />
++    <polygon points="160,91 153,87.5 153,94.5" class="fill d-acc" />
++    <text x="66" y="95" text-anchor="end" class="t-mono d-ink">answers 1</text>
++
++    <line x1="74" y1="107" x2="158" y2="107" class="line d-acc" />
++    <polygon points="160,107 153,103.5 153,110.5" class="fill d-acc" />
++    <text x="66" y="111" text-anchor="end" class="t-mono d-ink">2</text>
++
++    <line x1="74" y1="123" x2="158" y2="123" class="line d-acc" />
++    <polygon points="160,123 153,119.5 153,126.5" class="fill d-acc" />
++    <text x="66" y="127" text-anchor="end" class="t-mono d-ink">3</text>
++  </g>
++
++  <!-- Phase 2: SIGKILL kills instance b -->
++  <g id="phase-kill">
++    <line x1="68" y1="146" x2="80" y2="158" class="line d-acc" />
++    <line x1="80" y1="146" x2="68" y2="158" class="line d-acc" />
++    <text x="88" y="156" class="t-mono d-ink">SIGKILL</text>
++  </g>
++
++  <!-- Phase 3: ~20 s silence while lease expires -->
++  <g id="phase-silence">
++    <rect x="1" y="172" width="478" height="80" class="fill d-sunk" />
++    <line x1="1" y1="172" x2="479" y2="172" class="dash d-ink" />
++    <line x1="1" y1="252" x2="479" y2="252" class="dash d-ink" />
++    <text x="240" y="208" text-anchor="middle" class="t-mono d-ink">about 20 s, until the lease of b expires</text>
++    <text x="240" y="227" text-anchor="middle" class="t-small d-soft">requests for this object fail</text>
++  </g>
++
++  <!-- Phase 4: Instance c claims epoch 2 and restores from bucket -->
++  <g id="phase-epoch-2">
++    <line x1="406" y1="262" x2="406" y2="412" class="line d-ink" />
++
++    <!-- Bucket epoch 2 state box -->
++    <rect x="160" y="264" width="160" height="72" class="fill d-tint" />
++    <rect x="160" y="264" width="160" height="72" class="line d-ink" />
++    <text x="170" y="282" class="t-mono d-ink">leader: c, epoch 2</text>
++    <line x1="160" y1="290" x2="320" y2="290" class="line d-faint" />
++    <text x="170" y="307" class="t-mono d-ink">commits 1, 2, 3</text>
++    <text x="170" y="325" class="t-mono d-ink">snapshot</text>
++
++    <!-- Claim arrow c -> bucket -->
++    <line x1="406" y1="278" x2="322" y2="278" class="line d-acc" />
++    <polygon points="320,278 327,274.5 327,281.5" class="fill d-acc" />
++    <text x="414" y="282" class="t-small d-ink">claim</text>
++
++    <!-- Restore arrow bucket -> c -->
++    <line x1="320" y1="303" x2="404" y2="303" class="line d-ink" />
++    <polygon points="406,303 399,299.5 399,306.5" class="fill d-ink" />
++    <text x="414" y="307" class="t-small d-ink">restore</text>
++
++    <!-- Snapshot arrow c -> bucket -->
++    <line x1="406" y1="322" x2="322" y2="322" class="line d-ink" />
++    <polygon points="320,322 327,318.5 327,325.5" class="fill d-ink" />
++    <text x="414" y="326" class="t-small d-ink">snapshot</text>
++  </g>
++
++  <!-- Phase 5: Instance c answers 3, then 4 and 5 -->
++  <g id="phase-continue">
++    <rect x="344" y="362" width="124" height="48" class="fill d-tint" />
++    <rect x="344" y="362" width="124" height="48" class="line d-ink" />
++    <text x="354" y="380" class="t-mono d-ink">answers 3</text>
++    <text x="354" y="399" class="t-mono d-ink">then 4, 5</text>
++
++    <!-- New commits 122 B, 125 B -->
++    <line x1="344" y1="395" x2="322" y2="395" class="line d-acc" />
++    <polygon points="320,395 327,391.5 327,398.5" class="fill d-acc" />
++    <text x="314" y="399" text-anchor="end" class="t-mono d-soft">commits 4, 5</text>
++  </g>
++
++</svg>
+diff --git a/site/docs-site/content/docs/cluster.md b/site/docs-site/content/docs/cluster.md
+index 23e7493..291540f 100644
+--- a/site/docs-site/content/docs/cluster.md
++++ b/site/docs-site/content/docs/cluster.md
+@@ -145,6 +145,8 @@ claims it on another instance, which restores it from the bucket with every
+ acknowledged write. The other instances also fire the
+ [alarms](guarantees.md#alarms) of the failed instance.
+ 
++![Instance b leads an object at epoch 1, saves three commits to the bucket and answers 1, 2 and 3. SIGKILL stops b. For about 20 seconds, until the lease of b expires, requests for the object fail. Then instance c claims it at epoch 2, restores the three commits from the bucket, answers 3 and continues with 4 and 5.](cluster-takeover.svg)
++
+ An instance also exits when it [fences itself](guarantees.md#self-fencing),
+ for example when it cannot renew its lease in time. Run each instance under
+ a [supervisor](guarantees.md#the-supervisor) that restarts it.
+diff --git a/site/docs-site/content/docs/services/counter-names.svg b/site/docs-site/content/docs/services/counter-names.svg
+new file mode 100644
+index 0000000..44efd04
+--- /dev/null
++++ b/site/docs-site/content/docs/services/counter-names.svg
+@@ -0,0 +1,126 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 344" width="480" height="344" role="img" aria-labelledby="counter-names-title counter-names-desc">
++  <title id="counter-names-title">Two names on one Counter class use two separate SQLite databases</title>
++  <desc id="counter-names-desc">The Counter class maps each path to its own named Durable Object and SQLite file. Calling /alice returns 1, then 2. Calling /bob returns 1 in a separate database while alice stays at 2. After workerd restarts, both SQLite files remain on disk, so calling /alice returns 3 while bob stays at 1.</desc>
++  <style>
++    .d-ink { color: #1f1f1f; }
++    .d-soft { color: #5c5c5c; }
++    .d-faint { color: #8c8c8c; }
++    .d-acc { color: #f46021; }
++    .d-panel { color: #ffffff; }
++    .d-sunk { color: #f5f5f5; }
++    .d-tint { color: #ffd581; }
++    @media (prefers-color-scheme: dark) {
++    .d-ink { color: #ffffff; }
++    .d-soft { color: #c2c2c2; }
++    .d-faint { color: #8c8c8c; }
++    .d-acc { color: #f46021; }
++    .d-panel { color: #1f1f1f; }
++    .d-sunk { color: #2a2a2a; }
++    .d-tint { color: #2a2a2a; }
++    }
++    text, tspan { fill: currentColor; }
++    .t-sans { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 12px; font-weight: 400; }
++    .t-small { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 11px; font-weight: 400; }
++    .t-mono { font-family: var(--nb-font-mono, ui-monospace, SFMono-Regular, monospace); font-size: 11px; }
++    .t-num { font-family: var(--nb-font-mono, ui-monospace, SFMono-Regular, monospace); font-size: 12px; }
++    .line { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
++    .dash { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
++    .fill { fill: currentColor; stroke: none; }
++  </style>
++
++  <!-- Outer frame -->
++  <rect x="0.5" y="0.5" width="479" height="343" class="fill d-panel" />
++  <rect x="0.5" y="0.5" width="479" height="343" class="line d-ink" />
++
++  <!-- Top bar: one class -->
++  <rect x="1" y="1" width="478" height="31" class="fill d-sunk" />
++  <line x1="1" y1="32" x2="479" y2="32" class="line d-ink" />
++  <text x="16" y="21" class="t-mono d-ink">CLASS Counter</text>
++  <text x="464" y="21" text-anchor="end" class="t-small d-soft">getByName(path)</text>
++
++  <!-- Column separator (drawn behind restart band) -->
++  <line x1="240" y1="44" x2="240" y2="190" class="dash d-faint" />
++  <line x1="240" y1="218" x2="240" y2="332" class="dash d-faint" />
++
++  <!-- Two named objects -->
++  <g id="names-headers">
++    <rect x="24" y="44" width="200" height="28" class="fill d-tint" />
++    <rect x="24" y="44" width="200" height="28" class="line d-ink" />
++    <text x="124" y="62" text-anchor="middle" class="t-mono d-ink">Counter("/alice")</text>
++
++    <rect x="256" y="44" width="200" height="28" class="fill d-tint" />
++    <rect x="256" y="44" width="200" height="28" class="line d-ink" />
++    <text x="356" y="62" text-anchor="middle" class="t-mono d-ink">Counter("/bob")</text>
++  </g>
++
++  <!-- Step 1: GET /alice -> 1 -->
++  <g id="step-1" data-step="1">
++    <rect x="24" y="84" width="200" height="26" class="fill d-panel" />
++    <rect x="24" y="84" width="200" height="26" class="line d-ink" />
++    <text x="34" y="101" class="t-mono d-ink">1. GET /alice</text>
++    <rect x="190" y="84" width="34" height="26" class="fill d-tint" />
++    <rect x="190" y="84" width="34" height="26" class="line d-acc" />
++    <text x="207" y="101" text-anchor="middle" class="t-num d-ink">1</text>
++  </g>
++
++  <!-- Step 2: GET /alice -> 2 -->
++  <g id="step-2" data-step="2">
++    <rect x="24" y="118" width="200" height="26" class="fill d-panel" />
++    <rect x="24" y="118" width="200" height="26" class="line d-ink" />
++    <text x="34" y="135" class="t-mono d-ink">2. GET /alice</text>
++    <rect x="190" y="118" width="34" height="26" class="fill d-tint" />
++    <rect x="190" y="118" width="34" height="26" class="line d-acc" />
++    <text x="207" y="135" text-anchor="middle" class="t-num d-ink">2</text>
++  </g>
++
++  <!-- Step 3: GET /bob -> 1 -->
++  <g id="step-3" data-step="3">
++    <text x="124" y="169" text-anchor="middle" class="t-small d-soft">alice stays at 2</text>
++    <rect x="256" y="152" width="200" height="26" class="fill d-panel" />
++    <rect x="256" y="152" width="200" height="26" class="line d-ink" />
++    <text x="266" y="169" class="t-mono d-ink">3. GET /bob</text>
++    <rect x="422" y="152" width="34" height="26" class="fill d-tint" />
++    <rect x="422" y="152" width="34" height="26" class="line d-acc" />
++    <text x="439" y="169" text-anchor="middle" class="t-num d-ink">1</text>
++  </g>
++
++  <!-- Step 4: Restart band -->
++  <g id="step-4" data-step="4">
++    <rect x="16" y="190" width="448" height="28" class="fill d-sunk" />
++    <line x1="16" y1="190" x2="464" y2="190" class="dash d-ink" />
++    <line x1="16" y1="218" x2="464" y2="218" class="dash d-ink" />
++    <text x="240" y="208" text-anchor="middle" class="t-small d-ink">4. workerd restarts. The files stay on disk</text>
++  </g>
++
++  <!-- Step 5: GET /alice -> 3 -->
++  <g id="step-5" data-step="5">
++    <rect x="24" y="230" width="200" height="26" class="fill d-panel" />
++    <rect x="24" y="230" width="200" height="26" class="line d-ink" />
++    <text x="34" y="247" class="t-mono d-ink">5. GET /alice</text>
++    <rect x="190" y="230" width="34" height="26" class="fill d-tint" />
++    <rect x="190" y="230" width="34" height="26" class="line d-acc" />
++    <text x="207" y="247" text-anchor="middle" class="t-num d-ink">3</text>
++    <text x="356" y="247" text-anchor="middle" class="t-small d-soft">bob stays at 1</text>
++  </g>
++
++  <!-- Connectors down to SQLite files (cleanly clear of all text) -->
++  <g id="db-arrows">
++    <line x1="124" y1="256" x2="124" y2="278" class="line d-ink" />
++    <polygon points="124,280 120.5,273 127.5,273" class="fill d-ink" />
++    <line x1="356" y1="256" x2="356" y2="278" class="dash d-faint" />
++    <polygon points="356,280 352.5,273 359.5,273" class="fill d-faint" />
++  </g>
++
++  <!-- Separate SQLite files on disk -->
++  <g id="sqlite-files">
++    <rect x="24" y="280" width="200" height="48" class="fill d-sunk" />
++    <rect x="24" y="280" width="200" height="48" class="line d-ink" />
++    <text x="36" y="299" class="t-mono d-ink">SQLite file of /alice</text>
++    <text x="36" y="317" class="t-small d-soft">_cf_KV: count = 3</text>
++
++    <rect x="256" y="280" width="200" height="48" class="fill d-sunk" />
++    <rect x="256" y="280" width="200" height="48" class="line d-ink" />
++    <text x="268" y="299" class="t-mono d-ink">SQLite file of /bob</text>
++    <text x="268" y="317" class="t-small d-soft">_cf_KV: count = 1</text>
++  </g>
++</svg>
+diff --git a/site/docs-site/content/docs/services/durable-objects.md b/site/docs-site/content/docs/services/durable-objects.md
+index 3274fb2..c778503 100644
+--- a/site/docs-site/content/docs/services/durable-objects.md
++++ b/site/docs-site/content/docs/services/durable-objects.md
+@@ -20,6 +20,17 @@ workerd serve ./counter
+ curl localhost:8787/alice
+ ```
+ 
++Each name has its own object and its own SQLite file, so `/alice` and `/bob`
++keep separate counts across restarts.
++
++![Two names on one Counter class: calling /alice twice returns 1 then 2, calling /bob returns 1 in a separate SQLite file, and after workerd restarts /alice returns 3 from its saved file while /bob stays at 1.](counter-names.svg)
++
++`increment()` reads and writes without waiting in between, so two requests at
++the same time get 1 and 2. If it awaited a timer or a `fetch()` between the
++read and the write, the second request could read the old count.
++
++![Two concurrent callers on one Counter starting at 0. In the published increment() with no await, caller A reads 0, writes 1, and returns 1, then caller B reads 1, writes 2, and returns 2, leaving 2. In a variant not in the example that awaits a 300 ms timer between read and write, both callers read 0 and write 1, returning 1 and 1, leaving 1.](one-object-two-requests.svg)
++
+ ## Class declarations
+ 
+ In `cloudflare.config.json`, `worker.exports` declares each Durable Object
+diff --git a/site/docs-site/content/docs/services/one-object-two-requests.svg b/site/docs-site/content/docs/services/one-object-two-requests.svg
+new file mode 100644
+index 0000000..2da0009
+--- /dev/null
++++ b/site/docs-site/content/docs/services/one-object-two-requests.svg
+@@ -0,0 +1,135 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 356" width="480" height="356" role="img" aria-labelledby="two-requests-title two-requests-desc">
++  <title id="two-requests-title">Two concurrent requests to one Durable Object, with and without a pause</title>
++  <desc id="two-requests-desc">Two callers A and B hit the same Counter at count 0 at the same moment. On the left, the published increment() has no await: A reads 0, writes 1, and returns 1; B waits, then reads 1, writes 2, and returns 2; final count is 2. On the right, a separate variant not in the example awaits a 300 ms timer between read and write: A reads 0 and pauses, B enters and also reads 0, then both write 1 and return 1; final count is 1.</desc>
++  <style>
++    .d-ink { color: #1f1f1f; }
++    .d-soft { color: #5c5c5c; }
++    .d-faint { color: #8c8c8c; }
++    .d-acc { color: #f46021; }
++    .d-panel { color: #ffffff; }
++    .d-sunk { color: #f5f5f5; }
++    .d-tint { color: #ffd581; }
++    @media (prefers-color-scheme: dark) {
++    .d-ink { color: #ffffff; }
++    .d-soft { color: #c2c2c2; }
++    .d-faint { color: #8c8c8c; }
++    .d-acc { color: #f46021; }
++    .d-panel { color: #1f1f1f; }
++    .d-sunk { color: #2a2a2a; }
++    .d-tint { color: #2a2a2a; }
++    }
++    text, tspan { fill: currentColor; }
++    .t-sans { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 12px; font-weight: 400; }
++    .t-small { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 10.5px; font-weight: 400; }
++    .t-mono { font-family: var(--nb-font-mono, ui-monospace, SFMono-Regular, monospace); font-size: 11px; }
++    .line { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
++    .dash { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
++    .fill { fill: currentColor; stroke: none; }
++  </style>
++
++  <!-- Outer frame -->
++  <rect x="0.5" y="0.5" width="479" height="355" class="fill d-panel" />
++  <rect x="0.5" y="0.5" width="479" height="355" class="line d-ink" />
++
++  <!-- Top headers -->
++  <rect x="1" y="1" width="239" height="43" class="fill d-sunk" />
++  <rect x="240" y="1" width="239" height="43" class="fill d-sunk" />
++  <rect x="240" y="1" width="239" height="3" class="fill d-acc" />
++  <line x1="1" y1="44" x2="479" y2="44" class="line d-ink" />
++  <line x1="240" y1="1" x2="240" y2="355" class="line d-ink" />
++
++  <text x="120" y="20" text-anchor="middle" class="t-mono d-ink">PUBLISHED EXAMPLE</text>
++  <text x="120" y="36" text-anchor="middle" class="t-small d-soft">increment() · no await</text>
++
++  <text x="360" y="20" text-anchor="middle" class="t-mono d-ink">VARIANT (NOT IN EXAMPLE)</text>
++  <text x="360" y="36" text-anchor="middle" class="t-small d-soft">await 300 ms (read to write)</text>
++
++  <!-- Lane headers -->
++  <text x="64" y="62" text-anchor="middle" class="t-mono d-soft">Caller A</text>
++  <text x="176" y="62" text-anchor="middle" class="t-mono d-soft">Caller B</text>
++  <text x="304" y="62" text-anchor="middle" class="t-mono d-soft">Caller A</text>
++  <text x="416" y="62" text-anchor="middle" class="t-mono d-soft">Caller B</text>
++
++  <!-- LEFT PANEL: Published increment() -->
++  <g id="panel-published">
++    <!-- Caller A runs first -->
++    <g id="pub-a">
++      <rect x="16" y="72" width="96" height="86" class="fill d-tint" />
++      <rect x="16" y="72" width="96" height="86" class="line d-ink" />
++      <text x="26" y="94" class="t-mono d-ink">get() -> 0</text>
++      <text x="26" y="118" class="t-mono d-ink">put(1)</text>
++      <text x="26" y="142" class="t-mono d-ink">return 1</text>
++    </g>
++
++    <!-- Caller B waits -->
++    <rect x="128" y="72" width="96" height="86" class="fill d-sunk" />
++    <rect x="128" y="72" width="96" height="86" class="dash d-faint" />
++    <text x="176" y="119" text-anchor="middle" class="t-small d-soft">waits turn</text>
++
++    <!-- Caller B runs second -->
++    <g id="pub-b">
++      <rect x="128" y="170" width="96" height="86" class="fill d-tint" />
++      <rect x="128" y="170" width="96" height="86" class="line d-ink" />
++      <text x="138" y="192" class="t-mono d-ink">get() -> 1</text>
++      <text x="138" y="216" class="t-mono d-ink">put(2)</text>
++      <text x="138" y="240" class="t-mono d-ink">return 2</text>
++    </g>
++
++    <!-- Result box -->
++    <rect x="16" y="292" width="208" height="48" class="fill d-tint" />
++    <rect x="16" y="292" width="208" height="48" class="line d-ink" />
++    <text x="28" y="311" class="t-mono d-ink">Replies: A -> 1, B -> 2</text>
++    <text x="28" y="330" class="t-mono d-ink">Final count: 2</text>
++  </g>
++
++  <!-- RIGHT PANEL: Variant with await pause -->
++  <g id="panel-pause">
++    <!-- A reads 0 -->
++    <g id="pause-a-read">
++      <rect x="256" y="72" width="96" height="28" class="fill d-panel" />
++      <rect x="256" y="72" width="96" height="28" class="line d-ink" />
++      <text x="266" y="90" class="t-mono d-ink">get() -> 0</text>
++    </g>
++
++    <!-- A pauses -->
++    <rect x="256" y="106" width="96" height="72" class="fill d-sunk" />
++    <rect x="256" y="106" width="96" height="72" class="dash d-acc" />
++    <text x="304" y="139" text-anchor="middle" class="t-mono d-soft">await</text>
++    <text x="304" y="155" text-anchor="middle" class="t-small d-soft">300 ms</text>
++
++    <!-- B enters during A's pause and also reads 0 -->
++    <g id="pause-b-read">
++      <rect x="368" y="112" width="96" height="28" class="fill d-panel" />
++      <rect x="368" y="112" width="96" height="28" class="line d-acc" />
++      <text x="378" y="130" class="t-mono d-ink">get() -> 0</text>
++    </g>
++
++    <!-- B pauses -->
++    <rect x="368" y="146" width="96" height="72" class="fill d-sunk" />
++    <rect x="368" y="146" width="96" height="72" class="dash d-acc" />
++    <text x="416" y="179" text-anchor="middle" class="t-mono d-soft">await</text>
++    <text x="416" y="195" text-anchor="middle" class="t-small d-soft">300 ms</text>
++
++    <!-- A resumes and writes 1 -->
++    <g id="pause-a-write">
++      <rect x="256" y="184" width="96" height="48" class="fill d-panel" />
++      <rect x="256" y="184" width="96" height="48" class="line d-ink" />
++      <text x="266" y="203" class="t-mono d-ink">put(1)</text>
++      <text x="266" y="222" class="t-mono d-ink">return 1</text>
++    </g>
++
++    <!-- B resumes and overwrites 1 -->
++    <g id="pause-b-write">
++      <rect x="368" y="224" width="96" height="48" class="fill d-panel" />
++      <rect x="368" y="224" width="96" height="48" class="line d-acc" />
++      <text x="378" y="243" class="t-mono d-ink">put(1)</text>
++      <text x="378" y="262" class="t-mono d-ink">return 1</text>
++    </g>
++
++    <!-- Result box -->
++    <rect x="256" y="292" width="208" height="48" class="fill d-sunk" />
++    <rect x="256" y="292" width="208" height="48" class="dash d-acc" />
++    <text x="268" y="311" class="t-mono d-ink">Replies: A -> 1, B -> 1</text>
++    <text x="268" y="330" class="t-mono d-ink">Final count: 1</text>
++  </g>
++</svg>

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 356" width="480" height="356" role="img" aria-labelledby="two-requests-title two-requests-desc">
+  <title id="two-requests-title">Two concurrent requests to one Durable Object, with and without a pause</title>
+  <desc id="two-requests-desc">Two callers A and B hit the same Counter at count 0 at the same moment. On the left, the published increment() has no await: A reads 0, writes 1, and returns 1; B waits, then reads 1, writes 2, and returns 2; final count is 2. On the right, a separate variant not in the example awaits a 300 ms timer between read and write: A reads 0 and pauses, B enters and also reads 0, then both write 1 and return 1; final count is 1.</desc>
+  <style>
+    .d-ink { color: #1f1f1f; }
+    .d-soft { color: #5c5c5c; }
+    .d-faint { color: #8c8c8c; }
+    .d-acc { color: #f46021; }
+    .d-panel { color: #ffffff; }
+    .d-sunk { color: #f5f5f5; }
+    .d-tint { color: #ffd581; }
+    @media (prefers-color-scheme: dark) {
+    .d-ink { color: #ffffff; }
+    .d-soft { color: #c2c2c2; }
+    .d-faint { color: #8c8c8c; }
+    .d-acc { color: #f46021; }
+    .d-panel { color: #1f1f1f; }
+    .d-sunk { color: #2a2a2a; }
+    .d-tint { color: #2a2a2a; }
+    }
+    text, tspan { fill: currentColor; }
+    .t-sans { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 12px; font-weight: 400; }
+    .t-small { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 10.5px; font-weight: 400; }
+    .t-mono { font-family: var(--nb-font-mono, ui-monospace, SFMono-Regular, monospace); font-size: 11px; }
+    .line { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .dash { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+    .fill { fill: currentColor; stroke: none; }
+  </style>
+
+  <!-- Outer frame -->
+  <rect x="0.5" y="0.5" width="479" height="355" class="fill d-panel" />
+  <rect x="0.5" y="0.5" width="479" height="355" class="line d-ink" />
+
+  <!-- Top headers -->
+  <rect x="1" y="1" width="239" height="43" class="fill d-sunk" />
+  <rect x="240" y="1" width="239" height="43" class="fill d-sunk" />
+  <rect x="240" y="1" width="239" height="3" class="fill d-acc" />
+  <line x1="1" y1="44" x2="479" y2="44" class="line d-ink" />
+  <line x1="240" y1="1" x2="240" y2="355" class="line d-ink" />
+
+  <text x="120" y="20" text-anchor="middle" class="t-mono d-ink">PUBLISHED EXAMPLE</text>
+  <text x="120" y="36" text-anchor="middle" class="t-small d-soft">increment() · no await</text>
+
+  <text x="360" y="20" text-anchor="middle" class="t-mono d-ink">VARIANT (NOT IN EXAMPLE)</text>
+  <text x="360" y="36" text-anchor="middle" class="t-small d-soft">await 300 ms (read to write)</text>
+
+  <!-- Lane headers -->
+  <text x="64" y="62" text-anchor="middle" class="t-mono d-soft">Caller A</text>
+  <text x="176" y="62" text-anchor="middle" class="t-mono d-soft">Caller B</text>
+  <text x="304" y="62" text-anchor="middle" class="t-mono d-soft">Caller A</text>
+  <text x="416" y="62" text-anchor="middle" class="t-mono d-soft">Caller B</text>
+
+  <!-- LEFT PANEL: Published increment() -->
+  <g id="panel-published">
+    <!-- Caller A runs first -->
+    <g id="pub-a">
+      <rect x="16" y="72" width="96" height="86" class="fill d-tint" />
+      <rect x="16" y="72" width="96" height="86" class="line d-ink" />
+      <text x="26" y="94" class="t-mono d-ink">get() -> 0</text>
+      <text x="26" y="118" class="t-mono d-ink">put(1)</text>
+      <text x="26" y="142" class="t-mono d-ink">return 1</text>
+    </g>
+
+    <!-- Caller B waits -->
+    <rect x="128" y="72" width="96" height="86" class="fill d-sunk" />
+    <rect x="128" y="72" width="96" height="86" class="dash d-faint" />
+    <text x="176" y="119" text-anchor="middle" class="t-small d-soft">waits turn</text>
+
+    <!-- Caller B runs second -->
+    <g id="pub-b">
+      <rect x="128" y="170" width="96" height="86" class="fill d-tint" />
+      <rect x="128" y="170" width="96" height="86" class="line d-ink" />
+      <text x="138" y="192" class="t-mono d-ink">get() -> 1</text>
+      <text x="138" y="216" class="t-mono d-ink">put(2)</text>
+      <text x="138" y="240" class="t-mono d-ink">return 2</text>
+    </g>
+
+    <!-- Result box -->
+    <rect x="16" y="292" width="208" height="48" class="fill d-tint" />
+    <rect x="16" y="292" width="208" height="48" class="line d-ink" />
+    <text x="28" y="311" class="t-mono d-ink">Replies: A -> 1, B -> 2</text>
+    <text x="28" y="330" class="t-mono d-ink">Final count: 2</text>
+  </g>
+
+  <!-- RIGHT PANEL: Variant with await pause -->
+  <g id="panel-pause">
+    <!-- A reads 0 -->
+    <g id="pause-a-read">
+      <rect x="256" y="72" width="96" height="28" class="fill d-panel" />
+      <rect x="256" y="72" width="96" height="28" class="line d-ink" />
+      <text x="266" y="90" class="t-mono d-ink">get() -> 0</text>
+    </g>
+
+    <!-- A pauses -->
+    <rect x="256" y="106" width="96" height="72" class="fill d-sunk" />
+    <rect x="256" y="106" width="96" height="72" class="dash d-acc" />
+    <text x="304" y="139" text-anchor="middle" class="t-mono d-soft">await</text>
+    <text x="304" y="155" text-anchor="middle" class="t-small d-soft">300 ms</text>
+
+    <!-- B enters during A's pause and also reads 0 -->
+    <g id="pause-b-read">
+      <rect x="368" y="112" width="96" height="28" class="fill d-panel" />
+      <rect x="368" y="112" width="96" height="28" class="line d-acc" />
+      <text x="378" y="130" class="t-mono d-ink">get() -> 0</text>
+    </g>
+
+    <!-- B pauses -->
+    <rect x="368" y="146" width="96" height="72" class="fill d-sunk" />
+    <rect x="368" y="146" width="96" height="72" class="dash d-acc" />
+    <text x="416" y="179" text-anchor="middle" class="t-mono d-soft">await</text>
+    <text x="416" y="195" text-anchor="middle" class="t-small d-soft">300 ms</text>
+
+    <!-- A resumes and writes 1 -->
+    <g id="pause-a-write">
+      <rect x="256" y="184" width="96" height="48" class="fill d-panel" />
+      <rect x="256" y="184" width="96" height="48" class="line d-ink" />
+      <text x="266" y="203" class="t-mono d-ink">put(1)</text>
+      <text x="266" y="222" class="t-mono d-ink">return 1</text>
+    </g>
+
+    <!-- B resumes and overwrites 1 -->
+    <g id="pause-b-write">
+      <rect x="368" y="224" width="96" height="48" class="fill d-panel" />
+      <rect x="368" y="224" width="96" height="48" class="line d-acc" />
+      <text x="378" y="243" class="t-mono d-ink">put(1)</text>
+      <text x="378" y="262" class="t-mono d-ink">return 1</text>
+    </g>
+
+    <!-- Result box -->
+    <rect x="256" y="292" width="208" height="48" class="fill d-sunk" />
+    <rect x="256" y="292" width="208" height="48" class="dash d-acc" />
+    <text x="268" y="311" class="t-mono d-ink">Replies: A -> 1, B -> 1</text>
+    <text x="268" y="330" class="t-mono d-ink">Final count: 1</text>
+  </g>
+</svg>
