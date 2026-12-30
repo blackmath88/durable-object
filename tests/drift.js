@@ -9,7 +9,7 @@ const page = (path) => {
   if (!pages.has(path)) pages.set(path, fetch(`${RAW}${path}.mdx`).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${path}: ${r.status}`)))));
   return pages.get(path);
 };
-const flat = (s) => s.replace(/<[\w<>, ]+>(?=\()/g, "").replace(/(\w): [A-Za-z][\w |]*(?=[,)])/g, "$1").replace(/\s+/g, "").replace(/'/g, '"').replace(/;$/, "");
+const flat = (s) => s.replace(/<[\w<>, {}:;]+>(?=\()/g, "").replace(/(\w): [A-Za-z][\w |]*(?=[,)])/g, "$1").replace(/\s+/g, "").replace(/,\)/g, ")").replace(/'/g, '"').replace(/;$/, "");
 const base = { EX: "examples/", D: "", AR: "best-practices/architecture-examples" };
 
 let id, path, checked = 0;
