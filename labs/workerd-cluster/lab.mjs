@@ -12,6 +12,8 @@ import { startBucket } from './bucket.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const HOST = '127.0.0.1';
+// A polite stop is over in milliseconds, so ask often. Otherwise the pause between questions is what gets measured.
+const pollMs = process.argv[2] === 'handover' ? 10 : 150;
 const die = (message) => { throw new Error(message); };
 const experiment = process.argv[2] ?? '';
 const traceName = process.argv[3] ?? experiment;
@@ -30,7 +32,7 @@ const esbuild = await realpath(join(root, 'node_modules/.bin/esbuild'));
 const origin = performance.now();
 const startedUnixMs = Date.now();
 const trace = {
-  schema: 1, experiment, traceName, startedUnixMs, crashDelayMs: phaseMs,
+  schema: 1, experiment, traceName, startedUnixMs, crashDelayMs: phaseMs, pollMs,
   timestamp: 'tMs is monotonic elapsed milliseconds; unixMs is wall time; wallMs is wall time minus startedUnixMs',
   platform: { os: platform(), arch: arch(), kernel: release(), node: process.version },
   workerd: {
@@ -294,7 +296,7 @@ async function transition() {
         break;
       }
     }
-    await pause(150);
+    await pause(pollMs);
   }
   if (!recovered) die('No observed takeover with a successful state read');
   if (experiment === 'stale') {
@@ -445,9 +447,15 @@ try {
   process.off('SIGINT', onInt);
   process.off('SIGTERM', onTerm);
 }
-const destination = join(root, 'traces', traceName + '.json');
+if (experiment === 'handover' && trace.outcome === 'complete') {
+  const crash = await readFile(join(root, 'traces/crash.json'), 'utf8').then(JSON.parse, () => null);
+  const waited = (t) => t.inferred.find((i) => i.kind === 'clientRecovery').signalToFirstSuccessfulReadMs;
+  if (crash?.outcome === 'complete') console.log(`${waited(crash) - waited(trace)} ms sooner than the recorded crash`);
+}
+// An interrupted or failed run never replaces a complete one.
+const destination = join(root, trace.outcome === 'complete' ? 'traces' : 'checks', traceName + '.json');
 const temporary = destination + '.' + process.pid + '.tmp';
-await mkdir(join(root, 'traces'), { recursive: true });
+for (const d of ['traces', 'checks']) await mkdir(join(root, d), { recursive: true });
 await writeFile(temporary, JSON.stringify(trace, null, 2) + '\n');
 await rename(temporary, destination);
 console.log('Trace: ' + destination);

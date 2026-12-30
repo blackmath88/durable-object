@@ -2,7 +2,7 @@
  "schema": 1,
  "kind": "recorded",
  "experiment": "crash",
- "recordedAt": "2026-12-30T10:38:19.346Z",
+ "recordedAt": "2026-12-30T11:16:10.548Z",
  "platform": {
   "os": "darwin",
   "arch": "arm64",
@@ -24,8 +24,8 @@
    "epoch": 2
   }
  },
- "leaseExpiresMs": 19865,
- "signalToFirstAnswerMs": 20033,
+ "leaseExpiresMs": 19863,
+ "signalToFirstAnswerMs": 20016,
  "moments": [
   {
    "tMs": 1,
@@ -38,7 +38,7 @@
    ]
   },
   {
-   "tMs": 4,
+   "tMs": 3,
    "kind": "leads",
    "node": "b",
    "epoch": 1,
@@ -47,7 +47,7 @@
    ]
   },
   {
-   "tMs": 6,
+   "tMs": 5,
    "kind": "savesCommit",
    "node": "b",
    "bytes": 407,
@@ -56,7 +56,7 @@
    ]
   },
   {
-   "tMs": 7,
+   "tMs": 5,
    "kind": "checksLeader",
    "node": "b",
    "events": [
@@ -64,7 +64,7 @@
    ]
   },
   {
-   "tMs": 8,
+   "tMs": 6,
    "kind": "answer",
    "what": "add",
    "node": "b",
@@ -75,7 +75,7 @@
    ]
   },
   {
-   "tMs": 8,
+   "tMs": 6,
    "kind": "ask",
    "what": "add",
    "name": "alice",
@@ -85,7 +85,7 @@
    ]
   },
   {
-   "tMs": 9,
+   "tMs": 7,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -93,7 +93,7 @@
    ]
   },
   {
-   "tMs": 11,
+   "tMs": 9,
    "kind": "savesCommit",
    "node": "b",
    "bytes": 125,
@@ -102,7 +102,7 @@
    ]
   },
   {
-   "tMs": 11,
+   "tMs": 9,
    "kind": "checksLeader",
    "node": "b",
    "events": [
@@ -110,7 +110,7 @@
    ]
   },
   {
-   "tMs": 11,
+   "tMs": 10,
    "kind": "answer",
    "what": "add",
    "node": "a",
@@ -121,7 +121,7 @@
    ]
   },
   {
-   "tMs": 11,
+   "tMs": 10,
    "kind": "ask",
    "what": "add",
    "name": "alice",
@@ -131,7 +131,7 @@
    ]
   },
   {
-   "tMs": 13,
+   "tMs": 11,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -139,7 +139,7 @@
    ]
   },
   {
-   "tMs": 14,
+   "tMs": 13,
    "kind": "savesCommit",
    "node": "b",
    "bytes": 125,
@@ -148,7 +148,7 @@
    ]
   },
   {
-   "tMs": 14,
+   "tMs": 13,
    "kind": "checksLeader",
    "node": "b",
    "events": [
@@ -156,7 +156,7 @@
    ]
   },
   {
-   "tMs": 15,
+   "tMs": 13,
    "kind": "answer",
    "what": "add",
    "node": "c",
@@ -167,7 +167,7 @@
    ]
   },
   {
-   "tMs": 15,
+   "tMs": 14,
    "kind": "signal",
    "node": "b",
    "signal": "SIGKILL",
@@ -176,7 +176,7 @@
    ]
   },
   {
-   "tMs": 15,
+   "tMs": 14,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -186,7 +186,7 @@
    ]
   },
   {
-   "tMs": 17,
+   "tMs": 15,
    "kind": "exit",
    "node": "b",
    "code": null,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "tMs": 18,
+   "tMs": 16,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -207,7 +207,7 @@
    ]
   },
   {
-   "tMs": 170,
+   "tMs": 169,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -217,18 +217,18 @@
    ]
   },
   {
-   "tMs": 172,
+   "tMs": 176,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     87,
-    89
+    88
    ]
   },
   {
-   "tMs": 325,
+   "tMs": 327,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -259,7 +259,7 @@
    ]
   },
   {
-   "tMs": 483,
+   "tMs": 485,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -267,7 +267,7 @@
    ]
   },
   {
-   "tMs": 484,
+   "tMs": 488,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -278,7 +278,7 @@
    ]
   },
   {
-   "tMs": 636,
+   "tMs": 640,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -288,7 +288,7 @@
    ]
   },
   {
-   "tMs": 638,
+   "tMs": 642,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -296,7 +296,7 @@
    ]
   },
   {
-   "tMs": 639,
+   "tMs": 646,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -307,7 +307,7 @@
    ]
   },
   {
-   "tMs": 790,
+   "tMs": 798,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -317,7 +317,7 @@
    ]
   },
   {
-   "tMs": 791,
+   "tMs": 800,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -325,7 +325,7 @@
    ]
   },
   {
-   "tMs": 792,
+   "tMs": 802,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -336,7 +336,7 @@
    ]
   },
   {
-   "tMs": 943,
+   "tMs": 954,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -346,7 +346,7 @@
    ]
   },
   {
-   "tMs": 944,
+   "tMs": 956,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -354,7 +354,7 @@
    ]
   },
   {
-   "tMs": 945,
+   "tMs": 960,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -365,7 +365,7 @@
    ]
   },
   {
-   "tMs": 1097,
+   "tMs": 1112,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -375,7 +375,7 @@
    ]
   },
   {
-   "tMs": 1098,
+   "tMs": 1114,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -383,7 +383,7 @@
    ]
   },
   {
-   "tMs": 1099,
+   "tMs": 1116,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -394,7 +394,7 @@
    ]
   },
   {
-   "tMs": 1252,
+   "tMs": 1269,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -404,7 +404,7 @@
    ]
   },
   {
-   "tMs": 1253,
+   "tMs": 1273,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -412,18 +412,18 @@
    ]
   },
   {
-   "tMs": 1254,
+   "tMs": 1276,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     118,
-    122
+    121
    ]
   },
   {
-   "tMs": 1406,
+   "tMs": 1429,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -433,7 +433,7 @@
    ]
   },
   {
-   "tMs": 1407,
+   "tMs": 1432,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -441,18 +441,18 @@
    ]
   },
   {
-   "tMs": 1408,
+   "tMs": 1435,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     123,
-    127
+    126
    ]
   },
   {
-   "tMs": 1560,
+   "tMs": 1588,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -462,7 +462,7 @@
    ]
   },
   {
-   "tMs": 1561,
+   "tMs": 1590,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -470,7 +470,7 @@
    ]
   },
   {
-   "tMs": 1562,
+   "tMs": 1593,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -481,7 +481,7 @@
    ]
   },
   {
-   "tMs": 1714,
+   "tMs": 1745,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -491,7 +491,7 @@
    ]
   },
   {
-   "tMs": 1715,
+   "tMs": 1749,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -499,7 +499,7 @@
    ]
   },
   {
-   "tMs": 1717,
+   "tMs": 1753,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -510,7 +510,7 @@
    ]
   },
   {
-   "tMs": 1869,
+   "tMs": 1905,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -520,7 +520,7 @@
    ]
   },
   {
-   "tMs": 1870,
+   "tMs": 1908,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -528,7 +528,7 @@
    ]
   },
   {
-   "tMs": 1871,
+   "tMs": 1912,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -539,7 +539,7 @@
    ]
   },
   {
-   "tMs": 2023,
+   "tMs": 2064,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -549,7 +549,7 @@
    ]
   },
   {
-   "tMs": 2023,
+   "tMs": 2066,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -557,7 +557,7 @@
    ]
   },
   {
-   "tMs": 2024,
+   "tMs": 2068,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -568,7 +568,7 @@
    ]
   },
   {
-   "tMs": 2175,
+   "tMs": 2221,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -578,7 +578,7 @@
    ]
   },
   {
-   "tMs": 2176,
+   "tMs": 2223,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -586,7 +586,7 @@
    ]
   },
   {
-   "tMs": 2177,
+   "tMs": 2226,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -597,7 +597,7 @@
    ]
   },
   {
-   "tMs": 2328,
+   "tMs": 2378,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -607,7 +607,7 @@
    ]
   },
   {
-   "tMs": 2330,
+   "tMs": 2380,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -615,18 +615,18 @@
    ]
   },
   {
-   "tMs": 2332,
+   "tMs": 2383,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     153,
-    157
+    156
    ]
   },
   {
-   "tMs": 2483,
+   "tMs": 2535,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -636,7 +636,7 @@
    ]
   },
   {
-   "tMs": 2484,
+   "tMs": 2537,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -644,7 +644,7 @@
    ]
   },
   {
-   "tMs": 2486,
+   "tMs": 2541,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -655,7 +655,7 @@
    ]
   },
   {
-   "tMs": 2638,
+   "tMs": 2693,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -665,7 +665,7 @@
    ]
   },
   {
-   "tMs": 2639,
+   "tMs": 2695,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -673,7 +673,7 @@
    ]
   },
   {
-   "tMs": 2640,
+   "tMs": 2698,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -684,65 +684,65 @@
    ]
   },
   {
-   "tMs": 2793,
+   "tMs": 2850,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "a",
    "events": [
-    168
+    173
    ]
   },
   {
-   "tMs": 2796,
+   "tMs": 2853,
    "kind": "checksLeader",
    "node": "a",
    "events": [
-    169
+    174
    ]
   },
   {
-   "tMs": 2799,
+   "tMs": 2856,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
-    168,
-    172
+    173,
+    177
    ]
   },
   {
-   "tMs": 2951,
+   "tMs": 3008,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "c",
    "events": [
-    178
+    183
    ]
   },
   {
-   "tMs": 2952,
+   "tMs": 3009,
    "kind": "checksLeader",
    "node": "c",
    "events": [
-    179
+    184
    ]
   },
   {
-   "tMs": 2954,
+   "tMs": 3011,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
-    178,
-    182
+    183,
+    187
    ]
   },
   {
-   "tMs": 3106,
+   "tMs": 3163,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -752,7 +752,7 @@
    ]
   },
   {
-   "tMs": 3107,
+   "tMs": 3164,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -760,7 +760,7 @@
    ]
   },
   {
-   "tMs": 3109,
+   "tMs": 3165,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -771,7 +771,7 @@
    ]
   },
   {
-   "tMs": 3260,
+   "tMs": 3318,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -781,7 +781,7 @@
    ]
   },
   {
-   "tMs": 3261,
+   "tMs": 3321,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -789,18 +789,18 @@
    ]
   },
   {
-   "tMs": 3262,
+   "tMs": 3324,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     193,
-    197
+    196
    ]
   },
   {
-   "tMs": 3414,
+   "tMs": 3476,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -810,7 +810,7 @@
    ]
   },
   {
-   "tMs": 3415,
+   "tMs": 3478,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -818,7 +818,7 @@
    ]
   },
   {
-   "tMs": 3417,
+   "tMs": 3480,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -829,7 +829,7 @@
    ]
   },
   {
-   "tMs": 3569,
+   "tMs": 3632,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -839,7 +839,7 @@
    ]
   },
   {
-   "tMs": 3570,
+   "tMs": 3633,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -847,7 +847,7 @@
    ]
   },
   {
-   "tMs": 3571,
+   "tMs": 3634,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -858,7 +858,7 @@
    ]
   },
   {
-   "tMs": 3723,
+   "tMs": 3787,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -868,7 +868,7 @@
    ]
   },
   {
-   "tMs": 3724,
+   "tMs": 3788,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -876,7 +876,7 @@
    ]
   },
   {
-   "tMs": 3726,
+   "tMs": 3791,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -887,7 +887,7 @@
    ]
   },
   {
-   "tMs": 3876,
+   "tMs": 3943,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -897,7 +897,7 @@
    ]
   },
   {
-   "tMs": 3878,
+   "tMs": 3944,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -905,7 +905,7 @@
    ]
   },
   {
-   "tMs": 3879,
+   "tMs": 3947,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -916,7 +916,7 @@
    ]
   },
   {
-   "tMs": 4031,
+   "tMs": 4099,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -926,7 +926,7 @@
    ]
   },
   {
-   "tMs": 4032,
+   "tMs": 4101,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -934,7 +934,7 @@
    ]
   },
   {
-   "tMs": 4034,
+   "tMs": 4102,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -945,7 +945,7 @@
    ]
   },
   {
-   "tMs": 4186,
+   "tMs": 4254,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -955,7 +955,7 @@
    ]
   },
   {
-   "tMs": 4187,
+   "tMs": 4256,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -963,7 +963,7 @@
    ]
   },
   {
-   "tMs": 4188,
+   "tMs": 4259,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -974,7 +974,7 @@
    ]
   },
   {
-   "tMs": 4340,
+   "tMs": 4410,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -984,7 +984,7 @@
    ]
   },
   {
-   "tMs": 4341,
+   "tMs": 4412,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -992,7 +992,7 @@
    ]
   },
   {
-   "tMs": 4342,
+   "tMs": 4416,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1003,7 +1003,7 @@
    ]
   },
   {
-   "tMs": 4494,
+   "tMs": 4567,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1013,7 +1013,7 @@
    ]
   },
   {
-   "tMs": 4495,
+   "tMs": 4569,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1021,18 +1021,18 @@
    ]
   },
   {
-   "tMs": 4497,
+   "tMs": 4571,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     233,
-    237
+    236
    ]
   },
   {
-   "tMs": 4649,
+   "tMs": 4723,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1042,7 +1042,7 @@
    ]
   },
   {
-   "tMs": 4650,
+   "tMs": 4727,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1050,7 +1050,7 @@
    ]
   },
   {
-   "tMs": 4651,
+   "tMs": 4730,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1061,7 +1061,7 @@
    ]
   },
   {
-   "tMs": 4800,
+   "tMs": 4883,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1071,7 +1071,7 @@
    ]
   },
   {
-   "tMs": 4801,
+   "tMs": 4884,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1079,7 +1079,7 @@
    ]
   },
   {
-   "tMs": 4803,
+   "tMs": 4885,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -1090,36 +1090,36 @@
    ]
   },
   {
-   "tMs": 4953,
+   "tMs": 5036,
    "kind": "ask",
    "what": "read",
    "name": "alice",
-   "node": "a",
-   "events": [
-    249
-   ]
-  },
-  {
-   "tMs": 4954,
-   "kind": "checksLeader",
    "node": "a",
    "events": [
     250
    ]
   },
   {
-   "tMs": 4956,
+   "tMs": 5037,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    251
+   ]
+  },
+  {
+   "tMs": 5039,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
-    249,
-    253
+    250,
+    254
    ]
   },
   {
-   "tMs": 5108,
+   "tMs": 5191,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1129,7 +1129,7 @@
    ]
   },
   {
-   "tMs": 5109,
+   "tMs": 5195,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1137,7 +1137,7 @@
    ]
   },
   {
-   "tMs": 5111,
+   "tMs": 5199,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -1148,7 +1148,7 @@
    ]
   },
   {
-   "tMs": 5263,
+   "tMs": 5350,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1158,7 +1158,7 @@
    ]
   },
   {
-   "tMs": 5264,
+   "tMs": 5351,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1166,7 +1166,7 @@
    ]
   },
   {
-   "tMs": 5266,
+   "tMs": 5353,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1177,7 +1177,7 @@
    ]
   },
   {
-   "tMs": 5417,
+   "tMs": 5506,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1187,7 +1187,7 @@
    ]
   },
   {
-   "tMs": 5419,
+   "tMs": 5508,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1195,7 +1195,7 @@
    ]
   },
   {
-   "tMs": 5421,
+   "tMs": 5510,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -1206,7 +1206,7 @@
    ]
   },
   {
-   "tMs": 5573,
+   "tMs": 5661,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1216,7 +1216,7 @@
    ]
   },
   {
-   "tMs": 5575,
+   "tMs": 5664,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1224,7 +1224,7 @@
    ]
   },
   {
-   "tMs": 5578,
+   "tMs": 5667,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1235,65 +1235,65 @@
    ]
   },
   {
-   "tMs": 5730,
+   "tMs": 5819,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "c",
    "events": [
-    275
+    280
    ]
   },
   {
-   "tMs": 5731,
+   "tMs": 5821,
    "kind": "checksLeader",
    "node": "c",
    "events": [
-    276
+    281
    ]
   },
   {
-   "tMs": 5733,
+   "tMs": 5824,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
-    275,
-    279
+    280,
+    284
    ]
   },
   {
-   "tMs": 5885,
+   "tMs": 5976,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "a",
    "events": [
-    285
+    290
    ]
   },
   {
-   "tMs": 5887,
+   "tMs": 5978,
    "kind": "checksLeader",
    "node": "a",
    "events": [
-    286
+    291
    ]
   },
   {
-   "tMs": 5889,
+   "tMs": 5982,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
-    285,
-    289
+    290,
+    294
    ]
   },
   {
-   "tMs": 6042,
+   "tMs": 6134,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1303,7 +1303,7 @@
    ]
   },
   {
-   "tMs": 6044,
+   "tMs": 6136,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1311,18 +1311,18 @@
    ]
   },
   {
-   "tMs": 6047,
+   "tMs": 6139,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     295,
-    299
+    298
    ]
   },
   {
-   "tMs": 6200,
+   "tMs": 6291,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1332,7 +1332,7 @@
    ]
   },
   {
-   "tMs": 6201,
+   "tMs": 6295,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1340,7 +1340,7 @@
    ]
   },
   {
-   "tMs": 6204,
+   "tMs": 6298,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1351,7 +1351,7 @@
    ]
   },
   {
-   "tMs": 6356,
+   "tMs": 6450,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1361,7 +1361,7 @@
    ]
   },
   {
-   "tMs": 6359,
+   "tMs": 6454,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1369,18 +1369,18 @@
    ]
   },
   {
-   "tMs": 6360,
+   "tMs": 6457,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     305,
-    309
+    308
    ]
   },
   {
-   "tMs": 6511,
+   "tMs": 6610,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1390,7 +1390,7 @@
    ]
   },
   {
-   "tMs": 6512,
+   "tMs": 6614,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1398,7 +1398,7 @@
    ]
   },
   {
-   "tMs": 6513,
+   "tMs": 6617,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1409,7 +1409,7 @@
    ]
   },
   {
-   "tMs": 6665,
+   "tMs": 6770,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1419,7 +1419,7 @@
    ]
   },
   {
-   "tMs": 6666,
+   "tMs": 6773,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1427,18 +1427,18 @@
    ]
   },
   {
-   "tMs": 6667,
+   "tMs": 6777,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     315,
-    319
+    318
    ]
   },
   {
-   "tMs": 6818,
+   "tMs": 6929,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1448,7 +1448,7 @@
    ]
   },
   {
-   "tMs": 6818,
+   "tMs": 6933,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1456,18 +1456,18 @@
    ]
   },
   {
-   "tMs": 6820,
+   "tMs": 6936,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     320,
-    324
+    323
    ]
   },
   {
-   "tMs": 6972,
+   "tMs": 7089,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1477,7 +1477,7 @@
    ]
   },
   {
-   "tMs": 6974,
+   "tMs": 7092,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1485,7 +1485,7 @@
    ]
   },
   {
-   "tMs": 6978,
+   "tMs": 7096,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -1496,7 +1496,7 @@
    ]
   },
   {
-   "tMs": 7130,
+   "tMs": 7248,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1506,7 +1506,7 @@
    ]
   },
   {
-   "tMs": 7133,
+   "tMs": 7252,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1514,7 +1514,7 @@
    ]
   },
   {
-   "tMs": 7136,
+   "tMs": 7255,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1525,7 +1525,7 @@
    ]
   },
   {
-   "tMs": 7289,
+   "tMs": 7408,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1535,7 +1535,7 @@
    ]
   },
   {
-   "tMs": 7290,
+   "tMs": 7410,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1543,7 +1543,7 @@
    ]
   },
   {
-   "tMs": 7293,
+   "tMs": 7412,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -1554,7 +1554,7 @@
    ]
   },
   {
-   "tMs": 7445,
+   "tMs": 7565,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1564,7 +1564,7 @@
    ]
   },
   {
-   "tMs": 7446,
+   "tMs": 7567,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1572,7 +1572,7 @@
    ]
   },
   {
-   "tMs": 7449,
+   "tMs": 7570,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1583,7 +1583,7 @@
    ]
   },
   {
-   "tMs": 7601,
+   "tMs": 7721,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1593,7 +1593,7 @@
    ]
   },
   {
-   "tMs": 7603,
+   "tMs": 7722,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1601,7 +1601,7 @@
    ]
   },
   {
-   "tMs": 7605,
+   "tMs": 7723,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -1612,7 +1612,7 @@
    ]
   },
   {
-   "tMs": 7756,
+   "tMs": 7876,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1622,7 +1622,7 @@
    ]
   },
   {
-   "tMs": 7757,
+   "tMs": 7878,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1630,7 +1630,7 @@
    ]
   },
   {
-   "tMs": 7758,
+   "tMs": 7881,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -1641,7 +1641,7 @@
    ]
   },
   {
-   "tMs": 7911,
+   "tMs": 8033,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1651,7 +1651,7 @@
    ]
   },
   {
-   "tMs": 7919,
+   "tMs": 8035,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1659,18 +1659,18 @@
    ]
   },
   {
-   "tMs": 7923,
+   "tMs": 8038,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     355,
-    358
+    359
    ]
   },
   {
-   "tMs": 8075,
+   "tMs": 8190,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1680,7 +1680,7 @@
    ]
   },
   {
-   "tMs": 8075,
+   "tMs": 8194,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1688,18 +1688,18 @@
    ]
   },
   {
-   "tMs": 8077,
+   "tMs": 8198,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     360,
-    364
+    363
    ]
   },
   {
-   "tMs": 8229,
+   "tMs": 8350,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1709,7 +1709,7 @@
    ]
   },
   {
-   "tMs": 8230,
+   "tMs": 8354,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1717,18 +1717,18 @@
    ]
   },
   {
-   "tMs": 8231,
+   "tMs": 8357,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     365,
-    369
+    368
    ]
   },
   {
-   "tMs": 8383,
+   "tMs": 8509,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1738,7 +1738,7 @@
    ]
   },
   {
-   "tMs": 8384,
+   "tMs": 8513,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1746,18 +1746,18 @@
    ]
   },
   {
-   "tMs": 8386,
+   "tMs": 8517,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     370,
-    374
+    373
    ]
   },
   {
-   "tMs": 8538,
+   "tMs": 8670,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1767,7 +1767,7 @@
    ]
   },
   {
-   "tMs": 8539,
+   "tMs": 8674,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1775,76 +1775,76 @@
    ]
   },
   {
-   "tMs": 8540,
+   "tMs": 8677,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     375,
-    379
+    378
    ]
   },
   {
-   "tMs": 8692,
+   "tMs": 8827,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "a",
    "events": [
-    380
+    385
    ]
   },
   {
-   "tMs": 8693,
+   "tMs": 8830,
    "kind": "checksLeader",
    "node": "a",
    "events": [
-    381
+    386
    ]
   },
   {
-   "tMs": 8694,
+   "tMs": 8833,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
-    380,
-    384
+    385,
+    389
    ]
   },
   {
-   "tMs": 8846,
+   "tMs": 8984,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "c",
    "events": [
-    390
+    395
    ]
   },
   {
-   "tMs": 8847,
+   "tMs": 8986,
    "kind": "checksLeader",
    "node": "c",
    "events": [
-    391
+    396
    ]
   },
   {
-   "tMs": 8848,
+   "tMs": 8989,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
-    390,
-    394
+    395,
+    398
    ]
   },
   {
-   "tMs": 8999,
+   "tMs": 9141,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1854,7 +1854,7 @@
    ]
   },
   {
-   "tMs": 9000,
+   "tMs": 9143,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1862,18 +1862,18 @@
    ]
   },
   {
-   "tMs": 9001,
+   "tMs": 9147,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     400,
-    404
+    403
    ]
   },
   {
-   "tMs": 9153,
+   "tMs": 9298,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1883,7 +1883,7 @@
    ]
   },
   {
-   "tMs": 9154,
+   "tMs": 9299,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1891,7 +1891,7 @@
    ]
   },
   {
-   "tMs": 9155,
+   "tMs": 9300,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -1902,7 +1902,7 @@
    ]
   },
   {
-   "tMs": 9307,
+   "tMs": 9452,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1912,7 +1912,7 @@
    ]
   },
   {
-   "tMs": 9308,
+   "tMs": 9454,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1920,18 +1920,18 @@
    ]
   },
   {
-   "tMs": 9309,
+   "tMs": 9457,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     410,
-    414
+    413
    ]
   },
   {
-   "tMs": 9461,
+   "tMs": 9608,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1941,7 +1941,7 @@
    ]
   },
   {
-   "tMs": 9462,
+   "tMs": 9610,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -1949,18 +1949,18 @@
    ]
   },
   {
-   "tMs": 9464,
+   "tMs": 9612,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     415,
-    419
+    418
    ]
   },
   {
-   "tMs": 9615,
+   "tMs": 9763,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1970,7 +1970,7 @@
    ]
   },
   {
-   "tMs": 9616,
+   "tMs": 9765,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -1978,18 +1978,18 @@
    ]
   },
   {
-   "tMs": 9617,
+   "tMs": 9768,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     420,
-    424
+    423
    ]
   },
   {
-   "tMs": 9769,
+   "tMs": 9919,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -1999,7 +1999,7 @@
    ]
   },
   {
-   "tMs": 9770,
+   "tMs": 9921,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2007,7 +2007,7 @@
    ]
   },
   {
-   "tMs": 9772,
+   "tMs": 9923,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2018,7 +2018,7 @@
    ]
   },
   {
-   "tMs": 9924,
+   "tMs": 10076,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2028,7 +2028,7 @@
    ]
   },
   {
-   "tMs": 9925,
+   "tMs": 10079,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2036,7 +2036,7 @@
    ]
   },
   {
-   "tMs": 9926,
+   "tMs": 10082,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2047,7 +2047,7 @@
    ]
   },
   {
-   "tMs": 10079,
+   "tMs": 10234,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2057,7 +2057,7 @@
    ]
   },
   {
-   "tMs": 10080,
+   "tMs": 10237,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2065,7 +2065,7 @@
    ]
   },
   {
-   "tMs": 10081,
+   "tMs": 10240,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2076,7 +2076,7 @@
    ]
   },
   {
-   "tMs": 10231,
+   "tMs": 10392,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2086,7 +2086,7 @@
    ]
   },
   {
-   "tMs": 10232,
+   "tMs": 10395,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2094,7 +2094,7 @@
    ]
   },
   {
-   "tMs": 10233,
+   "tMs": 10399,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2105,7 +2105,7 @@
    ]
   },
   {
-   "tMs": 10384,
+   "tMs": 10551,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2115,7 +2115,7 @@
    ]
   },
   {
-   "tMs": 10385,
+   "tMs": 10554,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2123,18 +2123,18 @@
    ]
   },
   {
-   "tMs": 10387,
+   "tMs": 10557,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     445,
-    449
+    448
    ]
   },
   {
-   "tMs": 10539,
+   "tMs": 10709,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2144,7 +2144,7 @@
    ]
   },
   {
-   "tMs": 10541,
+   "tMs": 10712,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2152,7 +2152,7 @@
    ]
   },
   {
-   "tMs": 10542,
+   "tMs": 10716,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2163,7 +2163,7 @@
    ]
   },
   {
-   "tMs": 10693,
+   "tMs": 10866,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2173,7 +2173,7 @@
    ]
   },
   {
-   "tMs": 10694,
+   "tMs": 10868,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2181,7 +2181,7 @@
    ]
   },
   {
-   "tMs": 10696,
+   "tMs": 10871,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2192,7 +2192,7 @@
    ]
   },
   {
-   "tMs": 10848,
+   "tMs": 11022,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2202,7 +2202,7 @@
    ]
   },
   {
-   "tMs": 10849,
+   "tMs": 11024,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2210,7 +2210,7 @@
    ]
   },
   {
-   "tMs": 10851,
+   "tMs": 11027,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2221,7 +2221,7 @@
    ]
   },
   {
-   "tMs": 11001,
+   "tMs": 11180,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2231,7 +2231,7 @@
    ]
   },
   {
-   "tMs": 11002,
+   "tMs": 11182,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2239,7 +2239,7 @@
    ]
   },
   {
-   "tMs": 11004,
+   "tMs": 11185,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2250,7 +2250,7 @@
    ]
   },
   {
-   "tMs": 11156,
+   "tMs": 11336,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2260,7 +2260,7 @@
    ]
   },
   {
-   "tMs": 11157,
+   "tMs": 11338,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2268,7 +2268,7 @@
    ]
   },
   {
-   "tMs": 11158,
+   "tMs": 11341,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2279,7 +2279,7 @@
    ]
   },
   {
-   "tMs": 11310,
+   "tMs": 11493,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2289,7 +2289,7 @@
    ]
   },
   {
-   "tMs": 11311,
+   "tMs": 11496,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2297,7 +2297,7 @@
    ]
   },
   {
-   "tMs": 11312,
+   "tMs": 11500,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2308,7 +2308,7 @@
    ]
   },
   {
-   "tMs": 11463,
+   "tMs": 11650,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2318,7 +2318,7 @@
    ]
   },
   {
-   "tMs": 11465,
+   "tMs": 11653,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2326,7 +2326,7 @@
    ]
   },
   {
-   "tMs": 11467,
+   "tMs": 11656,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2337,57 +2337,28 @@
    ]
   },
   {
-   "tMs": 11619,
+   "tMs": 11809,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "c",
-   "events": [
-    485
-   ]
-  },
-  {
-   "tMs": 11621,
-   "kind": "checksLeader",
-   "node": "c",
-   "events": [
-    486
-   ]
-  },
-  {
-   "tMs": 11623,
-   "kind": "noAnswer",
-   "what": "read",
-   "node": "c",
-   "error": "ECONNRESET",
-   "events": [
-    485,
-    489
-   ]
-  },
-  {
-   "tMs": 11775,
-   "kind": "ask",
-   "what": "read",
-   "name": "alice",
-   "node": "a",
    "events": [
     490
    ]
   },
   {
-   "tMs": 11776,
+   "tMs": 11812,
    "kind": "checksLeader",
-   "node": "a",
+   "node": "c",
    "events": [
     491
    ]
   },
   {
-   "tMs": 11779,
+   "tMs": 11816,
    "kind": "noAnswer",
    "what": "read",
-   "node": "a",
+   "node": "c",
    "error": "ECONNRESET",
    "events": [
     490,
@@ -2395,36 +2366,65 @@
    ]
   },
   {
-   "tMs": 11930,
+   "tMs": 11965,
    "kind": "ask",
    "what": "read",
    "name": "alice",
-   "node": "c",
+   "node": "a",
    "events": [
-    500
+    497
    ]
   },
   {
-   "tMs": 11931,
+   "tMs": 11968,
    "kind": "checksLeader",
-   "node": "c",
+   "node": "a",
    "events": [
     501
    ]
   },
   {
-   "tMs": 11932,
+   "tMs": 11971,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    497,
+    504
+   ]
+  },
+  {
+   "tMs": 12123,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    505
+   ]
+  },
+  {
+   "tMs": 12127,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    506
+   ]
+  },
+  {
+   "tMs": 12130,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
-    500,
-    504
+    505,
+    508
    ]
   },
   {
-   "tMs": 12085,
+   "tMs": 12283,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2434,7 +2434,7 @@
    ]
   },
   {
-   "tMs": 12086,
+   "tMs": 12286,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2442,7 +2442,7 @@
    ]
   },
   {
-   "tMs": 12088,
+   "tMs": 12289,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2453,7 +2453,7 @@
    ]
   },
   {
-   "tMs": 12240,
+   "tMs": 12442,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2463,7 +2463,7 @@
    ]
   },
   {
-   "tMs": 12241,
+   "tMs": 12445,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2471,7 +2471,7 @@
    ]
   },
   {
-   "tMs": 12242,
+   "tMs": 12449,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2482,7 +2482,7 @@
    ]
   },
   {
-   "tMs": 12393,
+   "tMs": 12601,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2492,7 +2492,7 @@
    ]
   },
   {
-   "tMs": 12394,
+   "tMs": 12603,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2500,7 +2500,7 @@
    ]
   },
   {
-   "tMs": 12395,
+   "tMs": 12606,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2511,7 +2511,7 @@
    ]
   },
   {
-   "tMs": 12547,
+   "tMs": 12758,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2521,7 +2521,7 @@
    ]
   },
   {
-   "tMs": 12548,
+   "tMs": 12761,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2529,18 +2529,18 @@
    ]
   },
   {
-   "tMs": 12549,
+   "tMs": 12764,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     525,
-    529
+    528
    ]
   },
   {
-   "tMs": 12702,
+   "tMs": 12914,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2550,7 +2550,7 @@
    ]
   },
   {
-   "tMs": 12705,
+   "tMs": 12916,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2558,7 +2558,7 @@
    ]
   },
   {
-   "tMs": 12708,
+   "tMs": 12919,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2569,7 +2569,7 @@
    ]
   },
   {
-   "tMs": 12858,
+   "tMs": 13071,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2579,7 +2579,7 @@
    ]
   },
   {
-   "tMs": 12860,
+   "tMs": 13073,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2587,18 +2587,18 @@
    ]
   },
   {
-   "tMs": 12861,
+   "tMs": 13077,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     535,
-    539
+    538
    ]
   },
   {
-   "tMs": 13013,
+   "tMs": 13229,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2608,7 +2608,7 @@
    ]
   },
   {
-   "tMs": 13014,
+   "tMs": 13232,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2616,7 +2616,7 @@
    ]
   },
   {
-   "tMs": 13016,
+   "tMs": 13235,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -2627,7 +2627,7 @@
    ]
   },
   {
-   "tMs": 13168,
+   "tMs": 13388,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2637,7 +2637,7 @@
    ]
   },
   {
-   "tMs": 13169,
+   "tMs": 13391,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2645,7 +2645,7 @@
    ]
   },
   {
-   "tMs": 13172,
+   "tMs": 13395,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2656,7 +2656,7 @@
    ]
   },
   {
-   "tMs": 13324,
+   "tMs": 13547,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2666,7 +2666,7 @@
    ]
   },
   {
-   "tMs": 13325,
+   "tMs": 13551,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2674,18 +2674,18 @@
    ]
   },
   {
-   "tMs": 13327,
+   "tMs": 13554,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     550,
-    554
+    553
    ]
   },
   {
-   "tMs": 13480,
+   "tMs": 13706,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2695,7 +2695,7 @@
    ]
   },
   {
-   "tMs": 13483,
+   "tMs": 13708,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2703,7 +2703,7 @@
    ]
   },
   {
-   "tMs": 13486,
+   "tMs": 13711,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2714,7 +2714,7 @@
    ]
   },
   {
-   "tMs": 13639,
+   "tMs": 13863,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2724,7 +2724,7 @@
    ]
   },
   {
-   "tMs": 13641,
+   "tMs": 13866,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2732,18 +2732,18 @@
    ]
   },
   {
-   "tMs": 13645,
+   "tMs": 13869,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     560,
-    564
+    563
    ]
   },
   {
-   "tMs": 13795,
+   "tMs": 14020,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2753,7 +2753,7 @@
    ]
   },
   {
-   "tMs": 13796,
+   "tMs": 14023,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2761,18 +2761,18 @@
    ]
   },
   {
-   "tMs": 13798,
+   "tMs": 14027,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     565,
-    569
+    568
    ]
   },
   {
-   "tMs": 13948,
+   "tMs": 14179,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2782,7 +2782,7 @@
    ]
   },
   {
-   "tMs": 13950,
+   "tMs": 14181,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2790,18 +2790,18 @@
    ]
   },
   {
-   "tMs": 13951,
+   "tMs": 14184,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     570,
-    574
+    573
    ]
   },
   {
-   "tMs": 14103,
+   "tMs": 14335,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2811,7 +2811,7 @@
    ]
   },
   {
-   "tMs": 14104,
+   "tMs": 14337,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2819,18 +2819,18 @@
    ]
   },
   {
-   "tMs": 14105,
+   "tMs": 14340,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     575,
-    579
+    578
    ]
   },
   {
-   "tMs": 14257,
+   "tMs": 14492,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2840,7 +2840,7 @@
    ]
   },
   {
-   "tMs": 14258,
+   "tMs": 14494,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -2848,18 +2848,18 @@
    ]
   },
   {
-   "tMs": 14259,
+   "tMs": 14497,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     580,
-    584
+    583
    ]
   },
   {
-   "tMs": 14410,
+   "tMs": 14650,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2869,7 +2869,7 @@
    ]
   },
   {
-   "tMs": 14411,
+   "tMs": 14652,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2877,7 +2877,7 @@
    ]
   },
   {
-   "tMs": 14412,
+   "tMs": 14655,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -2888,57 +2888,28 @@
    ]
   },
   {
-   "tMs": 14564,
+   "tMs": 14808,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "a",
-   "events": [
-    590
-   ]
-  },
-  {
-   "tMs": 14566,
-   "kind": "checksLeader",
-   "node": "a",
-   "events": [
-    591
-   ]
-  },
-  {
-   "tMs": 14570,
-   "kind": "noAnswer",
-   "what": "read",
-   "node": "a",
-   "error": "ECONNRESET",
-   "events": [
-    590,
-    593
-   ]
-  },
-  {
-   "tMs": 14723,
-   "kind": "ask",
-   "what": "read",
-   "name": "alice",
-   "node": "c",
    "events": [
     595
    ]
   },
   {
-   "tMs": 14724,
+   "tMs": 14810,
    "kind": "checksLeader",
-   "node": "c",
+   "node": "a",
    "events": [
     596
    ]
   },
   {
-   "tMs": 14726,
+   "tMs": 14812,
    "kind": "noAnswer",
    "what": "read",
-   "node": "c",
+   "node": "a",
    "error": "ECONNRESET",
    "events": [
     595,
@@ -2946,36 +2917,65 @@
    ]
   },
   {
-   "tMs": 14878,
+   "tMs": 14965,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    600
+   ]
+  },
+  {
+   "tMs": 14967,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    601
+   ]
+  },
+  {
+   "tMs": 14970,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    600,
+    604
+   ]
+  },
+  {
+   "tMs": 15123,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "a",
    "events": [
-    605
+    610
    ]
   },
   {
-   "tMs": 14879,
+   "tMs": 15127,
    "kind": "checksLeader",
    "node": "a",
    "events": [
-    606
+    611
    ]
   },
   {
-   "tMs": 14880,
+   "tMs": 15130,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
-    605,
-    609
+    610,
+    613
    ]
   },
   {
-   "tMs": 15033,
+   "tMs": 15282,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -2985,7 +2985,7 @@
    ]
   },
   {
-   "tMs": 15034,
+   "tMs": 15286,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -2993,18 +2993,18 @@
    ]
   },
   {
-   "tMs": 15036,
+   "tMs": 15289,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     615,
-    619
+    618
    ]
   },
   {
-   "tMs": 15188,
+   "tMs": 15441,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3014,7 +3014,7 @@
    ]
   },
   {
-   "tMs": 15189,
+   "tMs": 15444,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3022,18 +3022,18 @@
    ]
   },
   {
-   "tMs": 15191,
+   "tMs": 15447,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     620,
-    624
+    623
    ]
   },
   {
-   "tMs": 15344,
+   "tMs": 15600,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3043,7 +3043,7 @@
    ]
   },
   {
-   "tMs": 15345,
+   "tMs": 15602,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3051,18 +3051,18 @@
    ]
   },
   {
-   "tMs": 15347,
+   "tMs": 15606,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     625,
-    629
+    628
    ]
   },
   {
-   "tMs": 15500,
+   "tMs": 15758,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3072,7 +3072,7 @@
    ]
   },
   {
-   "tMs": 15502,
+   "tMs": 15761,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3080,18 +3080,18 @@
    ]
   },
   {
-   "tMs": 15505,
+   "tMs": 15764,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     630,
-    634
+    633
    ]
   },
   {
-   "tMs": 15657,
+   "tMs": 15916,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3101,7 +3101,7 @@
    ]
   },
   {
-   "tMs": 15658,
+   "tMs": 15919,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3109,18 +3109,18 @@
    ]
   },
   {
-   "tMs": 15660,
+   "tMs": 15923,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     635,
-    639
+    638
    ]
   },
   {
-   "tMs": 15813,
+   "tMs": 16074,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3130,7 +3130,7 @@
    ]
   },
   {
-   "tMs": 15815,
+   "tMs": 16076,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3138,7 +3138,7 @@
    ]
   },
   {
-   "tMs": 15816,
+   "tMs": 16079,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -3149,7 +3149,7 @@
    ]
   },
   {
-   "tMs": 15968,
+   "tMs": 16231,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3159,7 +3159,7 @@
    ]
   },
   {
-   "tMs": 15969,
+   "tMs": 16232,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3167,7 +3167,7 @@
    ]
   },
   {
-   "tMs": 15971,
+   "tMs": 16235,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -3178,7 +3178,7 @@
    ]
   },
   {
-   "tMs": 16123,
+   "tMs": 16387,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3188,7 +3188,7 @@
    ]
   },
   {
-   "tMs": 16124,
+   "tMs": 16389,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3196,7 +3196,7 @@
    ]
   },
   {
-   "tMs": 16125,
+   "tMs": 16392,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -3207,7 +3207,7 @@
    ]
   },
   {
-   "tMs": 16278,
+   "tMs": 16545,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3217,7 +3217,7 @@
    ]
   },
   {
-   "tMs": 16278,
+   "tMs": 16546,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3225,7 +3225,7 @@
    ]
   },
   {
-   "tMs": 16280,
+   "tMs": 16548,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -3236,7 +3236,7 @@
    ]
   },
   {
-   "tMs": 16432,
+   "tMs": 16701,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3246,7 +3246,7 @@
    ]
   },
   {
-   "tMs": 16433,
+   "tMs": 16702,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3254,18 +3254,18 @@
    ]
   },
   {
-   "tMs": 16434,
+   "tMs": 16705,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     660,
-    664
+    663
    ]
   },
   {
-   "tMs": 16586,
+   "tMs": 16857,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3275,7 +3275,7 @@
    ]
   },
   {
-   "tMs": 16587,
+   "tMs": 16861,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3283,18 +3283,18 @@
    ]
   },
   {
-   "tMs": 16588,
+   "tMs": 16864,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     665,
-    669
+    668
    ]
   },
   {
-   "tMs": 16741,
+   "tMs": 17017,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3304,7 +3304,7 @@
    ]
   },
   {
-   "tMs": 16741,
+   "tMs": 17020,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3312,18 +3312,18 @@
    ]
   },
   {
-   "tMs": 16743,
+   "tMs": 17024,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     670,
-    674
+    673
    ]
   },
   {
-   "tMs": 16895,
+   "tMs": 17176,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3333,7 +3333,7 @@
    ]
   },
   {
-   "tMs": 16896,
+   "tMs": 17179,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3341,7 +3341,7 @@
    ]
   },
   {
-   "tMs": 16897,
+   "tMs": 17183,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -3352,7 +3352,7 @@
    ]
   },
   {
-   "tMs": 17049,
+   "tMs": 17334,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3362,7 +3362,7 @@
    ]
   },
   {
-   "tMs": 17050,
+   "tMs": 17338,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3370,18 +3370,18 @@
    ]
   },
   {
-   "tMs": 17051,
+   "tMs": 17341,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     680,
-    684
+    683
    ]
   },
   {
-   "tMs": 17203,
+   "tMs": 17492,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3391,7 +3391,7 @@
    ]
   },
   {
-   "tMs": 17204,
+   "tMs": 17496,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3399,7 +3399,7 @@
    ]
   },
   {
-   "tMs": 17206,
+   "tMs": 17500,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -3410,7 +3410,7 @@
    ]
   },
   {
-   "tMs": 17358,
+   "tMs": 17652,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3420,7 +3420,7 @@
    ]
   },
   {
-   "tMs": 17360,
+   "tMs": 17654,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3428,105 +3428,105 @@
    ]
   },
   {
-   "tMs": 17364,
+   "tMs": 17657,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     690,
-    694
+    693
    ]
   },
   {
-   "tMs": 17517,
+   "tMs": 17808,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "c",
-   "events": [
-    695
-   ]
-  },
-  {
-   "tMs": 17517,
-   "kind": "checksLeader",
-   "node": "c",
-   "events": [
-    696
-   ]
-  },
-  {
-   "tMs": 17519,
-   "kind": "noAnswer",
-   "what": "read",
-   "node": "c",
-   "error": "ECONNRESET",
-   "events": [
-    695,
-    699
-   ]
-  },
-  {
-   "tMs": 17670,
-   "kind": "ask",
-   "what": "read",
-   "name": "alice",
-   "node": "a",
    "events": [
     700
    ]
   },
   {
-   "tMs": 17671,
+   "tMs": 17810,
    "kind": "checksLeader",
-   "node": "a",
+   "node": "c",
    "events": [
     701
    ]
   },
   {
-   "tMs": 17673,
+   "tMs": 17812,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    700,
+    703
+   ]
+  },
+  {
+   "tMs": 17963,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    705
+   ]
+  },
+  {
+   "tMs": 17966,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    706
+   ]
+  },
+  {
+   "tMs": 17969,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
-    700,
-    704
+    705,
+    709
    ]
   },
   {
-   "tMs": 17823,
+   "tMs": 18121,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "c",
    "events": [
-    710
+    715
    ]
   },
   {
-   "tMs": 17824,
+   "tMs": 18123,
    "kind": "checksLeader",
    "node": "c",
    "events": [
-    711
+    716
    ]
   },
   {
-   "tMs": 17826,
+   "tMs": 18126,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
-    710,
-    714
+    715,
+    719
    ]
   },
   {
-   "tMs": 17976,
+   "tMs": 18278,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3536,7 +3536,7 @@
    ]
   },
   {
-   "tMs": 17977,
+   "tMs": 18281,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3544,7 +3544,7 @@
    ]
   },
   {
-   "tMs": 17978,
+   "tMs": 18284,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -3555,7 +3555,7 @@
    ]
   },
   {
-   "tMs": 18131,
+   "tMs": 18436,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3565,7 +3565,7 @@
    ]
   },
   {
-   "tMs": 18131,
+   "tMs": 18438,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3573,18 +3573,18 @@
    ]
   },
   {
-   "tMs": 18133,
+   "tMs": 18442,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     725,
-    729
+    728
    ]
   },
   {
-   "tMs": 18284,
+   "tMs": 18593,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3594,7 +3594,7 @@
    ]
   },
   {
-   "tMs": 18285,
+   "tMs": 18595,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3602,7 +3602,7 @@
    ]
   },
   {
-   "tMs": 18286,
+   "tMs": 18597,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -3613,7 +3613,7 @@
    ]
   },
   {
-   "tMs": 18438,
+   "tMs": 18750,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3623,7 +3623,7 @@
    ]
   },
   {
-   "tMs": 18440,
+   "tMs": 18753,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3631,7 +3631,7 @@
    ]
   },
   {
-   "tMs": 18441,
+   "tMs": 18757,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -3642,7 +3642,7 @@
    ]
   },
   {
-   "tMs": 18593,
+   "tMs": 18909,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3652,7 +3652,7 @@
    ]
   },
   {
-   "tMs": 18594,
+   "tMs": 18913,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3660,18 +3660,18 @@
    ]
   },
   {
-   "tMs": 18596,
+   "tMs": 18916,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     740,
-    744
+    743
    ]
   },
   {
-   "tMs": 18748,
+   "tMs": 19068,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3681,7 +3681,7 @@
    ]
   },
   {
-   "tMs": 18751,
+   "tMs": 19071,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3689,7 +3689,7 @@
    ]
   },
   {
-   "tMs": 18756,
+   "tMs": 19074,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -3700,7 +3700,7 @@
    ]
   },
   {
-   "tMs": 18908,
+   "tMs": 19225,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3710,7 +3710,7 @@
    ]
   },
   {
-   "tMs": 18911,
+   "tMs": 19228,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3718,18 +3718,18 @@
    ]
   },
   {
-   "tMs": 18915,
+   "tMs": 19231,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
    "error": "ECONNRESET",
    "events": [
     750,
-    754
+    753
    ]
   },
   {
-   "tMs": 19065,
+   "tMs": 19382,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3739,7 +3739,7 @@
    ]
   },
   {
-   "tMs": 19066,
+   "tMs": 19384,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3747,18 +3747,18 @@
    ]
   },
   {
-   "tMs": 19068,
+   "tMs": 19388,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
     755,
-    759
+    758
    ]
   },
   {
-   "tMs": 19220,
+   "tMs": 19539,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3768,7 +3768,7 @@
    ]
   },
   {
-   "tMs": 19221,
+   "tMs": 19541,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3776,7 +3776,7 @@
    ]
   },
   {
-   "tMs": 19222,
+   "tMs": 19544,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -3787,7 +3787,7 @@
    ]
   },
   {
-   "tMs": 19375,
+   "tMs": 19695,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3797,7 +3797,7 @@
    ]
   },
   {
-   "tMs": 19376,
+   "tMs": 19697,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3805,7 +3805,7 @@
    ]
   },
   {
-   "tMs": 19377,
+   "tMs": 19701,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
@@ -3816,7 +3816,7 @@
    ]
   },
   {
-   "tMs": 19529,
+   "tMs": 19853,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3826,7 +3826,7 @@
    ]
   },
   {
-   "tMs": 19530,
+   "tMs": 19855,
    "kind": "checksLeader",
    "node": "a",
    "events": [
@@ -3834,7 +3834,7 @@
    ]
   },
   {
-   "tMs": 19532,
+   "tMs": 19858,
    "kind": "noAnswer",
    "what": "read",
    "node": "a",
@@ -3845,7 +3845,7 @@
    ]
   },
   {
-   "tMs": 19683,
+   "tMs": 20009,
    "kind": "ask",
    "what": "read",
    "name": "alice",
@@ -3855,7 +3855,7 @@
    ]
   },
   {
-   "tMs": 19684,
+   "tMs": 20011,
    "kind": "checksLeader",
    "node": "c",
    "events": [
@@ -3863,210 +3863,152 @@
    ]
   },
   {
-   "tMs": 19686,
-   "kind": "noAnswer",
-   "what": "read",
+   "tMs": 20012,
+   "kind": "claims",
    "node": "c",
-   "error": "ECONNRESET",
+   "epoch": 2,
    "events": [
-    775,
-    779
+    778
    ]
   },
   {
-   "tMs": 19837,
-   "kind": "ask",
-   "what": "read",
-   "name": "alice",
-   "node": "a",
-   "events": [
-    780
-   ]
-  },
-  {
-   "tMs": 19838,
-   "kind": "checksLeader",
-   "node": "a",
+   "tMs": 20015,
+   "kind": "restores",
+   "node": "c",
+   "bytes": 407,
    "events": [
     781
    ]
   },
   {
-   "tMs": 19840,
-   "kind": "noAnswer",
-   "what": "read",
-   "node": "a",
-   "error": "ECONNRESET",
+   "tMs": 20016,
+   "kind": "restores",
+   "node": "c",
+   "bytes": 125,
    "events": [
-    780,
+    782
+   ]
+  },
+  {
+   "tMs": 20016,
+   "kind": "restores",
+   "node": "c",
+   "bytes": 125,
+   "events": [
+    783
+   ]
+  },
+  {
+   "tMs": 20027,
+   "kind": "savesSnapshot",
+   "node": "c",
+   "bytes": 307,
+   "events": [
     784
    ]
   },
   {
-   "tMs": 19991,
-   "kind": "ask",
-   "what": "read",
-   "name": "alice",
+   "tMs": 20027,
+   "kind": "leads",
    "node": "c",
+   "epoch": 2,
    "events": [
     785
    ]
   },
   {
-   "tMs": 19993,
-   "kind": "checksLeader",
-   "node": "c",
-   "events": [
-    786
-   ]
-  },
-  {
-   "tMs": 19994,
-   "kind": "claims",
-   "node": "c",
-   "epoch": 2,
-   "events": [
-    788
-   ]
-  },
-  {
-   "tMs": 20001,
-   "kind": "restores",
-   "node": "c",
-   "bytes": 407,
-   "events": [
-    791
-   ]
-  },
-  {
-   "tMs": 20001,
-   "kind": "restores",
-   "node": "c",
-   "bytes": 125,
-   "events": [
-    792
-   ]
-  },
-  {
-   "tMs": 20001,
-   "kind": "restores",
-   "node": "c",
-   "bytes": 125,
-   "events": [
-    793
-   ]
-  },
-  {
-   "tMs": 20011,
-   "kind": "savesSnapshot",
-   "node": "c",
-   "bytes": 307,
-   "events": [
-    794
-   ]
-  },
-  {
-   "tMs": 20011,
-   "kind": "leads",
-   "node": "c",
-   "epoch": 2,
-   "events": [
-    795
-   ]
-  },
-  {
-   "tMs": 20048,
+   "tMs": 20030,
    "kind": "answer",
    "what": "read",
    "node": "c",
    "count": 3,
    "events": [
-    785,
-    797
+    775,
+    787
    ]
   },
   {
-   "tMs": 20048,
+   "tMs": 20030,
    "kind": "ask",
    "what": "add",
    "name": "alice",
    "node": "a",
    "events": [
-    798
+    788
    ]
   },
   {
-   "tMs": 20049,
+   "tMs": 20031,
    "kind": "checksLeader",
    "node": "a",
    "events": [
-    799
+    789
    ]
   },
   {
-   "tMs": 20056,
+   "tMs": 20034,
    "kind": "savesCommit",
    "node": "c",
    "bytes": 122,
    "events": [
-    800
+    790
    ]
   },
   {
-   "tMs": 20056,
+   "tMs": 20034,
    "kind": "checksLeader",
    "node": "c",
    "events": [
-    801
+    791
    ]
   },
   {
-   "tMs": 20057,
+   "tMs": 20035,
    "kind": "answer",
    "what": "add",
    "node": "a",
    "count": 4,
    "events": [
-    798,
-    803
+    788,
+    793
    ]
   },
   {
-   "tMs": 20057,
+   "tMs": 20035,
    "kind": "ask",
    "what": "add",
    "name": "alice",
    "node": "c",
    "events": [
-    804
+    794
    ]
   },
   {
-   "tMs": 20058,
+   "tMs": 20037,
    "kind": "savesCommit",
    "node": "c",
    "bytes": 125,
    "events": [
-    805
+    795
    ]
   },
   {
-   "tMs": 20058,
+   "tMs": 20037,
    "kind": "checksLeader",
    "node": "c",
    "events": [
-    806
+    796
    ]
   },
   {
-   "tMs": 20059,
+   "tMs": 20038,
    "kind": "answer",
    "what": "add",
    "node": "c",
    "count": 5,
    "events": [
-    804,
-    808
+    794,
+    798
    ]
   }
  ]

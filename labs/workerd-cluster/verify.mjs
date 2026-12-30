@@ -38,6 +38,12 @@ export function verify(t) {
   assert.match(t.workerd.version, /^workerd 2026-12-27(?:\n|$)/);
   assert.match(t.platform.node, /^v25\./);
   const events = t.events;
+  for (const e of events) {
+    if (isBucket(e) && e.method === 'PUT' && e.status === 200) assert(put(e), 'accepted write without a time at event ' + e.id);
+    if (e.source === 'client' && e.kind === 'request') {
+      assert(['ready', 'resumedReady', 'counter', 'recoveryProbe'].includes(e.purpose), 'unknown request purpose at event ' + e.id);
+    }
+  }
   assert(events.length > 0);
   let time = -1;
   const calls = new Map(), children = new Map();
@@ -124,6 +130,8 @@ export function verify(t) {
     assert.equal(count(w), expected, 'repeated, missing or regressing acknowledged count at event ' + w.end.id);
     counters.set(w.start.path, expected);
   }
+  const said = t.inferred.find((i) => i.kind === 'countContinuity' || i.kind === 'nameIsolationAndRestart');
+  if (said) assertSequence(said.acknowledgedWrites ?? said.counts, writes.map(count), 'summary differs from the replies');
   if (t.experiment === 'names') {
     assert.equal(bucket.length, 0);
     assert.equal(starts.length, 2);

@@ -69,7 +69,7 @@ try {
 } finally { await rm(scratch, { recursive: true, force: true }); }
 
 const name = 'interrupt-' + randomUUID();
-const output = join(root, 'traces', name + '.json');
+const output = join(root, 'checks', name + '.json');
 const child = spawn(process.execPath, ['lab.mjs', 'crash', name], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
 let stdout = '', stderr = '', targetSent = false;
 let interrupt;

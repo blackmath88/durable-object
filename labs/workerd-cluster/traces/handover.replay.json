@@ -2,7 +2,7 @@
  "schema": 1,
  "kind": "recorded",
  "experiment": "handover",
- "recordedAt": "2026-12-30T10:38:39.946Z",
+ "recordedAt": "2026-12-30T11:16:30.992Z",
  "platform": {
   "os": "darwin",
   "arch": "arm64",
@@ -24,8 +24,8 @@
    "epoch": 2
   }
  },
- "leaseExpiresMs": 19864,
- "signalToFirstAnswerMs": 325,
+ "leaseExpiresMs": 19865,
+ "signalToFirstAnswerMs": 44,
  "moments": [
   {
    "tMs": 1,
@@ -34,7 +34,7 @@
    "name": "alice",
    "node": "b",
    "events": [
-    67
+    62
    ]
   },
   {
@@ -43,7 +43,7 @@
    "node": "b",
    "epoch": 1,
    "events": [
-    69
+    64
    ]
   },
   {
@@ -52,7 +52,7 @@
    "node": "b",
    "bytes": 407,
    "events": [
-    70
+    65
    ]
   },
   {
@@ -60,28 +60,28 @@
    "kind": "checksLeader",
    "node": "b",
    "events": [
-    71
+    66
    ]
   },
   {
-   "tMs": 7,
+   "tMs": 6,
    "kind": "answer",
    "what": "add",
    "node": "b",
    "count": 1,
    "events": [
-    67,
-    73
+    62,
+    68
    ]
   },
   {
-   "tMs": 7,
+   "tMs": 6,
    "kind": "ask",
    "what": "add",
    "name": "alice",
    "node": "a",
    "events": [
-    74
+    69
    ]
   },
   {
@@ -89,16 +89,16 @@
    "kind": "checksLeader",
    "node": "a",
    "events": [
-    75
+    70
    ]
   },
   {
-   "tMs": 10,
+   "tMs": 9,
    "kind": "savesCommit",
    "node": "b",
    "bytes": 125,
    "events": [
-    77
+    72
    ]
   },
   {
@@ -106,7 +106,7 @@
    "kind": "checksLeader",
    "node": "b",
    "events": [
-    78
+    73
    ]
   },
   {
@@ -116,8 +116,8 @@
    "node": "a",
    "count": 2,
    "events": [
-    74,
-    80
+    69,
+    75
    ]
   },
   {
@@ -127,7 +127,7 @@
    "name": "alice",
    "node": "c",
    "events": [
-    81
+    76
    ]
   },
   {
@@ -135,7 +135,7 @@
    "kind": "checksLeader",
    "node": "c",
    "events": [
-    82
+    77
    ]
   },
   {
@@ -144,7 +144,7 @@
    "node": "b",
    "bytes": 125,
    "events": [
-    83
+    78
    ]
   },
   {
@@ -152,7 +152,7 @@
    "kind": "checksLeader",
    "node": "b",
    "events": [
-    84
+    79
    ]
   },
   {
@@ -162,17 +162,17 @@
    "node": "c",
    "count": 3,
    "events": [
-    81,
-    86
+    76,
+    81
    ]
   },
   {
-   "tMs": 13,
+   "tMs": 14,
    "kind": "signal",
    "node": "b",
    "signal": "SIGTERM",
    "events": [
-    87
+    82
    ]
   },
   {
@@ -182,7 +182,7 @@
    "name": "alice",
    "node": "a",
    "events": [
-    88
+    83
    ]
   },
   {
@@ -190,24 +190,24 @@
    "kind": "checksLeader",
    "node": "b",
    "events": [
-    89
-   ]
-  },
-  {
-   "tMs": 14,
-   "kind": "released",
-   "node": "b",
-   "epoch": 1,
-   "events": [
-    91
+    84
    ]
   },
   {
    "tMs": 15,
+   "kind": "released",
+   "node": "b",
+   "epoch": 1,
+   "events": [
+    86
+   ]
+  },
+  {
+   "tMs": 16,
    "kind": "checksLeader",
    "node": "b",
    "events": [
-    93
+    88
    ]
   },
   {
@@ -217,204 +217,204 @@
    "node": "a",
    "error": "ECONNRESET",
    "events": [
-    88,
-    98
+    83,
+    93
    ]
   },
   {
-   "tMs": 170,
+   "tMs": 30,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "c",
    "events": [
-    99
+    94
    ]
   },
   {
-   "tMs": 171,
+   "tMs": 31,
    "kind": "checksLeader",
    "node": "b",
    "events": [
-    100
+    95
    ]
   },
   {
-   "tMs": 173,
+   "tMs": 32,
    "kind": "noAnswer",
    "what": "read",
    "node": "c",
    "error": "ECONNRESET",
    "events": [
-    99,
-    102
+    94,
+    97
    ]
   },
   {
-   "tMs": 324,
+   "tMs": 44,
    "kind": "ask",
    "what": "read",
    "name": "alice",
    "node": "a",
+   "events": [
+    98
+   ]
+  },
+  {
+   "tMs": 45,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    99
+   ]
+  },
+  {
+   "tMs": 45,
+   "kind": "claims",
+   "node": "a",
+   "epoch": 2,
+   "events": [
+    100
+   ]
+  },
+  {
+   "tMs": 47,
+   "kind": "restores",
+   "node": "a",
+   "bytes": 407,
    "events": [
     103
    ]
   },
   {
-   "tMs": 325,
-   "kind": "checksLeader",
+   "tMs": 47,
+   "kind": "restores",
    "node": "a",
+   "bytes": 125,
    "events": [
     104
    ]
   },
   {
-   "tMs": 325,
-   "kind": "claims",
+   "tMs": 47,
+   "kind": "restores",
    "node": "a",
-   "epoch": 2,
+   "bytes": 125,
    "events": [
     105
    ]
   },
   {
-   "tMs": 327,
-   "kind": "restores",
-   "node": "a",
-   "bytes": 407,
-   "events": [
-    108
-   ]
-  },
-  {
-   "tMs": 327,
-   "kind": "restores",
-   "node": "a",
-   "bytes": 125,
-   "events": [
-    109
-   ]
-  },
-  {
-   "tMs": 327,
-   "kind": "restores",
-   "node": "a",
-   "bytes": 125,
-   "events": [
-    110
-   ]
-  },
-  {
-   "tMs": 336,
+   "tMs": 56,
    "kind": "savesSnapshot",
    "node": "a",
    "bytes": 307,
    "events": [
-    111
+    106
    ]
   },
   {
-   "tMs": 336,
+   "tMs": 57,
    "kind": "leads",
    "node": "a",
    "epoch": 2,
    "events": [
-    112
+    107
    ]
   },
   {
-   "tMs": 338,
+   "tMs": 58,
    "kind": "answer",
    "what": "read",
    "node": "a",
    "count": 3,
    "events": [
-    103,
-    114
+    98,
+    109
    ]
   },
   {
-   "tMs": 338,
+   "tMs": 58,
    "kind": "ask",
    "what": "add",
    "name": "alice",
    "node": "a",
    "events": [
-    115
+    110
    ]
   },
   {
-   "tMs": 339,
+   "tMs": 59,
    "kind": "savesCommit",
    "node": "a",
    "bytes": 122,
    "events": [
-    116
+    111
    ]
   },
   {
-   "tMs": 339,
+   "tMs": 59,
    "kind": "checksLeader",
    "node": "a",
    "events": [
-    117
+    112
    ]
   },
   {
-   "tMs": 339,
+   "tMs": 60,
    "kind": "answer",
    "what": "add",
    "node": "a",
    "count": 4,
    "events": [
-    115,
-    119
+    110,
+    114
    ]
   },
   {
-   "tMs": 340,
+   "tMs": 60,
    "kind": "ask",
    "what": "add",
    "name": "alice",
    "node": "c",
    "events": [
-    120
+    115
    ]
   },
   {
-   "tMs": 340,
+   "tMs": 60,
    "kind": "checksLeader",
    "node": "c",
    "events": [
-    121
+    116
    ]
   },
   {
-   "tMs": 342,
+   "tMs": 61,
    "kind": "savesCommit",
    "node": "a",
    "bytes": 125,
    "events": [
-    122
+    117
    ]
   },
   {
-   "tMs": 342,
+   "tMs": 61,
    "kind": "checksLeader",
    "node": "a",
    "events": [
-    123
+    118
    ]
   },
   {
-   "tMs": 342,
+   "tMs": 62,
    "kind": "answer",
    "what": "add",
    "node": "c",
    "count": 5,
    "events": [
-    120,
-    125
+    115,
+    120
    ]
   },
   {
@@ -424,7 +424,7 @@
    "code": 0,
    "signal": null,
    "events": [
-    146
+    141
    ]
   }
  ]
