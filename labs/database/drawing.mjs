@@ -17,13 +17,13 @@ export function story(trace) {
     second: stage("second", a2, none, "", `Both of alice’s numbers go up to ${a2.saved}.`, null, "alice"),
     bobAsk: stage("bob-ask", a2, none, "", "Now the person asks bob to add one.", "bob"),
     twice: stage("twice", a2, b1, "", `Asked twice, alice has ${a2.saved} in her store; asked once, bob has ${b1.saved} in his own.`, null, "bob"),
-    quiet: stage("quiet", a2, b1, "Quiet", "Nobody asks for anything, and the process keeps running."),
-    empty: stage("empty", gone(a2), b1, "No crash", `After ${seconds} quiet seconds with no crash, alice’s temporary number is gone and her saved number is still ${a2.saved}.`),
-    wakeAsk: stage("wake-ask", gone(a2), b1, "Still no crash", "The person asks alice again without restarting workerd.", "alice"),
-    again: stage("again", a3, b1, "", `A new alice starts at ${a3.field} in memory and counts on to ${a3.saved} in the same store.`, null, "alice"),
-    killed: stage("killed", stopped(a3), gone(b1), "Process killed", "This time workerd is killed, and the temporary number is gone just as it was after the quiet."),
+    quiet: stage("quiet", a2, b1, "Quiet", "Then nobody asks for a while. Everything keeps running."),
+    empty: stage("empty", gone(a2), b1, "No crash", `Nothing crashed, but after ${seconds} quiet seconds the number in memory is gone. The saved ${a2.saved} is still there.`),
+    wakeAsk: stage("wake-ask", gone(a2), b1, "Still no crash", "Now alice is asked again.", "alice"),
+    again: stage("again", a3, b1, "", `In memory she starts at ${a3.field} again. In her store she goes on to ${a3.saved}.`, null, "alice"),
+    killed: stage("killed", stopped(a3), gone(b1), "Process killed", "Now it is really killed. For the number in memory that makes no difference."),
     restartAsk: stage("restart-ask", gone(a3), gone(b1), "Restarted", "The person asks alice again after workerd restarts.", "alice"),
-    final: stage("final", a4, gone(b1), "After the kill", `After the kill and restart, alice is back at ${a4.field} in memory and up to ${a4.saved} in the same store.`, null, "alice"),
+    final: stage("final", a4, gone(b1), "After the kill", `In memory ${a4.field} again, saved ${a4.saved}. Open her store and look.`, null, "alice"),
   };
 }
 
@@ -84,7 +84,7 @@ export const css = `
 .db-figure .db-still .db-saved{inline-size:26px;block-size:20px}
 .db-figure .db-still .db-label{order:-1;padding:0 0 6px}
 .db-figure .db-control{display:flex;align-items:center;gap:13px;margin-top:12px}
-.db-figure .db-play{min-width:88px;min-height:44px;border:0;border-radius:99px;background:var(--soft);color:var(--ink);
+.db-figure .db-play{min-width:88px;text-align:center;justify-content:center;min-height:44px;border:0;border-radius:99px;background:var(--soft);color:var(--ink);
   font-family:inherit;font-weight:500;font-size:15px;line-height:1;cursor:pointer;padding:0 12px}
 .db-figure .db-play:hover{box-shadow:inset 0 0 0 1px var(--ring)}
 .db-figure .db-time{appearance:none;accent-color:var(--blue);background:transparent;width:100%;height:44px;min-width:0;margin:0;cursor:pointer}

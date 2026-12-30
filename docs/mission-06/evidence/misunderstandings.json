@@ -1,0 +1,50 @@
+{
+  "title": "Public Durable Objects misunderstandings",
+  "read_date": "2026-12-30",
+  "status": "reviewed 2026-12-30",
+  "method": "Purposive public sample, not a frequency estimate. Quotes are short verbatim excerpts of the linked text. A reported bug, uncertainty, or request for parity is not proof the reporter was mistaken. Do not treat old behavior as current. Converted GitHub issue 9239 and discussion 13284 count once.",
+  "groups": [
+    {
+      "model": "The JavaScript instance, the durable state, and the connection live and die together",
+      "reference": "https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/",
+      "cases": [
+        {"id":"M01","url":"https://community.cloudflare.com/t/durable-object-persistence/609976","quote":"The durability does not seem to span evictions yet, even if writes use the transactional API to persist data.","kind":"explicit misconception","picture":"yes","lesson":"Draw persisted rows below a JavaScript instance that disappears and is recreated."},
+        {"id":"M02","url":"https://community.cloudflare.com/t/questions-about-durable-object-life-cycle/418939","quote":"is there a way to get notified when a DO is about to get evicted from memory and take some action","kind":"design question","picture":"yes","lesson":"Draw an abrupt end with no guaranteed last callback; write progress before it."},
+        {"id":"M03","url":"https://community.cloudflare.com/t/durable-object-eviction-heuristics/635628","quote":"can I use recurrent alarms to stop my object from eviction.","kind":"design question","picture":"partly","lesson":"Separate a scheduled wake from continuous residency; omit promises based on an idle stopwatch."},
+        {"id":"M04","url":"https://stackoverflow.com/questions/79336461/trying-to-use-websocket-hibernation-api","quote":"just don't use event listeners anymore and instead use a built-in function to listen for messages and close events.","kind":"incomplete migration model plus implementation trouble","picture":"partly","lesson":"Show socket attachment, acceptWebSocket and constructor re-entry; a runnable example still has to do the integration work."},
+        {"id":"M05","url":"https://www.answeroverflow.com/m/1285832971542335574","quote":"Then, any deploy to the worker kills all the connections.","kind":"historical report; not a current universal rule","picture":"yes","lesson":"Distinguish outgoing connections, inbound hibernation connections, forced reset and deferred code adoption."}
+      ]
+    },
+    {
+      "model": "A class is an object, an object is a file, or the object runs wherever the Worker runs",
+      "reference":"https://developers.cloudflare.com/durable-objects/api/namespace/",
+      "cases": [
+        {"id":"M06","url":"https://community.cloudflare.com/t/reusing-durable-objects/320321","quote":"will I be forced to duplicate the DO class and hard code defaults in each?","kind":"explicit design uncertainty","picture":"yes","lesson":"One class can address many named objects. Do not show regular JavaScript new as namespace activation."},
+        {"id":"M07","url":"https://community.cloudflare.com/t/how-many-durable-object-instances-can-be-created/805424","quote":"I think I misunderstood the concept.","quote_context":"The thread distinguishes the number of instances from the number of classes and a SQL statement limit.","kind":"author-confirmed misunderstanding","picture":"yes","lesson":"Use one class, multiple object identities and per-object storage. Keep exact limits in text."},
+        {"id":"M08","url":"https://www.answeroverflow.com/m/1290899445373865994","quote":"provided that they both are in the same location?","kind":"latency question with a co-location premise","picture":"partly","lesson":"Separate the entry Worker and named DO in a routing sketch. Use measurements, not art, to answer the millisecond question."},
+        {"id":"M09","url":"https://github.com/cloudflare/workerd/discussions/8548","quote":"how are objects assigned to threads?","kind":"experienced operator question","picture":"partly","lesson":"A diagram can separate object execution from process and thread topology. It cannot establish a supported isolation policy or current managed internals."}
+      ]
+    },
+    {
+      "model": "Storage values, alarms and errors behave like ordinary local objects or timestamps",
+      "reference":"https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/",
+      "cases": [
+        {"id":"M10","url":"https://stackoverflow.com/questions/74098688/cloudflare-durable-objects-update-object-value","quote":"how can i update the field-value of `fieldA` without removing `fieldB`?","kind":"storage API model","picture":"no","lesson":"A before/after code example for whole-value put or a SQL UPDATE is smaller and clearer."},
+        {"id":"M11","url":"https://community.cloudflare.com/t/durable-objects-alarm-limit/512367","quote":"Is there a limit to how far in the future Durable Objects alarm can be set?","kind":"unresolved runtime observation in the thread","picture":"no","lesson":"Ask for environment, configuration and a timestamp trace before making a platform claim."},
+        {"id":"M12","url":"https://github.com/cloudflare/cloudflare-docs/issues/18324","quote":"`getAlarm` was returning a days old alarm time, but it wasn't being triggered.","kind":"report, not proof or user error","picture":"partly","lesson":"Separate scheduled time, attempted delivery, and successful effects; a picture cannot diagnose this report."},
+        {"id":"M13","url":"https://github.com/cloudflare/workerd/discussions/9116","quote":"What happens to the parent Durable Object when `ctx.facets.abort()` is called?","kind":"experienced user asks about an undocumented boundary","picture":"yes","lesson":"Show facet, sibling, root and call error separately; a local observation is not a managed restart diagnosis."}
+      ]
+    },
+    {
+      "model": "An import, binding, class declaration, SDK mode and deployment perform the same job",
+      "reference":"https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/",
+      "cases": [
+        {"id":"M14","url":"https://stackoverflow.com/questions/74573302/how-do-i-reference-a-cloudflare-durable-object-in-wrangler-toml","quote":"New version of script does not export class which is depended on by existing Durable Objects","kind":"wrong assumption about an imported class","picture":"partly","lesson":"Use a three-label diagram (module export, storage declaration, caller binding), then show a one-line re-export."},
+        {"id":"M15","url":"https://stackoverflow.com/questions/79739149/handling-deleted-durable-objects-in-wrangler-jsonc-for-cloudflare","quote":"Do I just leave tags v1 and v3 forever?","kind":"legacy deployment history versus live declaration","picture":"partly","lesson":"Draw a before/after state machine only with a mode label; old migration tags and exports tombstones are not interchangeable."},
+        {"id":"M16","url":"https://github.com/cloudflare/workers-sdk/issues/11352","quote":"I went looking for some state in miniflare, or wrangler, or something else that was connecting my tests to a previous deployment","kind":"misdiagnosis prompted by an error","picture":"partly","lesson":"Label the environment and authority; the actual fix belongs in config documentation and the diagnostic."},
+        {"id":"M17","url":"https://github.com/cloudflare/workers-sdk/discussions/13284","quote":"It would be nice to have feature parity here.","kind":"parity request, not a misunderstanding","picture":"no","lesson":"Name the exact development mode; a diagram cannot supply the missing feature or prove its current status."},
+        {"id":"M18","url":"https://github.com/cloudflare/workers-sdk/issues/9909","quote":"even though I have the Pro plan","kind":"explicit plan-scope confusion","picture":"no","lesson":"Use a better error and a precise plan label, not a diagram."}
+      ]
+    }
+  ]
+}

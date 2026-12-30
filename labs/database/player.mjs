@@ -7,9 +7,9 @@ const beats = [
 ];
 const s = story(REC.trace);
 const idle = REC.trace.moments.find((m) => m.kind === "idle");
-const sourceLine = `One workerd recording · ${REC.trace.recordedAt.slice(0,10)} · idle timing may vary.`;
-const initial = {...s.twice, key:"before", awake:null, sentence:"The circle holds a temporary number, and the blue number is saved in each object’s own store."};
-const stillSentence = `Alice’s temporary number restarts at ${s.again.alice.field} after the quiet (no crash) and again after the kill, while her saved number goes on to ${s.again.alice.saved} and then ${s.final.alice.saved}.`;
+const sourceLine = `Recorded on 30 December 2026 with workerd ${REC.trace.workerd.package}. How long the quiet must last can differ. Independent of Cloudflare.`;
+const initial = {...s.twice, key:"before", awake:null, sentence:"The number in the circle is only in memory. The blue one is saved in a store of its own."};
+const stillSentence = `After a quiet while, alice starts at ${s.again.alice.field} again in memory, without any crash. What she saved goes on to ${s.again.alice.saved}.`;
 const stillStatus = `Before the quiet, alice had ${s.twice.alice.field} temporary and ${s.twice.alice.saved} saved. ${stillSentence} Bob last answered ${s.twice.bob.field} in memory and ${s.twice.bob.saved} saved, and was not asked again.`;
 const phaseAt = (t) => beats.findLast(([at]) => t >= at);
 let sequence = 0;
