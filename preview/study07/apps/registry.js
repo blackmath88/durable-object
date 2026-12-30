@@ -20,6 +20,28 @@ import fortyWindows from "./meta/forty-windows.js";
 import dubTheFilm from "./meta/dub-the-film.js";
 import firstBrokenPage from "./stream/first-broken-page.js";
 import infinitePostcard from "./stream/infinite-postcard.js";
+import standby from "./memory/standby.js";
+import carbonPaper from "./memory/carbon-paper.js";
+import twoYears from "./test/two-years.js";
+import cutThePower from "./test/cut-the-power.js";
+import dressingRoom from "./ttl/dressing-room.js";
+import fadingChalk from "./ttl/fading-chalk.js";
+import toolLibrary from "./user/tool-library.js";
+import duetWithYesterday from "./user/duet-with-yesterday.js";
+import oneCommit from "./alarm/one-commit.js";
+import pictureOfApplause from "./alarm/picture-of-applause.js";
+import threeTrays from "./timers/three-trays.js";
+import oneArm from "./timers/one-arm.js";
+import oneFox from "./in/one-fox.js";
+import oneTypewriter from "./in/one-typewriter.js";
+import dibs from "./seat/dibs.js";
+import bookARest from "./seat/book-a-rest.js";
+import oneAntenna from "./out/one-antenna.js";
+import firstListener from "./out/first-listener.js";
+import loudRoof from "./load/loud-roof.js";
+import forwardingAddress from "./load/forwarding-address.js";
+import soundCartridges from "./tenants/sound-cartridges.js";
+import exquisiteCorpse from "./tenants/exquisite-corpse.js";
 
 const SIMULATIONS = {
   counter: [nightclub, turntable, gpuHour, camera],
@@ -30,6 +52,17 @@ const SIMULATIONS = {
   control: [eveningMode, missingNote],
   meta: [fortyWindows, dubTheFilm],
   stream: [firstBrokenPage, infinitePostcard],
+  memory: [standby, carbonPaper],
+  test: [twoYears, cutThePower],
+  ttl: [dressingRoom, fadingChalk],
+  user: [toolLibrary, duetWithYesterday],
+  alarm: [oneCommit, pictureOfApplause],
+  timers: [threeTrays, oneArm],
+  in: [oneFox, oneTypewriter],
+  seat: [dibs, bookARest],
+  out: [oneAntenna, firstListener],
+  load: [loudRoof, forwardingAddress],
+  tenants: [soundCartridges, exquisiteCorpse],
 };
 
 function firstSentence(text) {

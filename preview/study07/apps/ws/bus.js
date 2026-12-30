@@ -128,8 +128,8 @@ export function deriveBus(events) {
 }
 
 export const muteOption = (ui) => [{
-  label: ui?.muted ? "Sound: muted" : "Sound: on",
-  active: !ui?.muted,
+  label: "Mute",
+  active: Boolean(ui?.muted),
   patch: { muted: !ui?.muted },
 }];
 

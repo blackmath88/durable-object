@@ -177,9 +177,26 @@ it('Reset leads to the first picture, but keeps the sound off', '#hib/save-file'
   await p.click(p.button('Also write')); await p.click(p.button('Close phone')); await p.click(p.button('Reset'))
   assert.equal(p.$('.app-stage-svg').innerHTML, first)
   p.w.location.hash = 'ws/night-bus'; await settle(); await settle()
-  await p.click(p.button('Sound: on')); await p.click(p.button('Reset')); assert.ok(p.button('Sound: muted'))
+  await p.click(p.button('Mute')); await p.click(p.button('Reset')); assert.equal(p.button('Mute').getAttribute('aria-pressed'), 'true')
 })
 it('the recorded experiment still opens, and Escape leads back', '#counter/machine', async (p) => {
   assert.ok(p.$('#cat-door .door-figure').children.length); await p.key('Escape')
   assert.equal(p.w.location.hash, '#counter'); assert.equal(p.all('.gallery-row').length, 2)
+})
+it('all 40 applications: Mute never comes first, and the main button moves something', '#counter', async (p) => {
+  const seen = []
+  for (const exampleId of p.w.__shallows.catalogue.getIds()) {
+    p.w.location.hash = exampleId; await settle()
+    if (p.$('.gallery-more')?.getAttribute('aria-expanded') === 'false') await p.click(p.$('.gallery-more'))
+    for (const slug of p.all('.gallery-row').map((r) => r.dataset.appSlug)) {
+      p.w.location.hash = `${exampleId}/${slug}`; await settle()
+      const name = `${exampleId}/${slug}`, art = p.$('.app-stage-svg'); assert.ok(art, `${name} is playable`)
+      const first = p.$('.gallery-panel .panel-options button, .gallery-panel .panel-controls button')
+      assert.notEqual(first.textContent, 'Mute', name)
+      const look = () => p.$('.app-stage-svg').innerHTML + p.$('.panel-report').textContent
+      const before = look(); await p.click(p.$('.panel-controls .btn.p') ?? p.$('.panel-controls button')); await p.run(1200)
+      assert.notEqual(look(), before, name); seen.push(name)
+    }
+  }
+  assert.equal(seen.length, 40)
 })

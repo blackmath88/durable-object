@@ -315,7 +315,10 @@ export function installGallery({ catalogue, clock } = {}) {
       update(null);
     });
     foot.append(resetBtn);
-    panel.append(optBar, ctrlBar, report, foot);
+    // Options that change the experiment stand before the buttons. A lone Mute stands after
+    // them, so that the first button always makes something happen.
+    const onlySound = (app.options?.(app.defaultUi ?? {}) ?? []).every((opt) => Object.keys(opt.patch).every((key) => key === "muted"));
+    panel.append(...(onlySound ? [ctrlBar, optBar] : [optBar, ctrlBar]), report, foot);
 
     const read = () => ({
       events: store.get(app.list, app.seed),

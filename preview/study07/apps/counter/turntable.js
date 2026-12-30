@@ -63,16 +63,7 @@ export default {
     );
   },
 
-  options(ui) {
-    const muted = Boolean(ui?.muted);
-    return [
-      {
-        label: muted ? "Sound: muted" : "Sound: on",
-        active: !muted,
-        patch: { muted: !muted },
-      },
-    ];
-  },
+  options: (ui) => [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }],
 
   controls(_events, _ui) {
     return [

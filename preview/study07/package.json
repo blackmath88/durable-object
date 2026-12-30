@@ -2,6 +2,7 @@
   "name": "study07-gallery",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=22" },
   "scripts": {
     "build": "node build.mjs",
     "test": "node build.mjs && node test.mjs && node --test '*.test.mjs' 'apps/**/*.test.mjs'"
