@@ -1,0 +1,6 @@
+[
+  {"do":"press","on":"#lift","then":400},
+  {"do":"wait","ms":700},
+  {"do":"press","on":"#hang","then":1630},
+  {"do":"wait","ms":900}
+]

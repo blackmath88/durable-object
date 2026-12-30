@@ -1,0 +1,5 @@
+[
+  {"do":"hold","on":"#shell","ms":2000,"then":350},
+  {"do":"wait","ms":3400},
+  {"do":"wait","ms":2600}
+]

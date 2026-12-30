@@ -1,0 +1,7 @@
+[
+  { "do": "hold", "on": "#ada-loop", "ms": 1400, "then": 1500 },
+  { "do": "drag", "on": "#nori-loop", "by": [0, -140], "then": 1500 },
+  { "do": "drag", "on": "#ada-loop", "by": [0, -140], "then": 1500 },
+  { "do": "away", "ms": 2000, "then": 600 },
+  { "do": "drag", "on": "#nori-loop", "by": [0, 140], "then": 1500 }
+]

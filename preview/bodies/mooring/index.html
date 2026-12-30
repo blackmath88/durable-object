@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bollard:7</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--sub:light-dark(#f9f9f9,#161616);--ink:light-dark(#0d0d0d,#fff);--inv:light-dark(#fff,#0d0d0d);--mid:light-dark(#5d5d5d,#afafaf);--dim:light-dark(#767676,#8f8f8f);--ring:light-dark(#b9b9b9,#4f4f4f);--soft:light-dark(#ededed,#282828);--line:light-dark(#0000001a,#ffffff1f);--blue:light-dark(#0285ff,#339cff);--red:light-dark(#e02e2a,#ff6764);--lift:light-dark(#fff,#414141);--ease:cubic-bezier(.19,1,.22,1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:400 15px/1.45 ui-sans-serif,-apple-system,system-ui,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.chrome{position:fixed;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
+.sim-note{font-size:13px;color:var(--dim)}
+.explain-link{pointer-events:auto;font:inherit;font-size:13px;color:var(--mid);background:none;border:0;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ring)}
+.explain-link:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.loop-handle{cursor:grab;outline:none}
+.loop-handle:active{cursor:grabbing}
+.loop-handle:focus-visible .focus-ring{opacity:1}
+.focus-ring{opacity:0;pointer-events:none}
+dialog{max-width:460px;width:calc(100% - 32px);padding:22px 24px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:color-mix(in srgb,var(--bg) 72%,transparent)}
+dialog h1{margin:0 0 10px;font-size:18px;font-weight:600}
+dialog p{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--mid)}
+dialog pre{margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--sub);color:var(--ink);font:400 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+.close-btn{font:500 14px/1 ui-sans-serif,-apple-system,system-ui,sans-serif;color:var(--inv);background:var(--ink);border:0;border-radius:6px;padding:10px 16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="chrome">
+  <span class="sim-note">Simulation</span>
+  <button type="button" class="explain-link" id="open-explain">How it works</button>
+</div>
+
+<svg id="scene" viewBox="64 24 352 512" preserveAspectRatio="xMidYMid meet" role="application" aria-label="Two boats reaching for bollard:7"></svg>
+
+<dialog id="explain" aria-labelledby="explain-title">
+  <h1 id="explain-title">One post, one order</h1>
+  <p>Reaching for <span class="mono">bollard:7</span> is not holding it: each claim travels before arrival, and while in flight the outcome is unknown.</p>
+  <p><span class="mono">bollard:7</span> handles storage steps in arrival order: the first claim writes the owner, later claims are refused with that owner's name, and a duplicate claim ID is confirmed as already held.</p>
+  <p>When the tab goes quiet, <span class="mono">bollard:7</span> leaves memory and clears its refusal count, while the owner in storage stays.</p>
+  <pre id="rule-code"></pre>
+  <button type="button" class="close-btn" id="close-explain">Close</button>
+</dialog>
+
+<script id="rules">
+function createBollard(name = "bollard:7") {
+  return {
+    name,
+    awake: true,
+    storage: { holder: null, claimId: null },
+    memory: { refused: 0 },
+    boats: {
+      ada: { observed: "free", pending: null, lostTo: null },
+      nori: { observed: "free", pending: null, lostTo: null },
+    },
+    lastEvent: null,
+  };
+}
+
+function ask(state, boat, kind, id) {
+  const next = {
+    ...state,
+    boats: {
+      ...state.boats,
+      [boat]: {
+        ...state.boats[boat],
+        observed: "unknown",
+        pending: { kind, id },
+        lostTo: null,
+      },
+    },
+  };
+  return { state: next, message: { from: boat, kind, id } };
+}
+
+function handle(state, message) {
+  const memory = state.awake ? { ...state.memory } : { refused: 0 };
+  const storage = { ...state.storage };
+  let reply;
+
+  if (message.kind === "claim") {
+    if (storage.holder === null) {
+      storage.holder = message.from;
+      storage.claimId = message.id;
+      reply = { to: message.from, ok: true, kind: "claim", id: message.id, holder: message.from, duplicate: false };
+    } else if (storage.holder === message.from && storage.claimId === message.id) {
+      reply = { to: message.from, ok: true, kind: "claim", id: message.id, holder: storage.holder, duplicate: true };
+    } else {
+      memory.refused += 1;
+      reply = { to: message.from, ok: false, kind: "claim", id: message.id, holder: storage.holder, duplicate: false };
+    }
+  } else if (message.kind === "release") {
+    if (storage.holder === message.from) {
+      storage.holder = null;
+      storage.claimId = null;
+      reply = { to: message.from, ok: true, kind: "release", id: message.id, holder: null, duplicate: false };
+    } else if (storage.holder === null) {
+      reply = { to: message.from, ok: true, kind: "release", id: message.id, holder: null, duplicate: true };
+    } else {
+      memory.refused += 1;
+      reply = { to: message.from, ok: false, kind: "release", id: message.id, holder: storage.holder, duplicate: false };
+    }
+  } else {
+    reply = { to: message.from, ok: false, kind: message.kind, id: message.id, holder: storage.holder, duplicate: false };
+  }
+
+  const next = {
+    ...state,
+    awake: true,
+    storage,
+    memory,
+    lastEvent: { type: message.kind, from: message.from, ok: reply.ok, holder: reply.holder, duplicate: reply.duplicate },
+  };
+  return { state: next, reply };
+}
+
+function observe(state, reply) {
+  const prev = state.boats[reply.to];
+  const pending = prev.pending && prev.pending.id === reply.id ? null : prev.pending;
+  let observed = prev.observed;
+  let lostTo = null;
+  if (reply.kind === "claim") {
+    observed = reply.ok ? "held" : "refused";
+    lostTo = reply.ok ? null : reply.holder;
+  } else if (reply.kind === "release") {
+    observed = reply.ok ? "free" : "refused";
+    lostTo = reply.ok ? null : reply.holder;
+  }
+  return {
+    ...state,
+    boats: {
+      ...state.boats,
+      [reply.to]: { observed, pending, lostTo },
+    },
+  };
+}
+
+function sleep(state) {
+  return {
+    ...state,
+    awake: false,
+    memory: { refused: 0 },
+  };
+}
+</script>
+
+<script>
+(() => {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("scene");
+  const explain = document.getElementById("explain");
+  const openBtn = document.getElementById("open-explain");
+  const closeBtn = document.getElementById("close-explain");
+  document.getElementById("rule-code").textContent =
+`if (storage.holder === null) {
+  storage.holder = msg.from;
+  storage.claimId = msg.id;
+  return { ok: true, holder: msg.from };
+}
+if (storage.claimId === msg.id) {
+  return { ok: true, duplicate: true };
+}
+return { ok: false, holder: storage.holder };`;
+
+  openBtn.addEventListener("click", () => explain.showModal());
+  closeBtn.addEventListener("click", () => explain.close());
+  explain.addEventListener("click", (e) => {
+    if (e.target === explain) explain.close();
+  });
+
+  const CX = 240;
+  const POST_Y = 280;
+  const CATCH_R = 64;
+  const MSG_MS = 620;
+  const NAMES = { ada: "Ada", nori: "Nori" };
+  const REST = { ada: { x: CX, y: 410 }, nori: { x: CX, y: 150 } };
+  const BOW = { ada: { x: CX, y: 444 }, nori: { x: CX, y: 116 } };
+
+  let state = createBollard("bollard:7");
+  let seq = 0;
+  let reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => {
+    reducedMotion = e.matches;
+  });
+
+  const flights = [];
+  const recoils = { ada: null, nori: null };
+  let postFlash = { color: null, until: 0 };
+  let drag = null;
+  let holdTimer = null;
+  let rivalTimer = null;
+  let idleTimer = null;
+  let badge = { ada: null, nori: null, post: null };
+
+  const ease = (t) => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, t)))) / 2;
+  const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+
+  function bumpIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (!drag && flights.length === 0) {
+        state = sleep(state);
+        badge.post = { text: "asleep", color: "var(--dim)", until: Infinity };
+        render(performance.now());
+      }
+    }, 12000);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      state = sleep(state);
+      badge.post = { text: "asleep", color: "var(--dim)", until: Infinity };
+      render(performance.now());
+    }
+  });
+
+  function send(boat, kind) {
+    bumpIdle();
+    const id = `${boat}-${++seq}`;
+    const res = ask(state, boat, kind, id);
+    state = res.state;
+    const now = performance.now();
+    const dur = reducedMotion ? 0 : MSG_MS;
+    if (dur === 0) {
+      const handled = handle(state, res.message);
+      state = observe(handled.state, handled.reply);
+      applyOutcome(handled.reply, now);
+      render(now);
+      return;
+    }
+    flights.push({
+      dir: "to-post",
+      boat,
+      message: res.message,
+      color: "var(--blue)",
+      start: now,
+      dur,
+    });
+    render(now);
+  }
+
+  function applyOutcome(reply, now) {
+    if (reply.kind === "claim") {
+      if (reply.ok) {
+        postFlash = { color: "var(--blue)", until: now + 700 };
+        badge.post = null;
+        badge[reply.to] = { text: "held", color: "var(--blue)", until: now + 1500 };
+      } else {
+        postFlash = { color: "var(--red)", until: now + 700 };
+        recoils[reply.to] = { start: now, dur: reducedMotion ? 0 : 420 };
+        badge[reply.to] = { text: `lost to ${NAMES[reply.holder]}`, color: "var(--red)", until: now + 2600 };
+      }
+    } else if (reply.kind === "release") {
+      if (reply.ok) {
+        postFlash = { color: "var(--blue)", until: now + 500 };
+        badge.post = { text: "free", color: "var(--mid)", until: now + 1400 };
+        badge[reply.to] = null;
+      } else {
+        postFlash = { color: "var(--red)", until: now + 600 };
+        badge[reply.to] = { text: `held by ${NAMES[reply.holder]}`, color: "var(--red)", until: now + 2200 };
+      }
+    }
+  }
+
+  function scheduleRival(delayMs, allowWhileHeld = false) {
+    clearTimeout(rivalTimer);
+    if (!allowWhileHeld && state.storage.holder !== null) return;
+    if (flights.some((f) => f.boat === "nori" && f.dir === "to-post")) return;
+    if (reducedMotion) {
+      rivalTimer = setTimeout(() => {
+        send("nori", "claim");
+      }, 0);
+      return;
+    }
+    rivalTimer = setTimeout(() => {
+      if ((allowWhileHeld || state.storage.holder === null) && !flights.some((f) => f.boat === "nori" && f.dir === "to-post")) {
+        send("nori", "claim");
+      }
+    }, delayMs);
+  }
+
+  function svgPoint(clientX, clientY) {
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const ctm = svg.getScreenCTM();
+    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: CX, y: POST_Y };
+  }
+
+  function loopPos(boat, now) {
+    if (drag && drag.boat === boat) {
+      return { x: drag.x, y: drag.y };
+    }
+    if (recoils[boat] && recoils[boat].dur > 0) {
+      const t = (now - recoils[boat].start) / recoils[boat].dur;
+      if (t < 1) {
+        const e = ease(t);
+        const startY = boat === "ada" ? POST_Y + 26 : POST_Y - 26;
+        return {
+          x: CX + Math.sin(t * Math.PI * 3) * 10 * (1 - t),
+          y: startY + (REST[boat].y - startY) * e,
+        };
+      }
+      recoils[boat] = null;
+    }
+    if (state.storage.holder === boat) {
+      return { x: CX, y: POST_Y };
+    }
+    const inFlight = flights.find((f) => f.boat === boat && f.dir === "to-post" && f.message.kind === "claim");
+    if (inFlight) {
+      const t = ease((now - inFlight.start) / inFlight.dur);
+      return {
+        x: CX,
+        y: REST[boat].y + ((boat === "ada" ? POST_Y + 28 : POST_Y - 28) - REST[boat].y) * t,
+      };
+    }
+    return { ...REST[boat] };
+  }
+
+  function onPointerDown(boat, e) {
+    e.preventDefault();
+    bumpIdle();
+    const p = svgPoint(e.clientX, e.clientY);
+    const cur = loopPos(boat, performance.now());
+    drag = {
+      boat,
+      pointerId: e.pointerId,
+      startX: cur.x,
+      startY: cur.y,
+      x: cur.x,
+      y: cur.y,
+      offsetX: cur.x - p.x,
+      offsetY: cur.y - p.y,
+      moved: 0,
+      startedAt: performance.now(),
+      rivalTriggered: false,
+      wasHeld: state.storage.holder === boat,
+    };
+    svg.setPointerCapture(e.pointerId);
+
+    clearTimeout(holdTimer);
+    if (boat === "ada" && !drag.wasHeld && state.storage.holder === null) {
+      holdTimer = setTimeout(() => {
+        if (drag && drag.boat === "ada" && !drag.rivalTriggered) {
+          drag.rivalTriggered = true;
+          scheduleRival(60);
+        }
+      }, 260);
+    }
+    render(performance.now());
+  }
+
+  svg.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const p = svgPoint(e.clientX, e.clientY);
+    const nx = Math.max(60, Math.min(420, p.x + drag.offsetX));
+    const ny = Math.max(122, Math.min(438, p.y + drag.offsetY));
+    drag.moved = Math.max(drag.moved, dist(drag.startX, drag.startY, nx, ny));
+    drag.x = nx;
+    drag.y = ny;
+
+    if (drag.boat === "ada" && !drag.wasHeld && !drag.rivalTriggered) {
+      const toward = drag.startY - ny;
+      if (toward > 32) {
+        drag.rivalTriggered = true;
+        scheduleRival(190);
+      }
+    }
+    render(performance.now());
+  });
+
+  function finishDrag(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    clearTimeout(holdTimer);
+    const d = drag;
+    drag = null;
+    try { svg.releasePointerCapture(e.pointerId); } catch {}
+
+    const heldMs = performance.now() - d.startedAt;
+    const nearPost = dist(d.x, d.y, CX, POST_Y) <= CATCH_R;
+
+    if (d.wasHeld) {
+      if (dist(d.x, d.y, CX, POST_Y) > 54) {
+        send(d.boat, "release");
+      }
+    } else if (nearPost || (d.boat === "ada" && heldMs >= 320)) {
+      if (d.boat === "ada" && !d.rivalTriggered && state.storage.holder === null) {
+        scheduleRival(120);
+      }
+      send(d.boat, "claim");
+    }
+    render(performance.now());
+  }
+
+  svg.addEventListener("pointerup", finishDrag);
+  svg.addEventListener("pointercancel", finishDrag);
+
+  function onLoopKey(boat, e) {
+    if (e.key === "Enter" || e.key === " " || (boat === "ada" && e.key === "ArrowUp") || (boat === "nori" && e.key === "ArrowDown")) {
+      e.preventDefault();
+      bumpIdle();
+      if (state.storage.holder === boat) {
+        send(boat, "release");
+      } else {
+        if (boat === "ada" && state.storage.holder === null) {
+          scheduleRival(150);
+        }
+        send(boat, "claim");
+      }
+    } else if ((boat === "ada" && e.key === "ArrowDown") || (boat === "nori" && e.key === "ArrowUp")) {
+      if (state.storage.holder === boat) {
+        e.preventDefault();
+        send(boat, "release");
+      }
+    }
+  }
+
+  // Static structural layers + dynamic layer so focus on #ada-loop / #nori-loop is preserved!
+  function el(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  }
+
+  const gWater = el("g", { id: "water" });
+  const gLinks = el("g", { id: "links" });
+  const gPier = el("g", { id: "pier" });
+  const gBoats = el("g", { id: "boats" });
+  const gRopes = el("g", { id: "ropes" });
+  const gMsgs = el("g", { id: "msgs" });
+  const gHandles = el("g", { id: "handles" });
+  const gLabels = el("g", { id: "labels" });
+  svg.append(gWater, gLinks, gPier, gBoats, gRopes, gMsgs, gHandles, gLabels);
+
+  // Build persistent focusable handles
+  function makeHandle(boat) {
+    const g = el("g", {
+      id: `${boat}-loop`,
+      class: "loop-handle",
+      tabindex: "0",
+      role: "button",
+      "aria-label": `${NAMES[boat]} mooring loop`,
+    });
+    const hit = el("circle", { cx: 0, cy: 0, r: 32, fill: "transparent" });
+    const focusRing = el("circle", { cx: 0, cy: 0, r: 22, fill: "none", stroke: "var(--blue)", "stroke-width": 2, class: "focus-ring" });
+    const ring = el("circle", { cx: 0, cy: 0, r: 14, fill: "var(--bg)", stroke: "var(--ink)", "stroke-width": 2.2, class: "ring-shape" });
+    g.append(hit, focusRing, ring);
+    g.addEventListener("pointerdown", (e) => onPointerDown(boat, e));
+    g.addEventListener("keydown", (e) => onLoopKey(boat, e));
+    return g;
+  }
+
+  const handles = { ada: makeHandle("ada"), nori: makeHandle("nori") };
+  gHandles.append(handles.nori, handles.ada);
+
+  // Static water ticks & boats
+  gWater.innerHTML =
+    `<line x1="76" y1="204" x2="112" y2="204" stroke="var(--line)" stroke-width="1"/>` +
+    `<line x1="368" y1="214" x2="404" y2="214" stroke="var(--line)" stroke-width="1"/>` +
+    `<line x1="88" y1="354" x2="128" y2="354" stroke="var(--line)" stroke-width="1"/>` +
+    `<line x1="356" y1="346" x2="394" y2="346" stroke="var(--line)" stroke-width="1"/>`;
+
+  gBoats.innerHTML =
+    // Nori (top, bow pointing down to y=116)
+    `<path d="M 212 52 Q 210 88 240 116 Q 270 88 268 52 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<line x1="215" y1="68" x2="265" y2="68" stroke="var(--ring)" stroke-width="1"/>` +
+    `<line x1="221" y1="88" x2="259" y2="88" stroke="var(--ring)" stroke-width="1"/>` +
+    `<text x="196" y="76" text-anchor="end" font-size="14" font-weight="500" fill="var(--mid)">Nori</text>` +
+    // Ada (bottom, bow pointing up to y=444, solid bow deck so player's boat is unmistakable)
+    `<path d="M 212 508 Q 210 472 240 444 Q 270 472 268 508 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<path d="M 225 466 Q 232 454 240 444 Q 248 454 255 466 Z" fill="var(--ink)"/>` +
+    `<line x1="215" y1="492" x2="265" y2="492" stroke="var(--ring)" stroke-width="1"/>` +
+    `<line x1="221" y1="472" x2="259" y2="472" stroke="var(--ring)" stroke-width="1"/>` +
+    `<text x="196" y="492" text-anchor="end" font-size="14" font-weight="600" fill="var(--ink)">Ada</text>`;
+
+  function stepFlights(now) {
+    for (let i = flights.length - 1; i >= 0; i--) {
+      const f = flights[i];
+      if (now - f.start >= f.dur) {
+        flights.splice(i, 1);
+        if (f.dir === "to-post") {
+          const res = handle(state, f.message);
+          state = res.state;
+          if (res.reply.ok) {
+            postFlash = { color: "var(--blue)", until: now + 650 };
+          } else {
+            postFlash = { color: "var(--red)", until: now + 650 };
+          }
+          flights.push({
+            dir: "to-boat",
+            boat: f.boat,
+            reply: res.reply,
+            color: res.reply.ok ? "var(--blue)" : "var(--red)",
+            start: now,
+            dur: reducedMotion ? 0 : MSG_MS,
+          });
+        } else {
+          state = observe(state, f.reply);
+          applyOutcome(f.reply, now);
+        }
+      }
+    }
+  }
+
+  function render(now) {
+    stepFlights(now);
+
+    const holder = state.storage.holder;
+    const awake = state.awake;
+    const flashActive = postFlash.color && now < postFlash.until;
+    const postStroke = flashActive ? postFlash.color : awake ? "var(--ink)" : "var(--ring)";
+
+    // 1px signal links between bows and bollard:7
+    gLinks.innerHTML =
+      `<line x1="${CX}" y1="${BOW.nori.y}" x2="${CX}" y2="${POST_Y - 26}" stroke="var(--ring)" stroke-width="1"/>` +
+      `<line x1="${CX}" y1="${BOW.ada.y}" x2="${CX}" y2="${POST_Y + 26}" stroke="var(--ring)" stroke-width="1"/>`;
+
+    // Stone plinth + bollard:7 + storage plaque + volatile memory circle
+    const nearDrag = drag && !drag.wasHeld && dist(drag.x, drag.y, CX, POST_Y) <= CATCH_R;
+    const dropRing = (holder === null && (!drag || !drag.wasHeld))
+      ? `<circle cx="${CX}" cy="${POST_Y}" r="34" fill="none" stroke="${nearDrag ? "var(--blue)" : "var(--ring)"}" stroke-width="${nearDrag ? 1.5 : 1}" stroke-dasharray="4 4"/>`
+      : "";
+
+    const plaqueStroke = flashActive && postFlash.color === "var(--blue)" ? "var(--blue)" : "var(--ink)";
+    const plaqueText = holder ? NAMES[holder] : "—";
+    const memCircle = awake
+      ? `<circle cx="152" cy="${POST_Y}" r="8" fill="none" stroke="var(--ring)" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>` +
+        (state.memory.refused > 0 ? `<text x="152" y="${POST_Y + 4}" text-anchor="middle" font-size="11" fill="var(--mid)">${state.memory.refused}</text>` : "")
+      : "";
+
+    gPier.innerHTML =
+      `<rect x="118" y="${POST_Y - 40}" width="244" height="80" rx="10" fill="var(--sub)" stroke="var(--ink)" stroke-width="1.5"/>` +
+      dropRing +
+      `<circle cx="${CX}" cy="${POST_Y}" r="24" fill="${awake ? "var(--ink)" : "var(--bg)"}" stroke="${postStroke}" stroke-width="${flashActive ? 2 : 1.5}"/>` +
+      `<circle cx="${CX}" cy="${POST_Y}" r="10" fill="none" stroke="${awake ? "var(--inv)" : "var(--ring)"}" stroke-width="1.5"/>` +
+      memCircle +
+      // Storage plaque on right side of plinth
+      `<rect x="296" y="${POST_Y - 13}" width="54" height="26" rx="3" fill="${awake ? "var(--bg)" : "var(--soft)"}" stroke="${plaqueStroke}" stroke-width="1.5"/>` +
+      `<line x1="293" y1="${POST_Y + 15}" x2="353" y2="${POST_Y + 15}" stroke="${plaqueStroke}" stroke-width="2"/>` +
+      `<text x="323" y="${POST_Y + 4}" text-anchor="middle" font-size="13" font-weight="600" fill="${holder ? "var(--ink)" : "var(--dim)"}">${plaqueText}</text>` +
+      // Monospace object name cleanly off the mooring line axis
+      `<rect x="118" y="${POST_Y + 46}" width="92" height="22" rx="5" fill="var(--soft)"/>` +
+      `<text x="164" y="${POST_Y + 61}" text-anchor="middle" font-size="13" font-weight="500" class="mono" fill="var(--ink)">${state.name}</text>`;
+
+    // Ropes and handles
+    let ropesHtml = "";
+    for (const boat of ["nori", "ada"]) {
+      const pos = loopPos(boat, now);
+      const bow = BOW[boat];
+      const isHeld = holder === boat && !(drag && drag.boat === boat);
+      const isRecoiling = Boolean(recoils[boat]);
+      const stroke = isRecoiling ? "var(--red)" : (drag && drag.boat === boat ? "var(--blue)" : "var(--ink)");
+
+      if (isHeld) {
+        ropesHtml += `<line x1="${bow.x}" y1="${bow.y}" x2="${CX}" y2="${POST_Y + (boat === "ada" ? 28 : -28)}" stroke="var(--ink)" stroke-width="1.5"/>`;
+      } else {
+        const mx = (bow.x + pos.x) / 2 + (boat === "ada" ? 12 : -12) * (1 - Math.min(1, dist(bow.x, bow.y, pos.x, pos.y) / 140));
+        const my = (bow.y + pos.y) / 2;
+        ropesHtml += `<path d="M ${bow.x} ${bow.y} Q ${mx} ${my} ${pos.x} ${pos.y}" fill="none" stroke="${stroke}" stroke-width="1.5"/>`;
+      }
+
+      // Subtle drag cue chevron above Ada's resting loop when free and idle
+      if (boat === "ada" && holder === null && !drag && flights.length === 0) {
+        ropesHtml +=
+          `<path d="M ${CX - 6} 374 L ${CX} 367 L ${CX + 6} 374" fill="none" stroke="var(--mid)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<path d="M ${CX - 6} 364 L ${CX} 357 L ${CX + 6} 364" fill="none" stroke="var(--ring)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+
+      const h = handles[boat];
+      h.setAttribute("transform", `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`);
+      const ringEl = h.querySelector(".ring-shape");
+      if (isHeld) {
+        ringEl.setAttribute("r", "28");
+        ringEl.setAttribute("fill", "none");
+        ringEl.setAttribute("stroke", "var(--ink)");
+        ringEl.setAttribute("stroke-width", "2.4");
+      } else {
+        ringEl.setAttribute("r", "14");
+        ringEl.setAttribute("fill", "var(--bg)");
+        ringEl.setAttribute("stroke", stroke);
+        ringEl.setAttribute("stroke-width", "2.2");
+      }
+      h.setAttribute(
+        "aria-label",
+        isHeld
+          ? `${NAMES[boat]} mooring loop on ${state.name}. Drag away or press Enter to release.`
+          : `${NAMES[boat]} mooring loop. Drag to ${state.name} or press Enter to claim.`
+      );
+    }
+    gRopes.innerHTML = ropesHtml;
+
+    // Travelling 620ms messages (eased at both ends)
+    let msgsHtml = "";
+    for (const f of flights) {
+      const p = ease((now - f.start) / f.dur);
+      const y0 = f.dir === "to-post" ? BOW[f.boat].y : POST_Y;
+      const y1 = f.dir === "to-post" ? POST_Y : BOW[f.boat].y;
+      const y = y0 + (y1 - y0) * p;
+      msgsHtml += `<circle cx="${CX}" cy="${y.toFixed(1)}" r="6" fill="${f.color}"/>`;
+    }
+    gMsgs.innerHTML = msgsHtml;
+
+    // Contextual words (appear where something happened, when it happened, never crossing a line)
+    let labelsHtml = "";
+    if (!awake) {
+      labelsHtml += `<text x="323" y="${POST_Y - 48}" text-anchor="middle" font-size="13" fill="var(--dim)">asleep</text>`;
+    } else if (badge.post && badge.post.text !== "asleep" && now < badge.post.until) {
+      labelsHtml += `<text x="323" y="${POST_Y - 48}" text-anchor="middle" font-size="13" font-weight="500" fill="${badge.post.color}">${badge.post.text}</text>`;
+    } else if (holder === null && flights.length === 0) {
+      labelsHtml += `<text x="323" y="${POST_Y - 48}" text-anchor="middle" font-size="13" fill="var(--dim)">free</text>`;
+    }
+
+    for (const boat of ["nori", "ada"]) {
+      const b = state.boats[boat];
+      const ly = boat === "ada" ? 492 : 76;
+      if (b.observed === "unknown") {
+        labelsHtml += `<text x="284" y="${ly}" text-anchor="start" font-size="13" fill="var(--blue)">…</text>`;
+      } else if (badge[boat] && now < badge[boat].until) {
+        labelsHtml += `<text x="284" y="${ly}" text-anchor="start" font-size="13" font-weight="500" fill="${badge[boat].color}">${badge[boat].text}</text>`;
+      }
+    }
+    gLabels.innerHTML = labelsHtml;
+  }
+
+  function loop(now) {
+    render(now);
+    requestAnimationFrame(loop);
+  }
+  bumpIdle();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[
+  { "do": "press", "on": "[data-act=\"open-both\"]", "then": 1000 },
+  { "do": "press", "on": "[data-station=\"94.2\"]", "then": 900 },
+  { "do": "away", "ms": 1500, "then": 600 },
+  { "do": "press", "on": "[data-act=\"alarm\"]", "then": 2600 },
+  { "do": "press", "on": "[data-act=\"revoke-hall\"]", "then": 1100 },
+  { "do": "drag", "on": "[data-body=\"B\"]", "by": [-70, -70], "then": 1200 }
+]

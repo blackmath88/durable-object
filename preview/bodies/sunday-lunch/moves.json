@@ -1,0 +1,7 @@
+[
+  { "do": "press", "on": "#next-btn", "then": 750 },
+  { "do": "press", "on": "#next-btn", "then": 750 },
+  { "do": "press", "on": "#next-btn", "then": 750 },
+  { "do": "drag", "on": "#stop-plug", "by": [0, 36], "then": 1500 },
+  { "do": "press", "on": "#next-btn", "then": 800 }
+]

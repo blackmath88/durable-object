@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+const blocks = [...html.matchAll(/<script id="rules">([\s\S]*?)<\/script>/g)];
+assert.equal(blocks.length, 1, 'one exact rules block');
+const context = vm.createContext(Object.create(null));
+vm.runInContext(blocks[0][1], context, { filename: 'index.html#rules' });
+const { begin, step, view, asFiled, flightPoint, slipRoute } = context;
+const deliver = (s, slip) => step(s, { type: 'deliver', slip });
+
+const intro = begin();
+const lifted = step(intro, { type: 'lift' });
+assert.equal(lifted.physical, 'hand');
+assert.equal(lifted.storage.holder, null);
+assert.equal(lifted.storage.observed, null);
+assert.equal(lifted.storage.open, true);
+assert.equal(lifted.storage.name, intro.storage.name);
+assert.equal(view(lifted).report, 'Last report: unknown');
+assert.equal(intro.physical, 'bent');
+
+const hung = step(lifted, { type: 'hang' });
+assert.equal(hung.physical, 'spare');
+assert.equal(hung.storage.holder, 'spare');
+assert.equal(hung.storage.observed, null, 'assignment is not a report');
+assert.equal(view(hung).flight.slip, hung.newSlip);
+const confirmed = deliver(hung, hung.newSlip);
+assert.equal(confirmed.phase, 'confirmed');
+assert.equal(confirmed.storage.observed, 'coat here');
+assert.equal(confirmed.storage.open, true);
+assert.equal(deliver(confirmed, hung.newSlip), confirmed, 'repeat of accepted report is a no-op');
+
+const late = step(confirmed, { type: 'send-old' });
+assert.equal(view(late).flight.slip, lifted.oldSlip);
+assert.equal(late.oldSlip.to, late.newSlip.to, 'same address, different sources');
+assert.equal(deliver(late, { ...late.oldSlip, to: '018' }), late, 'wrong address');
+const done = deliver(late, late.oldSlip);
+assert.equal(done.phase, 'done');
+assert.equal(done.refusal.slip, late.oldSlip);
+assert.equal(done.physical, confirmed.physical, 'refusal does not touch the coat');
+assert.equal(done.storage.name, intro.storage.name);
+assert.equal(done.storage.holder, 'spare');
+assert.equal(done.storage.open, true);
+assert.equal(done.storage.observed, 'coat here');
+assert.equal(asFiled(late.storage, late.oldSlip).open, false, 'the unchecked handler would close the active claim');
+assert.equal(view(done).status, 'Claimable');
+assert.equal(view(done).counter.name, view(done).name);
+assert.equal(view(done).counter.status, 'Closed');
+assert.equal(view(done).counter.consequence, 'Coat left unclaimable');
+assert.equal(deliver(done, late.oldSlip), done, 'repeat of refused report is a no-op');
+assert.equal(deliver(done, late.newSlip), done, 'late repeat of accepted report is a no-op');
+
+const early = deliver(lifted, lifted.oldSlip);
+assert.equal(early.phase, 'lifted', 'a refusal cannot interrupt the handoff');
+assert.equal(early.storage.observed, null);
+assert.equal(early.storage.open, true);
+assert.equal(step(hung, { type:'hang' }), hung);
+const route = slipRoute('bent');
+assert.deepEqual(flightPoint(route, 0), route[0]);
+assert.deepEqual(flightPoint(route, 1), route[3]);
+console.log('PASS: normal report, unknown while unreported, late refusal and its consequence, duplicate deliveries.');

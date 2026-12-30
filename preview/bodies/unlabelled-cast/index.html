@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>The unlabelled cast</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--sub:light-dark(#f9f9f9,#161616);--ink:light-dark(#0d0d0d,#fff);--inv:light-dark(#fff,#0d0d0d);--mid:light-dark(#5d5d5d,#afafaf);--dim:light-dark(#767676,#8f8f8f);--ring:light-dark(#b9b9b9,#4f4f4f);--soft:light-dark(#ededed,#282828);--line:light-dark(#0000001a,#ffffff1f);--blue:light-dark(#0285ff,#339cff);--red:light-dark(#e02e2a,#ff6764)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(100% - 48px,940px);margin:38px auto 24px}
+h1,p,figure{margin:0}
+.eyebrow,.flabel,.status-label{font-size:.72rem;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+header .eyebrow{color:var(--mid);margin-bottom:8px}
+h1{font-size:clamp(2.4rem,6.6vw,5.25rem);font-weight:620;letter-spacing:-.068em;line-height:1.04}
+header p:last-child{margin-top:13px;color:var(--mid)}
+.bench{margin-top:27px;border-top:1px solid var(--ring);border-bottom:1px solid var(--ring);padding:14px 0}
+.bench-head,.bench-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bench-head{color:var(--mid)}
+code{font:500 .78rem ui-monospace,monospace;color:var(--ink)}
+.pair{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,5vw,68px);padding:0 12px}
+.part{min-width:0;display:grid;justify-items:center;align-content:start}
+.stone{position:relative;width:min(100%,345px);display:block}
+.stone svg{display:block;width:100%;height:auto;overflow:visible}
+button.stone{background:none;color:inherit;padding:0;border:0;touch-action:manipulation;cursor:pointer}
+button.stone[aria-disabled=true]{cursor:default}
+button.stone:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.figure-label{width:min(100%,345px);min-height:64px;border-top:1px solid var(--ring);padding:9px 0 0}
+.part-state{font-size:.84rem;color:var(--mid);margin-top:2px}
+.outline{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.hair{fill:none;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.bench-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:.81rem}
+.slip{display:inline-flex;align-items:center;gap:9px;min-height:24px}
+.tag{display:inline-grid;place-items:center;min-width:31px;height:24px;border:1px solid var(--ring);font-size:1.15rem;line-height:1;color:var(--ink)}
+.tag[data-lost=true]{color:var(--red);border-color:var(--red);border-style:dashed}
+.packet{position:absolute;top:44%;left:44%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:var(--blue);pointer-events:none;visibility:hidden}
+.packet.fire{animation:travel 620ms ease-in-out}
+@keyframes travel{0%{left:44%;visibility:visible}99%{visibility:visible}100%{left:56%;visibility:hidden}}
+.registration{stroke:var(--ink);fill:var(--bg)}
+.registration[data-mark=lost]{stroke:var(--red);stroke-dasharray:2 2}
+.register-arrow{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.imprint-key{stroke:var(--ring);fill:none;stroke-width:1;vector-effect:non-scaling-stroke}
+.report{margin-top:14px;min-height:3em;font-size:1rem}
+footer{margin-top:12px;font-size:.76rem;color:var(--mid)}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  main{width:calc(100% - 36px);margin-top:25px}
+  .bench{margin-top:23px}
+  .pair{padding:10px 0 0}
+  .figure-label{min-height:62px}
+  .bench-foot{align-items:flex-start}
+  .status-label{text-align:right}
+}
+@media(prefers-reduced-motion:reduce){.packet.fire{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Casting bench</p>
+    <h1>The unlabelled cast</h1>
+    <p>Press the shell into the clay, then lift your hand.</p>
+  </header>
+  <section class="bench" aria-label="Casting bench">
+    <div class="bench-head"><code>cast/07</code><span class="eyebrow">One mould · one cast</span></div>
+    <div class="pair">
+      <figure class="part">
+        <button id="shell" class="stone" type="button" aria-label="Press the shell into the clay">
+          <svg id="mould" viewBox="0 0 268 215" aria-hidden="true"></svg>
+        </button>
+        <figcaption class="figure-label"><div class="flabel">Mould</div><div class="part-state" id="mould-state"></div></figcaption>
+      </figure>
+      <figure class="part">
+        <div class="stone"><svg id="cast" viewBox="0 0 268 215" aria-hidden="true"></svg></div>
+        <figcaption class="figure-label"><div class="flabel">Cast</div><div class="part-state" id="cast-state"></div></figcaption>
+      </figure>
+      <span class="packet" id="packet" aria-hidden="true"></span>
+    </div>
+    <div class="bench-foot">
+      <div class="slip"><span class="tag" aria-hidden="true" id="arrow"></span><span id="slip"></span></div>
+      <span class="status-label" id="alarm"></span>
+    </div>
+  </section>
+  <p class="report" id="report" role="status" aria-atomic="true"></p>
+  <footer>A simulation of one Durable Object.</footer>
+</main>
+<script id="rules">
+const ADDRESS = 'cast/07';
+const ALARM = 'lift-cast';
+const SPECIMEN = 'ribbed spiral';
+
+function initial() {
+  return { address: ADDRESS, held: false, idle: false, awake: true, memory: null,
+    disk: { mould: null, alarm: null, receipt: null } };
+}
+
+function receive(s, e) {
+  if (e.to !== s.address) return s;
+  switch (e.kind) {
+    case 'seat':
+      if (s.disk.mould) return s;
+      return { ...s, held: true, memory: { top: '↑' },
+        disk: { ...s.disk, mould: SPECIMEN, alarm: ALARM } };
+    case 'release':
+      return s.held ? { ...s, held: false, idle: true } : s;
+    case 'host-sleep':
+      return s.idle && s.awake && !s.disk.receipt ? { ...s, awake: false, memory: null } : s;
+    case 'alarm':
+      if (s.disk.alarm !== e.id || !s.disk.mould || !s.idle || s.disk.receipt) return s;
+      return { ...s, awake: true, disk: { ...s.disk, alarm: null, receipt: {
+        id: e.id, cast: s.disk.mould, top: s.memory?.top ?? null
+      } } };
+    default:
+      return s;
+  }
+}
+
+function schedule(s) {
+  return s.idle && s.disk.alarm ? [
+    { after: 3150, kind: 'host-sleep' },
+    { after: 4680, kind: 'travel' },
+    { after: 5300, kind: 'alarm', id: s.disk.alarm },
+    { after: 5900, kind: 'alarm', id: s.disk.alarm }
+  ] : [];
+}
+
+function view(s) {
+  const { mould, alarm, receipt } = s.disk;
+  const missing = Boolean(mould && !s.memory && !receipt?.top);
+  return {
+    address: s.address, canSeat: !mould, mould: mould ? 'impression' : 'shell',
+    cast: Boolean(receipt), missing, mark: missing ? 'lost' : s.memory ? 'up' : 'none',
+    arrow: missing ? '×' : s.memory?.top ?? '·',
+    mouldLabel: mould ? 'Impression written to storage' : 'Press here',
+    castLabel: receipt ? 'Lift reported' : mould ? 'No report yet · unknown' : 'No cast requested',
+    slip: missing ? 'Which end was up? · Lost' : s.memory ? 'This end up · In memory only' : 'Orientation note',
+    alarm: receipt ? 'Alarm handled' : alarm ? 'Alarm set' : 'No alarm set',
+    report: receipt ? (missing ? 'The alarm woke the bench. Only the impression was there to copy.' : 'The cast kept its shape and orientation.')
+      : missing ? 'The bench slept. Its orientation note is gone.'
+      : s.idle ? 'The alarm will ask for a cast.' : s.held ? 'Lift your hand.' : ''
+  };
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+let model = initial();
+let events = [];
+let origin = 0;
+let next = 0;
+let timer;
+const button = $('shell');
+const packet = $('packet');
+const media = matchMedia('(prefers-reduced-motion: reduce)');
+let gesture = null;
+const slab = 'M36 58L93 36 198 34 234 64 237 143 185 178 75 182 34 151 25 103Z';
+const side = 'M34 151L75 182 185 178 237 143 234 157 185 193 75 196 36 164Z';
+const silhouette = 'M187 85C203 103 196 127 182 143 164 161 118 166 94 148 72 133 68 111 79 91 91 65 127 58 154 65 170 69 181 75 187 85Z';
+const detail = Array.from({length:26}, (_,i) => {
+  const t = i * Math.PI * 2 / 26;
+  const r = 1 + .055 * Math.sin(t * 3);
+  const x = 132 + Math.cos(t) * 55 * r, y = 110 + Math.sin(t) * 42 * r;
+  const u = 133 + Math.cos(t + .22) * (21 + i * .63), v = 109 + Math.sin(t + .22) * (17 + i * .49);
+  return `M${x.toFixed(1)} ${y.toFixed(1)}Q${((x+u)/2-5).toFixed(1)} ${((y+v)/2+5).toFixed(1)} ${u.toFixed(1)} ${v.toFixed(1)}`;
+}).join(' ');
+const spiral = 'M183 91C172 66 137 63 113 75 90 86 83 117 103 136 120 152 156 152 172 133 189 113 166 88 143 91 123 92 110 107 120 119 130 134 153 126 152 115 151 106 138 104 135 113';
+function drawing(kind, mark = 'none') {
+  const tray = `<path class="hair" d="M37 67v-18h22m150 0h22v18m0 88v18h-22m-150 0H37v-18" stroke="var(--ring)"/>`;
+  if (kind === 'empty') {
+    return tray + `
+      <path class="hair" d="M119 110h26m-13-13v26" stroke="var(--ring)"/>`;
+  }
+  if (kind === 'cast') {
+    return tray + `<g transform="translate(132 108) rotate(-17) scale(1.38) translate(-132 -108)">
+      <path d="${silhouette}" transform="translate(4 8)" fill="var(--ink)"/>
+      <path class="outline" d="${silhouette}" fill="var(--soft)"/>
+      <path class="hair" d="${detail}" stroke="var(--ink)"/>
+      <path class="outline" d="${spiral}" fill="none"/>
+    </g>`;
+  }
+  let marks;
+  if (kind === 'impression') {
+    marks = `<path class="outline" d="${silhouette}" fill="var(--ink)"/>
+      <path class="hair" d="${detail}" stroke="var(--inv)" opacity=".8"/>
+      <path class="outline" d="${spiral}" fill="none" style="stroke:var(--inv)"/>`;
+  } else {
+    marks = `<path d="${silhouette}" transform="translate(4 5)" fill="var(--ink)"/>
+      <path class="outline" d="${silhouette}" fill="var(--bg)"/>
+      <path class="hair" d="${detail}" stroke="var(--ink)"/>
+      <path class="outline" d="${spiral}" fill="none"/>`;
+  }
+  const tab = mark === 'none' ? '' : `<path class="imprint-key" d="M92 57v9"/>
+    <path class="outline registration" data-mark="${mark}" d="M78 26h28v30H78z"/>
+    ${mark === 'up' ? '<path class="register-arrow" d="M92 50V33m-6 7 6-7 6 7"/>' : ''}`;
+  return `<path class="outline" d="${side}" fill="var(--ink)"/>
+    <path class="outline" d="${slab}" fill="var(--sub)"/>
+    <path class="hair" d="M37 104l10-25 16-8m122-26 13 0 19 17m3 62-2 12-15 11m-128 22h15m-38-25 12 11M69 57l10-3m88 112 22-4" stroke="var(--ring)"/>
+    ${marks}${tab}`;
+}
+function set(id, value) {
+  if ($(id).textContent !== value) $(id).textContent = value;
+}
+function render() {
+  const v = view(model);
+  button.setAttribute('aria-disabled', String(!v.canSeat));
+  for (const [id,kind] of [['mould',v.mould],['cast',v.cast ? 'cast' : 'empty']]) {
+    const art = $(id);
+    const mark = id === 'mould' ? v.mark : 'none';
+    if (art.dataset.kind !== kind || art.dataset.mark !== mark) {
+      art.dataset.kind = kind;
+      art.dataset.mark = mark;
+      art.innerHTML = drawing(kind, mark);
+    }
+  }
+  $('arrow').dataset.lost = String(v.missing);
+  set('arrow',v.arrow);
+  set('slip',v.slip);
+  set('mould-state',v.mouldLabel);
+  set('cast-state',v.castLabel);
+  set('alarm',v.alarm);
+  set('report',v.report);
+}
+function send(e) {
+  const updated = receive(model, { to: ADDRESS, ...e });
+  if (updated === model) return;
+  model = updated;
+  render();
+}
+function pump() {
+  clearTimeout(timer);
+  const elapsed = performance.now() - origin;
+  while (next < events.length && events[next].after <= elapsed) {
+    const e = events[next++];
+    if (e.kind !== 'travel') send(e);
+    else if (!document.hidden && !media.matches && elapsed < events[next].after - 40) packet.classList.add('fire');
+  }
+  if (next < events.length) timer = setTimeout(pump, Math.max(0, events[next].after - (performance.now() - origin)));
+}
+function begin(g) {
+  if (!view(model).canSeat) return;
+  gesture = g;
+  send({kind:'seat'});
+}
+function lift() {
+  if (gesture === null) return;
+  gesture = null;
+  send({kind:'release'});
+  origin = performance.now();
+  events = schedule(model);
+  pump();
+}
+button.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0 || !view(model).canSeat) return;
+  button.setPointerCapture(e.pointerId);
+  begin(e.pointerId);
+});
+for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+  button.addEventListener(type, e => { if (gesture === e.pointerId) lift(); });
+}
+const actionKey = e => e.key === 'Enter' || e.key === ' ';
+button.addEventListener('keydown', e => {
+  if (!actionKey(e)) return;
+  e.preventDefault();
+  if (!e.repeat) begin(e.key);
+});
+button.addEventListener('keyup', e => {
+  if (!actionKey(e)) return;
+  e.preventDefault();
+  if (gesture === e.key) lift();
+});
+button.addEventListener('blur', () => { if (typeof gesture === 'string') lift(); });
+button.addEventListener('click', e => {
+  if (e.detail === 0 && view(model).canSeat) { begin('assistive'); lift(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) lift();
+  if (events.length) pump();
+});
+render();
+</script>
+</body>
+</html>
