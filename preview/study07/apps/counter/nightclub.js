@@ -134,8 +134,6 @@ export function deriveNightclub(events) {
   };
 }
 
-let batchSeq = 0;
-
 export default {
   slug: "nightclub",
   title: "One place left",
@@ -182,8 +180,7 @@ export default {
         label: "Both at once",
         primary: true,
         event: () => {
-          batchSeq += 1;
-          const batch = `both-${batchSeq}`;
+          const batch = `both-${events.length + 1}`;
           return [
             { id: `${batch}-A`, type: "admit", actor: "A", rule, batch },
             { id: `${batch}-B`, type: "admit", actor: "B", rule, batch },

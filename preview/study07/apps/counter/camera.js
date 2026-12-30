@@ -55,8 +55,6 @@ export function deriveCamera(events) {
   };
 }
 
-let frameSeq = 21;
-
 export default {
   slug: "camera",
   title: "A camera with 24 exposures",
@@ -91,9 +89,8 @@ export default {
         label: s.full ? "Shutter locked (roll finished)" : `Take exposure (${s.nextBy})`,
         primary: true,
         event: () => {
-          frameSeq += 1;
           return {
-            id: `frame-${frameSeq}`,
+            id: `frame-${events.length + 1}`,
             type: "expose",
             by: s.nextBy,
           };
