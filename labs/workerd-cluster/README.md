@@ -11,6 +11,7 @@ node lab.mjs stale      # the leader sleeps past its lease and wakes up
 node verify.mjs traces/crash.json traces/handover.json
 node distill.mjs traces/crash.json > traces/crash.replay.json
 node memory.mjs > traces/memory.replay.json   # a class field beside saved state
+node turns.mjs > traces/turns.replay.json     # two callers at once, with and without a pause
 ```
 
 `bucket.mjs` is a small S3-like store for these tests. It isn't a product and checks no credentials. The full recordings stay local. The `*.replay.json` files are the parts a drawing needs, and every moment names the raw events it comes from.
