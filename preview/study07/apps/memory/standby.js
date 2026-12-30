@@ -11,6 +11,7 @@ export const POSITIONS = Object.freeze([
 export function deriveStandby(events) {
   const state = replay(events, {
     ready: [],
+    lamps: [], // each station lights and darkens its own lamp
     awake: true,
     cuesCalled: 0,
     evictions: 0,
@@ -21,6 +22,7 @@ export function deriveStandby(events) {
       if (!POSITIONS.some((p) => p.id === event.pos)) return;
       s.awake = true;
       s.lastStandbyEvent = event;
+      if (!s.lamps.includes(event.pos)) s.lamps = [...s.lamps, event.pos];
       if (!s.ready.includes(event.pos)) {
         s.ready = [...s.ready, event.pos];
         return { kind: "standby", pos: event.pos, count: s.ready.length };
@@ -34,6 +36,7 @@ export function deriveStandby(events) {
       }
       s.cuesCalled += 1;
       s.ready = [];
+      s.lamps = [];
       return { kind: "cue", cueNumber: s.cuesCalled };
     }
     if (event.type === "evict") {
@@ -43,6 +46,12 @@ export function deriveStandby(events) {
       s.evictions += 1;
       return { kind: "evict", had };
     }
+    if (event.type === "no-reply") {
+      const dark = s.lamps.filter((id) => !s.ready.includes(id)).length;
+      if (!dark) return;
+      s.lamps = s.lamps.filter((id) => s.ready.includes(id));
+      return { kind: "no-reply", dark };
+    }
   });
   return state;
 }
@@ -51,6 +60,7 @@ export function standbyView(events, ui) {
   const s = deriveStandby(events);
   const nextPos = POSITIONS.find((p) => !s.ready.includes(p.id)) ?? null;
   const allReady = s.ready.length === POSITIONS.length;
+  const stale = s.lamps.some((id) => !s.ready.includes(id));
   const last = s.last;
 
   let report = "No position is standing by yet; the prompt desk holds readiness only in memory.";
@@ -67,8 +77,10 @@ export function standbyView(events, ui) {
     report = `Cue ${last.cueNumber} fired with all four standing by; each position now waits for the next standby call.`;
   } else if (last?.kind === "evict") {
     report = last.had > 0
-      ? `The prompt desk was lost and forgot ${last.had} ${last.had === 1 ? "answer" : "answers"}; each station lamp went dark on its own without a reply, so everyone must answer again.`
+      ? `The prompt desk was lost and forgot ${last.had} ${last.had === 1 ? "answer" : "answers"}; the lamps still glow, because no station knows yet.`
       : "The prompt desk was lost while nobody was standing by, so there was nothing to forget; it opens again empty.";
+  } else if (last?.kind === "no-reply") {
+    report = `The desk never replied, so ${last.dark === 1 ? "one station" : `${last.dark} stations`} put out ${last.dark === 1 ? "its" : "their"} own lamp; everyone must answer again.`;
   }
 
   const controls = [
@@ -85,10 +97,10 @@ export function standbyView(events, ui) {
       event: () => ({ type: "cue" }),
     },
     {
-      label: "Lose the prompt desk",
+      label: stale ? "Let the stations notice" : "Lose the prompt desk",
       primary: false,
       disabled: false,
-      event: () => ({ type: "evict" }),
+      event: () => ({ type: stale ? "no-reply" : "evict" }),
     },
   ];
   if (s.lastStandbyEvent) {
@@ -116,7 +128,7 @@ callCue() {
 }`;
 
 function drawGooseneckLamp(x, y, label, on, refused) {
-  const stroke = refused && !on ? RED : on ? INK : RING;
+  const stroke = refused ? RED : on ? INK : RING;
   const rays = on
     ? sLine(x, y + 18, x, y + 25, { stroke: BLUE, sw: 1.5 })
       + sLine(x - 10, y + 15, x - 15, y + 21, { stroke: BLUE, sw: 1.4 })
@@ -131,7 +143,7 @@ function drawGooseneckLamp(x, y, label, on, refused) {
   const text = sText(x, y - 16, label, {
     size: 14,
     weight: 600,
-    fill: on ? INK : refused ? RED : MID,
+    fill: refused ? RED : on ? INK : MID,
   });
   return shade + rays + text;
 }
@@ -155,7 +167,7 @@ export function drawStandby(s) {
     + sLine(170, 56, 390, 56, { stroke: RING, sw: 1.5, dash: "6 4" });
 
   // Four backstage posts with their own local gooseneck cue lamps
-  const stations = POSITIONS.map((p) => drawGooseneckLamp(p.x, p.y, p.label, s.ready.includes(p.id), refused)).join("");
+  const stations = POSITIONS.map((p) => drawGooseneckLamp(p.x, p.y, p.label, s.lamps.includes(p.id), refused && !s.ready.includes(p.id))).join("");
 
   // Stage Manager's Prompt Desk console in foreground (solid black when awake in memory, hollow dashed when evicted)
   const desk = path("M 136 346 L 158 262 L 402 262 L 424 346 Z", {
@@ -235,7 +247,7 @@ function standbyMotion(s) {
 export default {
   slug: "standby",
   title: "Standby",
-  line: "Four stage positions answer standby in memory. Lose the prompt desk and nobody is cleared until they answer again.",
+  line: "Four stage positions answer standby in memory. Lose the prompt desk and the lamps still glow, but the cue is refused.",
   use: "use",
   kind: "simulation",
   list: "memory:standby",

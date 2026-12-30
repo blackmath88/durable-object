@@ -158,6 +158,8 @@ export function deriveBookARest(events) {
         activeRest: activeRest ? { ...activeRest } : null,
         index,
       };
+    } else if ((ev.type === "claim" || ev.type === "race") && loopsPlayed === 0) {
+      continue; // the silence is sold only after the loop was heard whole
     } else if (ev.type === "claim" && (ev.player === "A" || ev.player === "B")) {
       const winner = activeRest || pendingRest;
       if (!winner) {

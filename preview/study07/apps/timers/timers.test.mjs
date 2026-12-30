@@ -106,7 +106,6 @@ test("one-arm: jamming arm accumulates overdue bells; releasing strikes them as 
   const events = [
     { id: "1", type: "jam" },
     { id: "2", type: "tick" },
-    { id: "3", type: "tick" },
   ];
   const jammed = deriveOneArm(events);
   assert.equal(jammed.jammed, true);
@@ -152,16 +151,15 @@ test("one-arm: Web Audio starts only after press, schedules flurry on audio cloc
     const evs = [
       { id: "1", type: "jam" },
       { id: "2", type: "tick" },
-      { id: "3", type: "tick" },
       { id: "4", type: "jam" },
     ];
-    inst.show(evs, [evs[3]], { muted: false });
+    inst.show(evs, [evs[2]], { muted: false });
     assert.equal(started.length, 4);
     assert.ok(started[2].t > started[0].t, "flurry notes scheduled sequentially on audio clock");
 
     // Muted produces no new oscillators
     const countBefore = started.length;
-    inst.show(evs, [evs[3]], { muted: true });
+    inst.show(evs, [evs[2]], { muted: true });
     assert.equal(started.length, countBefore);
 
     inst.destroy();

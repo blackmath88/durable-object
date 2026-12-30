@@ -136,6 +136,7 @@ export function mountUser(stage, { reducedMotion = false, clock } = {}, view, dr
 
   let destroyed = false;
   let paint = null;
+  let shown = -1;
   let overlay = null;
   let frame = null;
   let generation = 0;
@@ -151,6 +152,9 @@ export function mountUser(stage, { reducedMotion = false, clock } = {}, view, dr
   return {
     show(events, newest, ui) {
       if (destroyed) return;
+      // A repeated message changes nothing, not even a movement still under way.
+      if (ui?.lastDuplicateId != null && events.length === shown) return;
+      shown = events.length;
       const interrupted = frame !== null;
       cancel();
       const state = view(events, ui);

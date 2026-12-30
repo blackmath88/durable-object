@@ -219,7 +219,9 @@ export function deriveOneArm(events) {
       if (scheduled.length === 0) continue;
       if (jammed) {
         // Time passes while the arm is jammed: overdue bells pile up unstruck.
-        now += 5;
+        // Far enough that at least two bells are missed, if two are set.
+        const later = scheduled.map((s) => s.dueAt).filter((at) => at > now).sort((a, b) => a - b);
+        now = Math.max(now + 5, later[1] ?? 0);
         const overdue = scheduled.filter((s) => s.dueAt <= now).sort((a, b) => (a.dueAt - b.dueAt) || (a.seq - b.seq));
         lastStruck = [];
         last = { kind: "jammed-tick", now, overdueCount: overdue.length, index };

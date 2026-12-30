@@ -45,10 +45,11 @@ export function deriveDressingRoom(events) {
       s.bandIndex = (s.bandIndex + 1) % BANDS.length;
       const band = BANDS[s.bandIndex];
       const foundBlank = !s.setup;
+      const before = s.alarmAt;
       if (s.setup) {
         s.alarmAt = s.hour + TTL_HOURS;
       }
-      return { kind: "open", band: band.name, foundBlank };
+      return { kind: "open", band: band.name, foundBlank, moved: s.alarmAt !== before };
     }
     if (event.type === "save-setup") {
       const band = BANDS[s.bandIndex];
@@ -79,7 +80,7 @@ export function dressingRoomView(events, ui) {
   } else if (last?.kind === "open") {
     report = last.foundBlank
       ? `${last.band} opened room:backstage-2 and found a blank tablet; the old band's data is gone, while the room name still works.`
-      : `${last.band} opened room:backstage-2 before expiry and saw the setup ${s.setup.name} left (pushing the alarm back to ${formatHour(s.alarmAt)}).`;
+      : `${last.band} opened room:backstage-2 before expiry and saw the setup ${s.setup.name} left; the alarm ${last.moved ? "moves" : "stays"} ${last.moved ? "to" : "at"} ${formatHour(s.alarmAt)}.`;
   } else if (last?.kind === "save") {
     report = `${last.band} saved their lights, kettle, and rider note on room:backstage-2; cleanup alarm set for ${formatHour(last.alarmAt)}.`;
   }
