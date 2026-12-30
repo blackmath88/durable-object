@@ -1,0 +1,18 @@
+# What workerd really does when a machine goes away
+
+Real workerd processes on one computer, recorded. No cloud account, no Docker. Everything listens on 127.0.0.1. Needs Node 25.
+
+```sh
+npm ci
+node lab.mjs names      # 1, 2, 1, 3 across a restart
+node lab.mjs crash      # three processes, the leading one is killed
+node lab.mjs handover   # the same with a polite stop
+node lab.mjs stale      # the leader sleeps past its lease and wakes up
+node verify.mjs traces/crash.json traces/handover.json
+node distill.mjs traces/crash.json > traces/crash.replay.json
+node memory.mjs > traces/memory.replay.json   # a class field beside saved state
+```
+
+`bucket.mjs` is a small S3-like store for these tests. It isn't a product and checks no credentials. The full recordings stay local. The `*.replay.json` files are the parts a drawing needs, and every moment names the raw events it comes from.
+
+This shows processes on one computer, not separate machines, networks or clocks. The counter comes from Cloudflare's workerd repository, Apache 2.0, see `counter/NOTICE.md`. This lab is independent of Cloudflare.

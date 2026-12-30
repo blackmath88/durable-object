@@ -1,0 +1,4073 @@
+{
+ "schema": 1,
+ "kind": "recorded",
+ "experiment": "crash",
+ "recordedAt": "2026-12-30T10:38:19.346Z",
+ "platform": {
+  "os": "darwin",
+  "arch": "arm64",
+  "kernel": "27.2.0",
+  "node": "v25.8.2"
+ },
+ "workerd": {
+  "package": "1.20261227.1",
+  "version": "workerd 2026-12-27\nv8 16.1.169.4"
+ },
+ "setting": "Three workerd processes and a test object store on one computer. Not three machines.",
+ "leader": {
+  "before": {
+   "node": "b",
+   "epoch": 1
+  },
+  "after": {
+   "node": "c",
+   "epoch": 2
+  }
+ },
+ "leaseExpiresMs": 19865,
+ "signalToFirstAnswerMs": 20033,
+ "moments": [
+  {
+   "tMs": 1,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "b",
+   "events": [
+    62
+   ]
+  },
+  {
+   "tMs": 4,
+   "kind": "leads",
+   "node": "b",
+   "epoch": 1,
+   "events": [
+    64
+   ]
+  },
+  {
+   "tMs": 6,
+   "kind": "savesCommit",
+   "node": "b",
+   "bytes": 407,
+   "events": [
+    65
+   ]
+  },
+  {
+   "tMs": 7,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    66
+   ]
+  },
+  {
+   "tMs": 8,
+   "kind": "answer",
+   "what": "add",
+   "node": "b",
+   "count": 1,
+   "events": [
+    62,
+    68
+   ]
+  },
+  {
+   "tMs": 8,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    69
+   ]
+  },
+  {
+   "tMs": 9,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    70
+   ]
+  },
+  {
+   "tMs": 11,
+   "kind": "savesCommit",
+   "node": "b",
+   "bytes": 125,
+   "events": [
+    72
+   ]
+  },
+  {
+   "tMs": 11,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    73
+   ]
+  },
+  {
+   "tMs": 11,
+   "kind": "answer",
+   "what": "add",
+   "node": "a",
+   "count": 2,
+   "events": [
+    69,
+    75
+   ]
+  },
+  {
+   "tMs": 11,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    76
+   ]
+  },
+  {
+   "tMs": 13,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    77
+   ]
+  },
+  {
+   "tMs": 14,
+   "kind": "savesCommit",
+   "node": "b",
+   "bytes": 125,
+   "events": [
+    78
+   ]
+  },
+  {
+   "tMs": 14,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    79
+   ]
+  },
+  {
+   "tMs": 15,
+   "kind": "answer",
+   "what": "add",
+   "node": "c",
+   "count": 3,
+   "events": [
+    76,
+    81
+   ]
+  },
+  {
+   "tMs": 15,
+   "kind": "signal",
+   "node": "b",
+   "signal": "SIGKILL",
+   "events": [
+    82
+   ]
+  },
+  {
+   "tMs": 15,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    83
+   ]
+  },
+  {
+   "tMs": 17,
+   "kind": "exit",
+   "node": "b",
+   "code": null,
+   "signal": "SIGKILL",
+   "events": [
+    84
+   ]
+  },
+  {
+   "tMs": 18,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    83,
+    86
+   ]
+  },
+  {
+   "tMs": 170,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    87
+   ]
+  },
+  {
+   "tMs": 172,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    87,
+    89
+   ]
+  },
+  {
+   "tMs": 325,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    90
+   ]
+  },
+  {
+   "tMs": 330,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    90,
+    92
+   ]
+  },
+  {
+   "tMs": 482,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    93
+   ]
+  },
+  {
+   "tMs": 483,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    94
+   ]
+  },
+  {
+   "tMs": 484,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    93,
+    97
+   ]
+  },
+  {
+   "tMs": 636,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    98
+   ]
+  },
+  {
+   "tMs": 638,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    99
+   ]
+  },
+  {
+   "tMs": 639,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    98,
+    102
+   ]
+  },
+  {
+   "tMs": 790,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    103
+   ]
+  },
+  {
+   "tMs": 791,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    104
+   ]
+  },
+  {
+   "tMs": 792,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    103,
+    107
+   ]
+  },
+  {
+   "tMs": 943,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    108
+   ]
+  },
+  {
+   "tMs": 944,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    109
+   ]
+  },
+  {
+   "tMs": 945,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    108,
+    112
+   ]
+  },
+  {
+   "tMs": 1097,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    113
+   ]
+  },
+  {
+   "tMs": 1098,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    114
+   ]
+  },
+  {
+   "tMs": 1099,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    113,
+    117
+   ]
+  },
+  {
+   "tMs": 1252,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    118
+   ]
+  },
+  {
+   "tMs": 1253,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    119
+   ]
+  },
+  {
+   "tMs": 1254,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    118,
+    122
+   ]
+  },
+  {
+   "tMs": 1406,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    123
+   ]
+  },
+  {
+   "tMs": 1407,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    124
+   ]
+  },
+  {
+   "tMs": 1408,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    123,
+    127
+   ]
+  },
+  {
+   "tMs": 1560,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    128
+   ]
+  },
+  {
+   "tMs": 1561,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    129
+   ]
+  },
+  {
+   "tMs": 1562,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    128,
+    132
+   ]
+  },
+  {
+   "tMs": 1714,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    133
+   ]
+  },
+  {
+   "tMs": 1715,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    134
+   ]
+  },
+  {
+   "tMs": 1717,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    133,
+    137
+   ]
+  },
+  {
+   "tMs": 1869,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    138
+   ]
+  },
+  {
+   "tMs": 1870,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    139
+   ]
+  },
+  {
+   "tMs": 1871,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    138,
+    142
+   ]
+  },
+  {
+   "tMs": 2023,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    143
+   ]
+  },
+  {
+   "tMs": 2023,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    144
+   ]
+  },
+  {
+   "tMs": 2024,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    143,
+    147
+   ]
+  },
+  {
+   "tMs": 2175,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    148
+   ]
+  },
+  {
+   "tMs": 2176,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    149
+   ]
+  },
+  {
+   "tMs": 2177,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    148,
+    152
+   ]
+  },
+  {
+   "tMs": 2328,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    153
+   ]
+  },
+  {
+   "tMs": 2330,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    154
+   ]
+  },
+  {
+   "tMs": 2332,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    153,
+    157
+   ]
+  },
+  {
+   "tMs": 2483,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    158
+   ]
+  },
+  {
+   "tMs": 2484,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    159
+   ]
+  },
+  {
+   "tMs": 2486,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    158,
+    162
+   ]
+  },
+  {
+   "tMs": 2638,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    163
+   ]
+  },
+  {
+   "tMs": 2639,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    164
+   ]
+  },
+  {
+   "tMs": 2640,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    163,
+    167
+   ]
+  },
+  {
+   "tMs": 2793,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    168
+   ]
+  },
+  {
+   "tMs": 2796,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    169
+   ]
+  },
+  {
+   "tMs": 2799,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    168,
+    172
+   ]
+  },
+  {
+   "tMs": 2951,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    178
+   ]
+  },
+  {
+   "tMs": 2952,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    179
+   ]
+  },
+  {
+   "tMs": 2954,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    178,
+    182
+   ]
+  },
+  {
+   "tMs": 3106,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    188
+   ]
+  },
+  {
+   "tMs": 3107,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    189
+   ]
+  },
+  {
+   "tMs": 3109,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    188,
+    192
+   ]
+  },
+  {
+   "tMs": 3260,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    193
+   ]
+  },
+  {
+   "tMs": 3261,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    194
+   ]
+  },
+  {
+   "tMs": 3262,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    193,
+    197
+   ]
+  },
+  {
+   "tMs": 3414,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    198
+   ]
+  },
+  {
+   "tMs": 3415,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    199
+   ]
+  },
+  {
+   "tMs": 3417,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    198,
+    202
+   ]
+  },
+  {
+   "tMs": 3569,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    203
+   ]
+  },
+  {
+   "tMs": 3570,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    204
+   ]
+  },
+  {
+   "tMs": 3571,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    203,
+    207
+   ]
+  },
+  {
+   "tMs": 3723,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    208
+   ]
+  },
+  {
+   "tMs": 3724,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    209
+   ]
+  },
+  {
+   "tMs": 3726,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    208,
+    212
+   ]
+  },
+  {
+   "tMs": 3876,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    213
+   ]
+  },
+  {
+   "tMs": 3878,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    214
+   ]
+  },
+  {
+   "tMs": 3879,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    213,
+    217
+   ]
+  },
+  {
+   "tMs": 4031,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    218
+   ]
+  },
+  {
+   "tMs": 4032,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    219
+   ]
+  },
+  {
+   "tMs": 4034,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    218,
+    222
+   ]
+  },
+  {
+   "tMs": 4186,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    223
+   ]
+  },
+  {
+   "tMs": 4187,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    224
+   ]
+  },
+  {
+   "tMs": 4188,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    223,
+    227
+   ]
+  },
+  {
+   "tMs": 4340,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    228
+   ]
+  },
+  {
+   "tMs": 4341,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    229
+   ]
+  },
+  {
+   "tMs": 4342,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    228,
+    232
+   ]
+  },
+  {
+   "tMs": 4494,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    233
+   ]
+  },
+  {
+   "tMs": 4495,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    234
+   ]
+  },
+  {
+   "tMs": 4497,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    233,
+    237
+   ]
+  },
+  {
+   "tMs": 4649,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    238
+   ]
+  },
+  {
+   "tMs": 4650,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    239
+   ]
+  },
+  {
+   "tMs": 4651,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    238,
+    242
+   ]
+  },
+  {
+   "tMs": 4800,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    244
+   ]
+  },
+  {
+   "tMs": 4801,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    245
+   ]
+  },
+  {
+   "tMs": 4803,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    244,
+    248
+   ]
+  },
+  {
+   "tMs": 4953,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    249
+   ]
+  },
+  {
+   "tMs": 4954,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    250
+   ]
+  },
+  {
+   "tMs": 4956,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    249,
+    253
+   ]
+  },
+  {
+   "tMs": 5108,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    255
+   ]
+  },
+  {
+   "tMs": 5109,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    256
+   ]
+  },
+  {
+   "tMs": 5111,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    255,
+    259
+   ]
+  },
+  {
+   "tMs": 5263,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    260
+   ]
+  },
+  {
+   "tMs": 5264,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    261
+   ]
+  },
+  {
+   "tMs": 5266,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    260,
+    264
+   ]
+  },
+  {
+   "tMs": 5417,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    265
+   ]
+  },
+  {
+   "tMs": 5419,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    266
+   ]
+  },
+  {
+   "tMs": 5421,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    265,
+    269
+   ]
+  },
+  {
+   "tMs": 5573,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    270
+   ]
+  },
+  {
+   "tMs": 5575,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    271
+   ]
+  },
+  {
+   "tMs": 5578,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    270,
+    274
+   ]
+  },
+  {
+   "tMs": 5730,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    275
+   ]
+  },
+  {
+   "tMs": 5731,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    276
+   ]
+  },
+  {
+   "tMs": 5733,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    275,
+    279
+   ]
+  },
+  {
+   "tMs": 5885,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    285
+   ]
+  },
+  {
+   "tMs": 5887,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    286
+   ]
+  },
+  {
+   "tMs": 5889,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    285,
+    289
+   ]
+  },
+  {
+   "tMs": 6042,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    295
+   ]
+  },
+  {
+   "tMs": 6044,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    296
+   ]
+  },
+  {
+   "tMs": 6047,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    295,
+    299
+   ]
+  },
+  {
+   "tMs": 6200,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    300
+   ]
+  },
+  {
+   "tMs": 6201,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    301
+   ]
+  },
+  {
+   "tMs": 6204,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    300,
+    304
+   ]
+  },
+  {
+   "tMs": 6356,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    305
+   ]
+  },
+  {
+   "tMs": 6359,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    306
+   ]
+  },
+  {
+   "tMs": 6360,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    305,
+    309
+   ]
+  },
+  {
+   "tMs": 6511,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    310
+   ]
+  },
+  {
+   "tMs": 6512,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    311
+   ]
+  },
+  {
+   "tMs": 6513,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    310,
+    314
+   ]
+  },
+  {
+   "tMs": 6665,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    315
+   ]
+  },
+  {
+   "tMs": 6666,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    316
+   ]
+  },
+  {
+   "tMs": 6667,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    315,
+    319
+   ]
+  },
+  {
+   "tMs": 6818,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    320
+   ]
+  },
+  {
+   "tMs": 6818,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    321
+   ]
+  },
+  {
+   "tMs": 6820,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    320,
+    324
+   ]
+  },
+  {
+   "tMs": 6972,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    325
+   ]
+  },
+  {
+   "tMs": 6974,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    326
+   ]
+  },
+  {
+   "tMs": 6978,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    325,
+    329
+   ]
+  },
+  {
+   "tMs": 7130,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    330
+   ]
+  },
+  {
+   "tMs": 7133,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    331
+   ]
+  },
+  {
+   "tMs": 7136,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    330,
+    334
+   ]
+  },
+  {
+   "tMs": 7289,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    335
+   ]
+  },
+  {
+   "tMs": 7290,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    336
+   ]
+  },
+  {
+   "tMs": 7293,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    335,
+    339
+   ]
+  },
+  {
+   "tMs": 7445,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    340
+   ]
+  },
+  {
+   "tMs": 7446,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    341
+   ]
+  },
+  {
+   "tMs": 7449,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    340,
+    344
+   ]
+  },
+  {
+   "tMs": 7601,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    345
+   ]
+  },
+  {
+   "tMs": 7603,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    346
+   ]
+  },
+  {
+   "tMs": 7605,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    345,
+    349
+   ]
+  },
+  {
+   "tMs": 7756,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    350
+   ]
+  },
+  {
+   "tMs": 7757,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    351
+   ]
+  },
+  {
+   "tMs": 7758,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    350,
+    354
+   ]
+  },
+  {
+   "tMs": 7911,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    355
+   ]
+  },
+  {
+   "tMs": 7919,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    356
+   ]
+  },
+  {
+   "tMs": 7923,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    355,
+    358
+   ]
+  },
+  {
+   "tMs": 8075,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    360
+   ]
+  },
+  {
+   "tMs": 8075,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    361
+   ]
+  },
+  {
+   "tMs": 8077,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    360,
+    364
+   ]
+  },
+  {
+   "tMs": 8229,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    365
+   ]
+  },
+  {
+   "tMs": 8230,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    366
+   ]
+  },
+  {
+   "tMs": 8231,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    365,
+    369
+   ]
+  },
+  {
+   "tMs": 8383,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    370
+   ]
+  },
+  {
+   "tMs": 8384,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    371
+   ]
+  },
+  {
+   "tMs": 8386,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    370,
+    374
+   ]
+  },
+  {
+   "tMs": 8538,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    375
+   ]
+  },
+  {
+   "tMs": 8539,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    376
+   ]
+  },
+  {
+   "tMs": 8540,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    375,
+    379
+   ]
+  },
+  {
+   "tMs": 8692,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    380
+   ]
+  },
+  {
+   "tMs": 8693,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    381
+   ]
+  },
+  {
+   "tMs": 8694,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    380,
+    384
+   ]
+  },
+  {
+   "tMs": 8846,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    390
+   ]
+  },
+  {
+   "tMs": 8847,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    391
+   ]
+  },
+  {
+   "tMs": 8848,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    390,
+    394
+   ]
+  },
+  {
+   "tMs": 8999,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    400
+   ]
+  },
+  {
+   "tMs": 9000,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    401
+   ]
+  },
+  {
+   "tMs": 9001,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    400,
+    404
+   ]
+  },
+  {
+   "tMs": 9153,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    405
+   ]
+  },
+  {
+   "tMs": 9154,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    406
+   ]
+  },
+  {
+   "tMs": 9155,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    405,
+    409
+   ]
+  },
+  {
+   "tMs": 9307,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    410
+   ]
+  },
+  {
+   "tMs": 9308,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    411
+   ]
+  },
+  {
+   "tMs": 9309,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    410,
+    414
+   ]
+  },
+  {
+   "tMs": 9461,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    415
+   ]
+  },
+  {
+   "tMs": 9462,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    416
+   ]
+  },
+  {
+   "tMs": 9464,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    415,
+    419
+   ]
+  },
+  {
+   "tMs": 9615,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    420
+   ]
+  },
+  {
+   "tMs": 9616,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    421
+   ]
+  },
+  {
+   "tMs": 9617,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    420,
+    424
+   ]
+  },
+  {
+   "tMs": 9769,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    425
+   ]
+  },
+  {
+   "tMs": 9770,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    426
+   ]
+  },
+  {
+   "tMs": 9772,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    425,
+    429
+   ]
+  },
+  {
+   "tMs": 9924,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    430
+   ]
+  },
+  {
+   "tMs": 9925,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    431
+   ]
+  },
+  {
+   "tMs": 9926,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    430,
+    434
+   ]
+  },
+  {
+   "tMs": 10079,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    435
+   ]
+  },
+  {
+   "tMs": 10080,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    436
+   ]
+  },
+  {
+   "tMs": 10081,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    435,
+    439
+   ]
+  },
+  {
+   "tMs": 10231,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    440
+   ]
+  },
+  {
+   "tMs": 10232,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    441
+   ]
+  },
+  {
+   "tMs": 10233,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    440,
+    444
+   ]
+  },
+  {
+   "tMs": 10384,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    445
+   ]
+  },
+  {
+   "tMs": 10385,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    446
+   ]
+  },
+  {
+   "tMs": 10387,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    445,
+    449
+   ]
+  },
+  {
+   "tMs": 10539,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    450
+   ]
+  },
+  {
+   "tMs": 10541,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    451
+   ]
+  },
+  {
+   "tMs": 10542,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    450,
+    454
+   ]
+  },
+  {
+   "tMs": 10693,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    455
+   ]
+  },
+  {
+   "tMs": 10694,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    456
+   ]
+  },
+  {
+   "tMs": 10696,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    455,
+    459
+   ]
+  },
+  {
+   "tMs": 10848,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    460
+   ]
+  },
+  {
+   "tMs": 10849,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    461
+   ]
+  },
+  {
+   "tMs": 10851,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    460,
+    464
+   ]
+  },
+  {
+   "tMs": 11001,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    465
+   ]
+  },
+  {
+   "tMs": 11002,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    466
+   ]
+  },
+  {
+   "tMs": 11004,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    465,
+    469
+   ]
+  },
+  {
+   "tMs": 11156,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    470
+   ]
+  },
+  {
+   "tMs": 11157,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    471
+   ]
+  },
+  {
+   "tMs": 11158,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    470,
+    474
+   ]
+  },
+  {
+   "tMs": 11310,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    475
+   ]
+  },
+  {
+   "tMs": 11311,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    476
+   ]
+  },
+  {
+   "tMs": 11312,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    475,
+    479
+   ]
+  },
+  {
+   "tMs": 11463,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    480
+   ]
+  },
+  {
+   "tMs": 11465,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    481
+   ]
+  },
+  {
+   "tMs": 11467,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    480,
+    484
+   ]
+  },
+  {
+   "tMs": 11619,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    485
+   ]
+  },
+  {
+   "tMs": 11621,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    486
+   ]
+  },
+  {
+   "tMs": 11623,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    485,
+    489
+   ]
+  },
+  {
+   "tMs": 11775,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    490
+   ]
+  },
+  {
+   "tMs": 11776,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    491
+   ]
+  },
+  {
+   "tMs": 11779,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    490,
+    494
+   ]
+  },
+  {
+   "tMs": 11930,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    500
+   ]
+  },
+  {
+   "tMs": 11931,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    501
+   ]
+  },
+  {
+   "tMs": 11932,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    500,
+    504
+   ]
+  },
+  {
+   "tMs": 12085,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    510
+   ]
+  },
+  {
+   "tMs": 12086,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    511
+   ]
+  },
+  {
+   "tMs": 12088,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    510,
+    514
+   ]
+  },
+  {
+   "tMs": 12240,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    515
+   ]
+  },
+  {
+   "tMs": 12241,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    516
+   ]
+  },
+  {
+   "tMs": 12242,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    515,
+    519
+   ]
+  },
+  {
+   "tMs": 12393,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    520
+   ]
+  },
+  {
+   "tMs": 12394,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    521
+   ]
+  },
+  {
+   "tMs": 12395,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    520,
+    524
+   ]
+  },
+  {
+   "tMs": 12547,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    525
+   ]
+  },
+  {
+   "tMs": 12548,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    526
+   ]
+  },
+  {
+   "tMs": 12549,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    525,
+    529
+   ]
+  },
+  {
+   "tMs": 12702,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    530
+   ]
+  },
+  {
+   "tMs": 12705,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    531
+   ]
+  },
+  {
+   "tMs": 12708,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    530,
+    533
+   ]
+  },
+  {
+   "tMs": 12858,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    535
+   ]
+  },
+  {
+   "tMs": 12860,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    536
+   ]
+  },
+  {
+   "tMs": 12861,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    535,
+    539
+   ]
+  },
+  {
+   "tMs": 13013,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    540
+   ]
+  },
+  {
+   "tMs": 13014,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    541
+   ]
+  },
+  {
+   "tMs": 13016,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    540,
+    544
+   ]
+  },
+  {
+   "tMs": 13168,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    545
+   ]
+  },
+  {
+   "tMs": 13169,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    546
+   ]
+  },
+  {
+   "tMs": 13172,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    545,
+    548
+   ]
+  },
+  {
+   "tMs": 13324,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    550
+   ]
+  },
+  {
+   "tMs": 13325,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    551
+   ]
+  },
+  {
+   "tMs": 13327,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    550,
+    554
+   ]
+  },
+  {
+   "tMs": 13480,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    555
+   ]
+  },
+  {
+   "tMs": 13483,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    556
+   ]
+  },
+  {
+   "tMs": 13486,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    555,
+    559
+   ]
+  },
+  {
+   "tMs": 13639,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    560
+   ]
+  },
+  {
+   "tMs": 13641,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    561
+   ]
+  },
+  {
+   "tMs": 13645,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    560,
+    564
+   ]
+  },
+  {
+   "tMs": 13795,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    565
+   ]
+  },
+  {
+   "tMs": 13796,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    566
+   ]
+  },
+  {
+   "tMs": 13798,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    565,
+    569
+   ]
+  },
+  {
+   "tMs": 13948,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    570
+   ]
+  },
+  {
+   "tMs": 13950,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    571
+   ]
+  },
+  {
+   "tMs": 13951,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    570,
+    574
+   ]
+  },
+  {
+   "tMs": 14103,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    575
+   ]
+  },
+  {
+   "tMs": 14104,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    576
+   ]
+  },
+  {
+   "tMs": 14105,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    575,
+    579
+   ]
+  },
+  {
+   "tMs": 14257,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    580
+   ]
+  },
+  {
+   "tMs": 14258,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    581
+   ]
+  },
+  {
+   "tMs": 14259,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    580,
+    584
+   ]
+  },
+  {
+   "tMs": 14410,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    585
+   ]
+  },
+  {
+   "tMs": 14411,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    586
+   ]
+  },
+  {
+   "tMs": 14412,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    585,
+    589
+   ]
+  },
+  {
+   "tMs": 14564,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    590
+   ]
+  },
+  {
+   "tMs": 14566,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    591
+   ]
+  },
+  {
+   "tMs": 14570,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    590,
+    593
+   ]
+  },
+  {
+   "tMs": 14723,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    595
+   ]
+  },
+  {
+   "tMs": 14724,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    596
+   ]
+  },
+  {
+   "tMs": 14726,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    595,
+    599
+   ]
+  },
+  {
+   "tMs": 14878,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    605
+   ]
+  },
+  {
+   "tMs": 14879,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    606
+   ]
+  },
+  {
+   "tMs": 14880,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    605,
+    609
+   ]
+  },
+  {
+   "tMs": 15033,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    615
+   ]
+  },
+  {
+   "tMs": 15034,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    616
+   ]
+  },
+  {
+   "tMs": 15036,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    615,
+    619
+   ]
+  },
+  {
+   "tMs": 15188,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    620
+   ]
+  },
+  {
+   "tMs": 15189,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    621
+   ]
+  },
+  {
+   "tMs": 15191,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    620,
+    624
+   ]
+  },
+  {
+   "tMs": 15344,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    625
+   ]
+  },
+  {
+   "tMs": 15345,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    626
+   ]
+  },
+  {
+   "tMs": 15347,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    625,
+    629
+   ]
+  },
+  {
+   "tMs": 15500,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    630
+   ]
+  },
+  {
+   "tMs": 15502,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    631
+   ]
+  },
+  {
+   "tMs": 15505,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    630,
+    634
+   ]
+  },
+  {
+   "tMs": 15657,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    635
+   ]
+  },
+  {
+   "tMs": 15658,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    636
+   ]
+  },
+  {
+   "tMs": 15660,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    635,
+    639
+   ]
+  },
+  {
+   "tMs": 15813,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    640
+   ]
+  },
+  {
+   "tMs": 15815,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    641
+   ]
+  },
+  {
+   "tMs": 15816,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    640,
+    644
+   ]
+  },
+  {
+   "tMs": 15968,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    645
+   ]
+  },
+  {
+   "tMs": 15969,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    646
+   ]
+  },
+  {
+   "tMs": 15971,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    645,
+    649
+   ]
+  },
+  {
+   "tMs": 16123,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    650
+   ]
+  },
+  {
+   "tMs": 16124,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    651
+   ]
+  },
+  {
+   "tMs": 16125,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    650,
+    654
+   ]
+  },
+  {
+   "tMs": 16278,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    655
+   ]
+  },
+  {
+   "tMs": 16278,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    656
+   ]
+  },
+  {
+   "tMs": 16280,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    655,
+    659
+   ]
+  },
+  {
+   "tMs": 16432,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    660
+   ]
+  },
+  {
+   "tMs": 16433,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    661
+   ]
+  },
+  {
+   "tMs": 16434,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    660,
+    664
+   ]
+  },
+  {
+   "tMs": 16586,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    665
+   ]
+  },
+  {
+   "tMs": 16587,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    666
+   ]
+  },
+  {
+   "tMs": 16588,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    665,
+    669
+   ]
+  },
+  {
+   "tMs": 16741,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    670
+   ]
+  },
+  {
+   "tMs": 16741,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    671
+   ]
+  },
+  {
+   "tMs": 16743,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    670,
+    674
+   ]
+  },
+  {
+   "tMs": 16895,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    675
+   ]
+  },
+  {
+   "tMs": 16896,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    676
+   ]
+  },
+  {
+   "tMs": 16897,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    675,
+    679
+   ]
+  },
+  {
+   "tMs": 17049,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    680
+   ]
+  },
+  {
+   "tMs": 17050,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    681
+   ]
+  },
+  {
+   "tMs": 17051,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    680,
+    684
+   ]
+  },
+  {
+   "tMs": 17203,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    685
+   ]
+  },
+  {
+   "tMs": 17204,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    686
+   ]
+  },
+  {
+   "tMs": 17206,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    685,
+    689
+   ]
+  },
+  {
+   "tMs": 17358,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    690
+   ]
+  },
+  {
+   "tMs": 17360,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    691
+   ]
+  },
+  {
+   "tMs": 17364,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    690,
+    694
+   ]
+  },
+  {
+   "tMs": 17517,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    695
+   ]
+  },
+  {
+   "tMs": 17517,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    696
+   ]
+  },
+  {
+   "tMs": 17519,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    695,
+    699
+   ]
+  },
+  {
+   "tMs": 17670,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    700
+   ]
+  },
+  {
+   "tMs": 17671,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    701
+   ]
+  },
+  {
+   "tMs": 17673,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    700,
+    704
+   ]
+  },
+  {
+   "tMs": 17823,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    710
+   ]
+  },
+  {
+   "tMs": 17824,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    711
+   ]
+  },
+  {
+   "tMs": 17826,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    710,
+    714
+   ]
+  },
+  {
+   "tMs": 17976,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    720
+   ]
+  },
+  {
+   "tMs": 17977,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    721
+   ]
+  },
+  {
+   "tMs": 17978,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    720,
+    724
+   ]
+  },
+  {
+   "tMs": 18131,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    725
+   ]
+  },
+  {
+   "tMs": 18131,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    726
+   ]
+  },
+  {
+   "tMs": 18133,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    725,
+    729
+   ]
+  },
+  {
+   "tMs": 18284,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    730
+   ]
+  },
+  {
+   "tMs": 18285,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    731
+   ]
+  },
+  {
+   "tMs": 18286,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    730,
+    734
+   ]
+  },
+  {
+   "tMs": 18438,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    735
+   ]
+  },
+  {
+   "tMs": 18440,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    736
+   ]
+  },
+  {
+   "tMs": 18441,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    735,
+    739
+   ]
+  },
+  {
+   "tMs": 18593,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    740
+   ]
+  },
+  {
+   "tMs": 18594,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    741
+   ]
+  },
+  {
+   "tMs": 18596,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    740,
+    744
+   ]
+  },
+  {
+   "tMs": 18748,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    745
+   ]
+  },
+  {
+   "tMs": 18751,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    746
+   ]
+  },
+  {
+   "tMs": 18756,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    745,
+    748
+   ]
+  },
+  {
+   "tMs": 18908,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    750
+   ]
+  },
+  {
+   "tMs": 18911,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    751
+   ]
+  },
+  {
+   "tMs": 18915,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    750,
+    754
+   ]
+  },
+  {
+   "tMs": 19065,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    755
+   ]
+  },
+  {
+   "tMs": 19066,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    756
+   ]
+  },
+  {
+   "tMs": 19068,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    755,
+    759
+   ]
+  },
+  {
+   "tMs": 19220,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    760
+   ]
+  },
+  {
+   "tMs": 19221,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    761
+   ]
+  },
+  {
+   "tMs": 19222,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    760,
+    764
+   ]
+  },
+  {
+   "tMs": 19375,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    765
+   ]
+  },
+  {
+   "tMs": 19376,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    766
+   ]
+  },
+  {
+   "tMs": 19377,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    765,
+    769
+   ]
+  },
+  {
+   "tMs": 19529,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    770
+   ]
+  },
+  {
+   "tMs": 19530,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    771
+   ]
+  },
+  {
+   "tMs": 19532,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    770,
+    774
+   ]
+  },
+  {
+   "tMs": 19683,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    775
+   ]
+  },
+  {
+   "tMs": 19684,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    776
+   ]
+  },
+  {
+   "tMs": 19686,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    775,
+    779
+   ]
+  },
+  {
+   "tMs": 19837,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    780
+   ]
+  },
+  {
+   "tMs": 19838,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    781
+   ]
+  },
+  {
+   "tMs": 19840,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    780,
+    784
+   ]
+  },
+  {
+   "tMs": 19991,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    785
+   ]
+  },
+  {
+   "tMs": 19993,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    786
+   ]
+  },
+  {
+   "tMs": 19994,
+   "kind": "claims",
+   "node": "c",
+   "epoch": 2,
+   "events": [
+    788
+   ]
+  },
+  {
+   "tMs": 20001,
+   "kind": "restores",
+   "node": "c",
+   "bytes": 407,
+   "events": [
+    791
+   ]
+  },
+  {
+   "tMs": 20001,
+   "kind": "restores",
+   "node": "c",
+   "bytes": 125,
+   "events": [
+    792
+   ]
+  },
+  {
+   "tMs": 20001,
+   "kind": "restores",
+   "node": "c",
+   "bytes": 125,
+   "events": [
+    793
+   ]
+  },
+  {
+   "tMs": 20011,
+   "kind": "savesSnapshot",
+   "node": "c",
+   "bytes": 307,
+   "events": [
+    794
+   ]
+  },
+  {
+   "tMs": 20011,
+   "kind": "leads",
+   "node": "c",
+   "epoch": 2,
+   "events": [
+    795
+   ]
+  },
+  {
+   "tMs": 20048,
+   "kind": "answer",
+   "what": "read",
+   "node": "c",
+   "count": 3,
+   "events": [
+    785,
+    797
+   ]
+  },
+  {
+   "tMs": 20048,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    798
+   ]
+  },
+  {
+   "tMs": 20049,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    799
+   ]
+  },
+  {
+   "tMs": 20056,
+   "kind": "savesCommit",
+   "node": "c",
+   "bytes": 122,
+   "events": [
+    800
+   ]
+  },
+  {
+   "tMs": 20056,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    801
+   ]
+  },
+  {
+   "tMs": 20057,
+   "kind": "answer",
+   "what": "add",
+   "node": "a",
+   "count": 4,
+   "events": [
+    798,
+    803
+   ]
+  },
+  {
+   "tMs": 20057,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    804
+   ]
+  },
+  {
+   "tMs": 20058,
+   "kind": "savesCommit",
+   "node": "c",
+   "bytes": 125,
+   "events": [
+    805
+   ]
+  },
+  {
+   "tMs": 20058,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    806
+   ]
+  },
+  {
+   "tMs": 20059,
+   "kind": "answer",
+   "what": "add",
+   "node": "c",
+   "count": 5,
+   "events": [
+    804,
+    808
+   ]
+  }
+ ]
+}
