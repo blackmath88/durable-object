@@ -1,8 +1,8 @@
 // Application 2 for seat: Book a rest (Bend it, Local simulation)
 // A two-bar loop with one silence for sale. Two players want it, one claim wins,
-// and from the next bar on a note is missing, with the winner's initial over the gap.
+// and from the next time round a note is missing, with the winner's initial over the gap.
 // Play the loop twice whole first, so that the hole can be heard.
-// Changes only take effect at the next bar. All sound comes from one device.
+// Changes only take effect the next time round. All sound comes from one device.
 
 import {
   STAGE_BOX,
@@ -171,7 +171,7 @@ export function drawBookARest(s, { progress = 1, animated = false } = {}) {
       out += sLine(x + 7.5, y - 2, x + 7.5, y - 44, { stroke, sw: 1.7 });
 
       if (isPendingRest) {
-        // Pending rest takes effect at the next bar: dashed bracket + winner initial
+        // Pending rest takes effect the next time round: dashed bracket + winner initial
         out += sRect(x - 16, staffTop - 8, 32, staffBot - staffTop + 16, {
           rx: 4,
           fill: "none",
@@ -193,7 +193,7 @@ export function drawBookARest(s, { progress = 1, animated = false } = {}) {
   const topText = s.activeRest
     ? `Silence active · beat ${s.activeRest.beat + 1} (${NAME[s.activeRest.owner]})`
     : s.pendingRest
-      ? `Sold to ${NAME[s.pendingRest.owner]} · starts next bar`
+      ? `Sold to ${NAME[s.pendingRest.owner]} · starts next time round`
       : s.loopsPlayed === 0
         ? "The whole loop"
         : "One silence for sale";
@@ -221,7 +221,7 @@ export function drawBookARest(s, { progress = 1, animated = false } = {}) {
   const footText = s.activeRest
     ? "The missing note sounds as silence on every repeat"
     : s.pendingRest
-      ? "The next bar plays with one note missing"
+      ? "The next time round, one note is missing"
       : "Hear the loop whole, then sell the one rest";
   out += sText(midX, 358, footText, {
     size: 13.5,
@@ -246,7 +246,7 @@ export function bookARestReport(events, ui) {
   }
   if (last.kind === "play") {
     if (last.activated) {
-      return `Next bar: ${NAME[last.activeRest.owner]}'s rest took effect on beat ${last.activeRest.beat + 1}, leaving a silent gap in the loop.`;
+      return `Next time round: ${NAME[last.activeRest.owner]}'s rest took effect on beat ${last.activeRest.beat + 1}, leaving a silent gap in the loop.`;
     }
     if (last.activeRest) {
       return `Played the two-bar loop with ${NAME[last.activeRest.owner]}'s rest on beat ${last.activeRest.beat + 1}.`;
@@ -258,12 +258,12 @@ export function bookARestReport(events, ui) {
   }
   if (last.kind === "claim") {
     const who = last.owner === "A" ? "Ada" : "Ben";
-    return `${who} bought the one silence (beat ${last.beat + 1}); it will not cut the current bar and takes effect at the next bar.`;
+    return `${who} bought the one silence (beat ${last.beat + 1}); it takes effect the next time the loop is played.`;
   }
   if (last.kind === "race") {
     const win = last.owner === "A" ? "Ada" : "Ben";
     const lose = last.loser === "A" ? "Ada" : "Ben";
-    return `Both claimed at once: ${win} won beat ${last.beat + 1} and ${lose} was refused; changes wait for the next bar, and all sound plays from this one device.`;
+    return `Both claimed at once: ${win} won beat ${last.beat + 1} and ${lose} was refused; the change waits for the next time round, and all sound plays from this one device.`;
   }
   if (last.kind === "refuse") {
     const lose = last.player === "A" ? "Ada" : "Ben";
@@ -271,7 +271,7 @@ export function bookARestReport(events, ui) {
     return `${lose} was refused because ${win} already bought the only silence in this loop.`;
   }
   if (last.kind === "new-round") {
-    return `Opened round ${last.round} with all 8 notes restored and the silence back for sale.`;
+    return "All 8 notes are back, and the silence is for sale again.";
   }
   return "Two bars, one silence for sale.";
 }
@@ -282,7 +282,7 @@ export function bookARestControls(events) {
   const waitingNextBar = Boolean(s.pendingRest && !s.activeRest);
   return [
     {
-      label: waitingNextBar ? "Play next bar" : needWhole ? "Play the whole loop" : "Play loop again",
+      label: waitingNextBar ? "Play the next round" : needWhole ? "Play the whole loop" : "Play loop again",
       primary: needWhole || waitingNextBar,
       disabled: false,
       event: () => ({ type: "play" }),
@@ -299,7 +299,7 @@ export function bookARestControls(events) {
       event: () => ({ type: "claim", player: "B" }),
     },
     {
-      label: s.sold ? "Open next round" : "Both claim at once",
+      label: s.sold ? "Sell it again" : "Both claim at once",
       disabled: needWhole,
       event: () => (s.sold ? { type: "new-round" } : { type: "race", first: s.round % 2 === 1 ? "A" : "B" }),
     },
@@ -309,7 +309,7 @@ export function bookARestControls(events) {
 export default {
   slug: "book-a-rest",
   title: "Book a rest",
-  line: "A two-bar loop with one silence for sale. Hear it whole, let one player win, and hear the gap on the next bar.",
+  line: "A two-bar loop with one silence for sale. Hear it whole, let one player win, and hear the gap the next time round.",
   use: "bend",
   kind: "simulation",
   list: BOOK_A_REST_LIST,

@@ -77,6 +77,33 @@ The two runs agree on **23 of 30**. ✕ marks a disagreement. The columns give t
 - **The removal question.** "Would it lose its interesting property without this Durable Object behaviour?" The brief for the engineer was too strict ("could a small server with a database do it?"), and 142 of 150 ideas failed. That was a mistake in the brief. The judge was told to ask about the behaviour, not the product. Read this way, all thirty pass: each stops making sense when the lag, the loss, the single alarm, the one decision or the early stop is taken away. None of them proves that only Cloudflare could do it.
 - **The alarm example.** The engineer wrote that Cloudflare's example deletes everything after sending. The current page deletes only the keys that were sent, as the site says. The judge checked this separately and agrees. Nothing was changed.
 
+## How the finished applications were judged
+
+Every build was judged by a model from a different lab than its builder. The judges read and ran the code. No judge saw a picture.
+
+| Build | Examples | Builder's lab | Judge's lab | Checks passed |
+|---|---|---|---|---|
+| Gallery and counter | counter | Google | OpenAI | 7 of 9 |
+| Sleeping city | hib | Google | OpenAI | 4 of 8 |
+| Night bus | ws | OpenAI | Google | 7 of 8 |
+| Workshop | session | OpenAI | Google | 6 of 7 |
+| Batch a | memory, test, ttl, user | Google | OpenAI | 3 of 7, again 3 of 7 after repairs |
+| Batch b | kv, control, meta, stream | OpenAI | Zhipu | 7 of 7 |
+| Batch c | alarm, timers, in, seat | Google | OpenAI | 2 of 7, again 2 of 7 after repairs |
+| Batch d | out, load, tenants | OpenAI | Zhipu | 7 of 7 |
+
+The scores do not compare across judges: the OpenAI judge was the strictest, and it never judged b or d. "Unsure" counts as not passed. In a and c that includes the full test suite, which could not be installed in the judge's sandbox, and whether a reader would recognise the drawings.
+
+The second round on a and c no longer listed the first round's defects, but found new ones. Those were repaired as well. Nobody has judged the state after that.
+
+The most useful finding: the rule displayed for "One envelope" lost an edit that was saved between a lost receipt and the retry, while the drawing next to it did the right thing. The builder's test did not run the rule. The rule now seals the envelope before sending, and the test executes the displayed text.
+
+Not followed:
+
+- **A selected option that does nothing when pressed.** "Order of arrival" is already chosen when the typewriter opens. Pressing the current choice again changes nothing anywhere else either.
+- **Two whole passes before the rest is sold.** One pass is enough to hear the gap later, and it keeps the surprise within three presses.
+- **Repeated messages in batch c.** They would cut a movement short, but no button in those eight applications sends a message twice.
+
 ## Too good to lose
 
 `control-b5` a banned word that reaches one listening booth later · `seat-b3` one minute of searchlight over the city in your colour · `out-b1` shop blinds breathing with one buoy in the Atlantic · `load-b4` hear a handover go wrong as a double strike · `kv-b2` a canon whose second voice is the delay · `ttl-b2` a note that dies faster the more it is read · `memory-b4` a telephone that forgets · `alarm-b5` a lamp that admits it came late.

@@ -31,7 +31,7 @@ test("tool-library: crashed reminder leaves card and open loans untouched; card 
   assert.equal(s.loans.length, 1);
   assert.equal(s.cardCount, 0);
   assert.equal(s.cardLagging, true);
-  assert.match(s.report, /follows a moment later/);
+  assert.match(s.report, /waits for its own update/);
 
   // Crash the reminder run: card and open loan remain untouched
   store.append(list, { type: "crash-reminder" });

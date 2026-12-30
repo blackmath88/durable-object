@@ -66,10 +66,10 @@ export function toolLibraryView(events, ui) {
     report = `Library message ${ui.lastDuplicateId} arrived twice and changed nothing.`;
   } else if (last?.kind === "borrow") {
     const label = TOOLS.find((t) => t.id === last.tool)?.label ?? last.tool;
-    report = `Loan ${last.loanId} opened for ${label}; the member card is a separate object, so its count follows a moment later.`;
+    report = `Loan ${last.loanId} opened for ${label}; the member card is a separate object, so its count waits for its own update.`;
   } else if (last?.kind === "return") {
     const label = TOOLS.find((t) => t.id === last.tool)?.label ?? last.tool;
-    report = `Loan ${last.loanId} closed and ${label} is back on the shelf; the member card hears about it a moment later.`;
+    report = `Loan ${last.loanId} closed and ${label} is back on the shelf; the member card waits for its own update.`;
   } else if (last?.kind === "sync") {
     report = `The member card caught up to ${last.count} open ${last.count === 1 ? "loan" : "loans"}; separate objects never update in one shared step.`;
   } else if (last?.kind === "crash") {

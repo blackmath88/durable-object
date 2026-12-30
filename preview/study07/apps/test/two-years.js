@@ -19,7 +19,6 @@ export function deriveTwoYears(events) {
     if (event.type === "age") {
       s.day += STEP_DAYS;
       s.evictions += 1;
-      s.tally += 48;
       // Eviction wipes anything never saved to storage; closing alarm rings by hand.
       const lostLamp = !s.lampSaved && s.lampIntact;
       if (!s.lampSaved) s.lampIntact = false;

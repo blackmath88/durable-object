@@ -82,7 +82,7 @@ export function mountMemory(stage, { reducedMotion = false, clock } = {}, view, 
       shown = events.length;
       const interrupted = frame !== null;
       cancel();
-      const state = view(events, ui);
+      const state = view(events, { ...ui, lastDuplicateId: null }); // the sentence below tells of repeats
       const { markup, label } = draw(state, ui);
       if (paint !== markup) {
         svg.innerHTML = markup;

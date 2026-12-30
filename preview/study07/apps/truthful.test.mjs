@@ -14,14 +14,14 @@ import { oneFoxReport } from "./in/one-fox.js";
 test("tool library: sentence, card and button agree on whether an update is still under way", () => {
   const events = [{ type: "borrow", tool: "saw" }, { type: "sync-card" }, { type: "return" }, { type: "borrow", tool: "saw" }];
   const v = toolLibraryView(events, {});
-  assert.match(v.report, /follows a moment later/);
+  assert.match(v.report, /waits for its own update/);
   assert.equal(v.cardLagging, true);
   assert.equal(v.controls.find((c) => /card count/i.test(c.label)).disabled, false);
 });
 
-test("dressing room: a deadline that stays is not called moved", () => {
-  assert.match(dressingRoom.report([{ type: "next-band" }], {}), /stays at 20:00/);
-  assert.match(dressingRoom.report([{ type: "visit" }, { type: "next-band" }], {}), /stays at 21:00/);
+test("dressing room: every visit moves the deadline, the next band included", () => {
+  assert.match(dressingRoom.report([{ type: "next-band" }], {}), /moves the alarm to 21:00/);
+  assert.match(dressingRoom.report([{ type: "visit" }, { type: "next-band" }], {}), /moves the alarm to 22:00/);
 });
 
 test("applause: with every seat in time, a late alarm refuses nobody", () => {

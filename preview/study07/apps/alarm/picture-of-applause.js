@@ -331,7 +331,7 @@ export function applauseReport(events, ui) {
   const s = deriveApplause(events);
   const last = s.last;
   if (!last) {
-    return "Twelve seats are quiet; start a clap from any seat to open a fixed ten-second exposure.";
+    return "Twelve seats are quiet; choose where the clap starts to open a fixed ten-second exposure.";
   }
   if (last.kind === "start") {
     return `Clap started at ${SEATS[last.seat].name}, opening a fixed ten-second cut-off and arming one alarm.`;
