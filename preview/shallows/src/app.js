@@ -1,6 +1,7 @@
 import { initCover, initSeam } from "./cover.js";
 import { initOpening } from "./opening.js";
 import { initFleckTransition } from "./transition.js";
+import { initDoors } from "./doors.js";
 import { initRouter } from "./router.js";
 
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -55,7 +56,8 @@ const transition = initFleckTransition({
   },
 });
 
-const router = initRouter({ catalogue });
+const doors = initDoors({ catalogue, isReducedMotion });
+const router = initRouter({ catalogue, doors });
 
 reducedMotionQuery.addEventListener("change", (e) => {
   reducedMotion = e.matches;

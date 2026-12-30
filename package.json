@@ -10,6 +10,7 @@
     "test:learn": "node tests/learn.js",
     "build:shallows": "node preview/shallows/build.mjs",
     "test:shallows": "node preview/shallows/build.mjs && node tests/shallows.js",
+    "test:figures": "node tests/figures.js && node labs/docs-figures/check.mjs",
     "test:parity": "node tests/parity.js . --controls",
     "test:drift": "node tests/drift.js"
   },

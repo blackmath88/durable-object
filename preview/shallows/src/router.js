@@ -1,8 +1,8 @@
 // Single hash router for the entire page.
-// Owns location.hash, deep links (#counter .. #tenants), Back button, Escape,
+// Owns location.hash, deep links (#counter .. #tenants, #counter/machine), Back button, Escape,
 // ArrowRight inside modal, and scroll + focus restoration.
 
-export function initRouter({ catalogue }) {
+export function initRouter({ catalogue, doors }) {
   // The rest of the page leaves the tab order and the accessibility tree while an example is open.
   const setBackground = (inert) => {
     for (const el of document.querySelectorAll("body > :not(#cat-view, script)")) el.inert = inert;
@@ -29,12 +29,19 @@ export function initRouter({ catalogue }) {
   let origin = null;
 
   function syncFromHash() {
-    const id = location.hash.slice(1);
+    const [id, door] = location.hash.slice(1).split("/");
     const shown = catalogue.getOpen();
+    const inDoor = catalogue.hasExample(id) && door !== undefined && door === doors.slugOf(id);
+    const left = inDoor ? null : doors.hide();
     if (catalogue.hasExample(id)) {
       if (!shown) lockScroll();
       origin = history.state?.origin ?? null;
-      if (shown !== id) catalogue.openExample(id);
+      if (shown !== id || left) {
+        catalogue.openExample(id);
+        doors.offer(id);
+      }
+      if (inDoor) doors.show(id);
+      else if (left === id) document.querySelector("[data-door]").focus({ preventScroll: true });
     } else if (shown) {
       unlockScroll(catalogue.closeExample(), origin);
     }
@@ -48,8 +55,21 @@ export function initRouter({ catalogue }) {
     syncFromHash();
   }
 
+  function openDoor(id) {
+    history.pushState({ ...history.state, door: true }, "", `#${id}/${doors.slugOf(id)}`);
+    syncFromHash();
+  }
+
   function close() {
     if (!catalogue.getOpen()) return;
+    if (doors.getShown()) {
+      if (history.state?.door) history.back();
+      else {
+        history.replaceState(history.state, "", "#" + doors.getShown());
+        syncFromHash();
+      }
+      return;
+    }
     if (history.state?.origin) {
       history.back();
     } else {
@@ -67,11 +87,16 @@ export function initRouter({ catalogue }) {
     if (e.key === "Escape") {
       e.preventDefault();
       close();
-    } else if (e.key === "ArrowRight") {
+    } else if (e.key === "ArrowRight" && !doors.getShown()) {
       if (e.metaKey || e.altKey || e.ctrlKey) return;
       const nx = catalogue.nextExample();
       if (nx) open(nx);
     }
+  });
+
+  document.getElementById("cat-side").addEventListener("click", (e) => {
+    const door = e.target.closest("[data-door]");
+    if (door) openDoor(door.dataset.door);
   });
 
   // Expose router hooks for catalogue cards and modal controls

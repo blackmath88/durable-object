@@ -3,7 +3,7 @@
 // Derives the catalogue section from src/catalogue.html, a corrected copy of
 // design/catalogue/index.html, and fails loudly if that file no longer matches what this build expects.
 
-import { readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
+import { cp, readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { stills, SUMMARY } from "./src/opening.js";
@@ -324,7 +324,7 @@ function nextExample() {
 
 $('cat-side').onclick = e => {
   const t = e.target.closest('button');
-  if (!t || !open) return;
+  if (!t || !open || t.dataset.door) return;
   if (t.dataset.b !== undefined) {
     if (calm) settle(big, open, +t.dataset.b);
     else big.play(open, +t.dataset.b);
@@ -455,11 +455,14 @@ async function build() {
     "cover.js",
     "opening.js",
     "transition.js",
+    "doors.js",
     "router.js",
   ];
   for (const file of staticFiles) {
     await copyFile(path.join(srcDir, file), path.join(distDir, file));
   }
+
+  await cp(path.join(srcDir, "figures"), path.join(distDir, "figures"), { recursive: true });
 
   console.log(`Built preview/shallows/dist/ with ${EXPECTED_IDS.length} derived catalogue examples.`);
 }

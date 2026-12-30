@@ -369,6 +369,97 @@ code, .mono {
   background: var(--bg);
 }
 
+/* A drawing behind an example takes the whole dialog below the top bar. */
+#cat-view.in-door {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+#cat-view.in-door :is(#cat-stage, #cat-side, #cat-next) {
+  display: none;
+}
+
+#cat-door {
+  overflow-y: auto;
+  padding: clamp(12px, 3vw, 32px) clamp(16px, 3vw, 36px) calc(36px + env(safe-area-inset-bottom, 0px));
+}
+
+#cat-door > :is(h2, .door-figure) {
+  max-width: 940px;
+  margin-inline: auto;
+}
+
+#cat-door h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: clamp(20px, 3vw, 40px);
+}
+
+/* Focus moves here so that a screen reader starts reading. It isn't a control. */
+#cat-door h2:focus {
+  outline: none;
+}
+
+/* Shared by the drawings made from recordings. */
+.fig-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 24px clamp(24px, 6vw, 72px);
+}
+
+.door-figure h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mid);
+  margin-bottom: 10px;
+}
+
+.door-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fig-say {
+  min-height: 2.7em;
+  margin-top: clamp(16px, 3vw, 32px);
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.fig-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 12px;
+}
+
+.fig-more {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  color: var(--mid);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.fig-more summary {
+  width: max-content;
+  padding: 11px 0;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.fig-more p {
+  max-width: 68ch;
+  margin-bottom: 10px;
+}
+
 .shallows-footer {
   max-width: 1320px;
   margin: 0 auto;

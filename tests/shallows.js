@@ -285,6 +285,37 @@ await check("Replay and examples still play while the cover is paused", {}, asyn
   await dialog(page).locator("[aria-current=step]", { hasText: "Increment" }).waitFor({ timeout: 15000 });
 });
 
+for (const [id, slug, ask] of [["seat", "waiting", "What if it waits in between?"]]) {
+  await check(`#${id} leads to "${ask}" and back, step by step`, {}, async (page) => {
+    await card(page, id).click();
+    await dialog(page).getByRole("button", { name: ask }).click();
+    await dialog(page).getByRole("heading", { name: ask }).waitFor();
+    assert.equal(new URL(page.url()).hash, `#${id}/${slug}`);
+    await dialog(page).getByRole("button", { name: "Pause" }).waitFor();
+    await page.keyboard.press("Escape");
+    await dialog(page).locator("[aria-current=step]").waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.door), id);
+    await page.goForward();
+    await dialog(page).getByRole("heading", { name: ask }).waitFor();
+    await dialog(page).getByRole("button", { name: "Back to the example" }).click();
+    await page.keyboard.press("Escape");
+    await dialog(page).waitFor({ state: "hidden" });
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.id), id);
+  });
+  await check(`#${id}/${slug} opens directly, also still`, { reducedMotion: "reduce" }, async (page) => {
+    await page.goto(url + `#${id}/${slug}`);
+    await page.reload();
+    await dialog(page).getByRole("heading", { name: ask }).waitFor();
+    await page.locator(".door-figure svg").first().waitFor();
+    const shot = await page.screenshot();
+    await page.waitForTimeout(600);
+    assert.ok(shot.equals(await page.screenshot()), "something moves");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await dialog(page).waitFor({ state: "hidden" });
+  });
+}
+
 await check("reduced motion shows a chosen code step at once", { reducedMotion: "reduce" }, async (page) => {
   await card(page, "counter").click();
   await dialog(page).locator("button", { hasText: "Increment" }).click();
