@@ -141,6 +141,12 @@ export function mount(host, { reducedMotion = false, onStatus = () => {} } = {})
     paint();
   }
 
+  function setReducedMotion(reduce) {
+    reducedMotion = reduce;
+    if (reduce) showFinal();
+    button.hidden = reduce;
+  }
+
   button.hidden = reducedMotion;
   button.addEventListener("click", () => (frame ? pause() : play()));
   paint();
@@ -149,6 +155,7 @@ export function mount(host, { reducedMotion = false, onStatus = () => {} } = {})
     play,
     pause,
     showFinal,
+    setReducedMotion,
     destroy() {
       cancelAnimationFrame(frame);
       host.replaceChildren();

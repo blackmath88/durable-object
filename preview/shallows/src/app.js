@@ -42,6 +42,7 @@ const opening = initOpening({
   statusEl: document.getElementById("opening-status"),
   isReducedMotion,
   isGlobalPaused,
+  onReplay: () => transition.skipDrift(),
 });
 
 const transition = initFleckTransition({
@@ -65,6 +66,7 @@ reducedMotionQuery.addEventListener("change", (e) => {
   cover.setReducedMotion(reducedMotion);
   opening.syncMotion();
   catalogue.setReducedMotion(reducedMotion);
+  doors.syncMotion();
   transition.update();
 });
 

@@ -14,6 +14,7 @@ export function initFleckTransition({ bridgeEl, coverEl, explainEl, opening, isR
   let drifted = 0;
   let last = 0;
   let frame = 0;
+  let replayed = false;
 
   function place(x, y, size, round, white, opacity = 1) {
     bridgeEl.style.opacity = opacity;
@@ -31,7 +32,8 @@ export function initFleckTransition({ bridgeEl, coverEl, explainEl, opening, isR
     const travel = Math.max(explainEl.offsetTop - Math.min(vh * 0.16, 110), sender.y + window.scrollY - vh * 0.65);
     const t = clamp(window.scrollY / travel);
 
-    if (t === 1 || isReducedMotion()) {
+    if (t === 0 || t === 1) replayed = false;
+    if (t === 1 || isReducedMotion() || replayed) {
       bridgeEl.style.opacity = 0;
       opening.setFirstSenderAlpha(1);
       if (t === 1) onLanded();
@@ -98,6 +100,10 @@ export function initFleckTransition({ bridgeEl, coverEl, explainEl, opening, isR
   run();
 
   return {
+    skipDrift() {
+      replayed = true;
+      update();
+    },
     update() {
       update();
       run();

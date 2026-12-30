@@ -273,7 +273,7 @@ const FIGURES = [
 export const stills = () =>
   FIGURES.map(({ render, box }) => `<svg viewBox="${box}" aria-hidden="true"><g>${render(DURATION)}</g></svg>`);
 
-export function initOpening({ section, replayBtn, statusEl, isReducedMotion, isGlobalPaused }) {
+export function initOpening({ section, replayBtn, statusEl, isReducedMotion, isGlobalPaused, onReplay }) {
   const groups = [...section.querySelectorAll(".breath-fig > svg > g")];
   const drawn = [];
   let elapsed = 0;
@@ -346,9 +346,11 @@ export function initOpening({ section, replayBtn, statusEl, isReducedMotion, isG
     }
   }
 
+  replayBtn.hidden = false;
   replayBtn.addEventListener("click", () => {
     hasTriggered = true;
     asked = true;
+    onReplay();
     play();
   });
   new IntersectionObserver(([entry]) => {

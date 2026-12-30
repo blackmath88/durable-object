@@ -40,19 +40,29 @@ export function initDoors({ catalogue, isReducedMotion }) {
     catalogue.getBigStage().stop();
     view.classList.add("in-door");
     back.textContent = "Back to the example";
-    room.innerHTML = `<h2 tabindex="-1"></h2><div class="door-figure"></div><p class="sr-only" aria-live="polite"></p>`;
+    room.innerHTML = `<h2 id="cat-door-heading" tabindex="-1"></h2><div class="door-figure"></div><p class="sr-only" role="status"></p>`;
     const [heading, host, status] = room.children;
     heading.textContent = DOORS[id].ask;
+    view.setAttribute("aria-labelledby", heading.id);
     room.hidden = false;
     room.scrollTop = 0;
     heading.focus({ preventScroll: true });
-    const { mount } = await import(`./figures/${DOORS[id].slug}.js`);
+    let mount;
+    try {
+      ({ mount } = await import(`./figures/${DOORS[id].slug}.js`));
+    } catch {
+      if (mine !== turn) return;
+      status.classList.remove("sr-only");
+      status.textContent = "The figure could not load.";
+      return;
+    }
     if (mine !== turn) return; // closed or changed while it loaded
     figure = mount(host, {
       reducedMotion: isReducedMotion(),
-      onStatus: (text) => {
+      // The machine and database figures already provide their own live region.
+      onStatus: id === "seat" ? (text) => {
         status.textContent = text;
-      },
+      } : undefined,
     });
     if (!isReducedMotion()) figure.play(); // otherwise it opens as a still that tells the whole story
   }
@@ -71,5 +81,16 @@ export function initDoors({ catalogue, isReducedMotion }) {
     return id;
   }
 
-  return { slugOf, offer, show, hide, getShown: () => shown };
+  function syncMotion() {
+    if (!figure) return;
+    const active = document.activeElement;
+    const hadFocus = room.contains(active);
+    if (figure.setReducedMotion) figure.setReducedMotion(isReducedMotion());
+    else if (isReducedMotion()) figure.showFinal();
+    if (hadFocus && (!room.contains(active) || !active.getClientRects().length)) {
+      room.firstElementChild.focus({ preventScroll: true });
+    }
+  }
+
+  return { slugOf, offer, show, hide, syncMotion, getShown: () => shown };
 }

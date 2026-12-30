@@ -6,6 +6,7 @@
 import { cp, readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import { stills, SUMMARY } from "./src/opening.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -135,7 +136,7 @@ function deriveCatalogueHtml(sourceHtml) {
 
   // Use <div id="cat-stage"> instead of nested <main> so landmark structure stays clean
   viewHtml = viewHtml
-    .replace('id="view" role="dialog"', 'id="cat-view" role="dialog" aria-modal="true"')
+    .replace('id="view" role="dialog" aria-label="Example"', 'id="cat-view" role="dialog" aria-modal="true" aria-labelledby="cat-example-heading"')
     .replace('id="top"', 'id="cat-top"')
     .replace('id="back"', 'id="cat-back"')
     .replace('id="next"', 'id="cat-next"')
@@ -286,7 +287,7 @@ function openExample(id) {
   const nx = ids[(ids.indexOf(id) + 1) % ids.length];
   $('cat-view').className = 'on';
   $('cat-side').innerHTML =
-    \`<h2 tabindex="-1">\${s.h}</h2>\` +
+    \`<h2 id="cat-example-heading" tabindex="-1">\${s.h}</h2>\` +
     \`<p style="color:var(--mid);margin-top:8px">\${s.s}</p>\` +
     \`<div id="cat-beats">\${s.beats.map((b, i) =>
       \`<button type="button" data-b="\${i}">\${b[0]}<code>\${esc(b[1]).replace(/\\n/g, '<br>')}</code></button>\`
@@ -294,6 +295,7 @@ function openExample(id) {
     \`<div class="row"><button type="button" class="btn p" id="cat-pp">Play again</button><a class="btn" href="\${s.url}" target="_blank" rel="noopener">Read the original</a></div>\` +
     (s.note ? \`<div id="cat-note">\${s.note}</div>\` : '');
   $('cat-side').scrollTop = 0;
+  $('cat-view').setAttribute('aria-labelledby', 'cat-example-heading');
   $('cat-next').textContent = 'Next example';
   $('cat-next').onclick = () => {
     if (window.__shallowsRouter) window.__shallowsRouter.navigate(nx);
@@ -413,6 +415,21 @@ window.__shallowsCatalogue = {
   return `/* Derived from src/catalogue.html */\n(() => {\n${enginePart}\n${scopedIntegration}\n})();\n`;
 }
 
+function catalogueFallback(rawScript) {
+  const start = rawScript.indexOf("const D=");
+  const end = rawScript.indexOf("/* ---------- shared look ---------- */");
+  if (start < 0 || end < start) fail("could not isolate catalogue data");
+  // Read only the catalogue declarations, never run the browser integration at build time.
+  const { GR, SC } = runInNewContext(rawScript.slice(start, end) + "\n;({ GR, SC })", {}, { timeout: 1000 });
+  const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+  return Object.entries(GR).map(([group, [title]]) =>
+    `<h3>${esc(title)}</h3><ul>${EXPECTED_IDS.filter((id) => SC[id].g === group).map((id) => {
+      const { h, s, url } = SC[id];
+      return `<li><a href="${esc(url)}">${esc(h)}</a>: ${esc(s)}</li>`;
+    }).join("")}</ul>`,
+  ).join("");
+}
+
 async function build() {
   const sourceHtml = await readFile(catalogueSourcePath, "utf8");
 
@@ -442,7 +459,10 @@ async function build() {
   const opening = stills().reduce((html, svg, i) => html.replace(`<!-- {{STILL_${i}}} -->`, svg), template);
   const finalHtml = opening
     .replace("<!-- {{SUMMARY}} -->", SUMMARY)
-    .replace("<!-- {{CATALOGUE_HTML}} -->", wrapHtml)
+    .replace("<!-- {{CATALOGUE_HTML}} -->", () => wrapHtml.replace(
+      '<div id="cat-grid"></div>',
+      `<div id="cat-grid"><noscript>${catalogueFallback(scriptMatch[1])}</noscript></div>`,
+    ))
     .replace("<!-- {{CATALOGUE_DIALOG}} -->", viewHtml);
 
   await writeFile(path.join(distDir, "index.html"), finalHtml, "utf8");

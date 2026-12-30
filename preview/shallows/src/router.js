@@ -3,6 +3,7 @@
 // ArrowRight inside modal, and scroll + focus restoration.
 
 export function initRouter({ catalogue, doors }) {
+  const view = document.getElementById("cat-view");
   // The rest of the page leaves the tab order and the accessibility tree while an example is open.
   const setBackground = (inert) => {
     for (const el of document.querySelectorAll("body > :not(#cat-view, script)")) el.inert = inert;
@@ -84,7 +85,20 @@ export function initRouter({ catalogue, doors }) {
   window.addEventListener("keydown", (e) => {
     const currentOpen = catalogue.getOpen();
     if (!currentOpen) return;
-    if (e.key === "Escape") {
+    if (e.key === "Tab") {
+      const active = document.activeElement;
+      const stops = [...view.querySelectorAll("button, a[href], input, summary, [tabindex]")].filter(
+        (el) => el.tabIndex >= 0 && !el.matches(":disabled") && el.checkVisibility({ visibilityProperty: true }) &&
+          (!el.closest("details:not([open])") || el.matches("summary")),
+      );
+      if (e.shiftKey) stops.reverse();
+      if (active === stops.at(-1) || !stops.includes(active)) {
+        e.preventDefault();
+        const direction = e.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+        const next = stops.find((el) => active.compareDocumentPosition(el) & direction);
+        (next ?? stops[0])?.focus();
+      }
+    } else if (e.key === "Escape") {
       e.preventDefault();
       close();
     } else if (e.key === "ArrowRight" && !doors.getShown()) {

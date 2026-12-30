@@ -499,11 +499,20 @@ function mount(host, { reducedMotion, onStatus } = {}) {
   }
   function tick(now) {
     raf = 0;
-    if (!playing || dead) return;
+    if (!playing || dead || doc.hidden) return;
     elapsed = Math.max(elapsed, Math.min(DURATION, now - anchor));
     if (elapsed === DURATION) playing = false;
     render();
     if (playing && !dead && !raf) raf = win.requestAnimationFrame(tick);
+  }
+  function syncVisibility() {
+    if (doc.hidden) {
+      if (raf) win.cancelAnimationFrame(raf);
+      raf = 0;
+    } else if (playing && !dead && !raf) {
+      anchor = win.performance.now() - elapsed;
+      raf = win.requestAnimationFrame(tick);
+    }
   }
   function play() {
     if (dead || playing) return;
@@ -512,9 +521,8 @@ function mount(host, { reducedMotion, onStatus } = {}) {
     if (untouched || elapsed === DURATION) elapsed = 0;
     untouched = false;
     playing = true;
-    anchor = win.performance.now() - elapsed;
     render();
-    if (playing && !dead) raf = win.requestAnimationFrame(tick);
+    syncVisibility();
   }
   function pause() { if (!dead && playing) { cancel(); render(); } }
   function showFinal() {
@@ -564,16 +572,18 @@ function mount(host, { reducedMotion, onStatus } = {}) {
     event.preventDefault();
     seek(elapsed + direction*500);
   }, opts);
-  media?.addEventListener("change", (event) => {
-    still = event.matches;
+  function setReducedMotion(reduce) {
+    still = reduce;
     showFinal();
-  }, opts);
+  }
+  media?.addEventListener("change", (event) => setReducedMotion(event.matches), opts);
+  doc.addEventListener("visibilitychange", syncVisibility, opts);
   const observer = new win.ResizeObserver(() => {
     if (!dead) { paintGeometry(); alignLid(); }
   });
   observer.observe(view);
   render();
-  return {play, pause, showFinal, destroy, getState};
+  return {play, pause, showFinal, setReducedMotion, destroy, getState};
 }
 
   const host = document.getElementById("database");
