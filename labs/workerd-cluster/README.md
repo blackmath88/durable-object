@@ -12,6 +12,7 @@ node verify.mjs traces/crash.json traces/handover.json
 node distill.mjs traces/crash.json > traces/crash.replay.json
 node memory.mjs > traces/memory.replay.json   # a class field beside saved state
 node turns.mjs > traces/turns.replay.json     # two calls started together, with and without a pause
+node idle.mjs > traces/idle.runs.json         # how long an object may be left alone
 node names.mjs > traces/names.replay.json     # two names, two files, before and after a restart
 ```
 

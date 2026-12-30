@@ -1,12 +1,12 @@
 # What we found
 
-Mission 06, 30 December 2026. Checked against Cloudflare's documentation of that day and workerd 1.20261227.1 (`33db745`). "Seen" means we ran it on a Mac mini. The long reports are in [evidence](./evidence/).
+Mission 06, 30 December 2026. Checked against Cloudflare's documentation of that day and workerd 1.20261227.1 (`33db745`). We ran everything here on a Mac mini. Each run is listed in [measurements.md](./evidence/measurements.md), the long reports are beside it.
 
 ## Worth discussing
 
-**1. An object forgets without a crash.** After about ten quiet seconds the object left memory in our runs. Its temporary number started again at 1, the saved one went on. Seen in five gaps of 10 to 15 seconds, never in gaps up to 9. Cloudflare documents the same for its service: an object that can hibernate leaves memory after 10 seconds, any other after 70 to 140. Neither is a promise. → *What if it is saved?*
+**1. An object forgets without a crash.** After about ten quiet seconds the object left memory in our runs. Its temporary number started again at 1, the saved one went on. From 10 to 15 seconds it happened 12 times out of 12, up to 9 seconds never in 9. Cloudflare documents the same for its service: an object that can hibernate leaves memory after 10 seconds, any other after 70 to 140. Neither is a promise. → *What if it is saved?*
 
-**2. A crash costs 20 seconds, a polite stop almost nothing.** We killed the process that led an object. Five times the next answer came after 17 to 20 seconds, when its lock had run out. Asked to stop, it handed the lock back and the next one answered after 41 to 52 milliseconds. In both cases the count went on, and the saved pieces that came back had exactly the sizes that were saved. → *What if the machine disappears?*
+**2. A crash costs 20 seconds, a polite stop almost nothing.** We killed the process that led an object. Five times the next answer came after 17 to 20 seconds, when its lock had run out. Asked to stop, it handed the lock back and the next one answered after 42 to 44 milliseconds. In both cases the count went on, and the saved pieces that came back had exactly the sizes that were saved. → *What if the machine disappears?*
 
 **3. "One at a time" is almost right.** Two people at once get 1 and 2. If the object waits for something outside between reading and writing, both get 1. Five of five. Two independent reviews named this as the most important picture missing from Cloudflare's examples. → *What if it waits in between?*
 
