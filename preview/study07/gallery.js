@@ -60,6 +60,7 @@ export function installGallery({ catalogue, clock } = {}) {
     if (!side || side.querySelector(".exp-body")) return;
 
     const heading = side.querySelector("#cat-example-heading");
+    const titleHadFocus = heading !== null && document.activeElement === heading;
     const desc = heading?.nextElementSibling;
     const beats = side.querySelector("#cat-beats");
     const row = side.querySelector(".row");
@@ -132,6 +133,8 @@ export function installGallery({ catalogue, clock } = {}) {
     gallerySec.innerHTML = `<h3 id="gallery-heading">Where would I use this?</h3><div class="gallery-list"></div>`;
 
     side.replaceChildren(expReturn, expBody, gallerySec);
+    // Moving the title into its new place took the keyboard off it.
+    if (titleHadFocus) heading.focus({ preventScroll: true });
     syncActiveStepCode();
     renderGalleryList(exampleId);
   }
@@ -419,7 +422,8 @@ export function installGallery({ catalogue, clock } = {}) {
     if (side) {
       side.scrollTop = snap.scrollTop;
       const rowBtn = side.querySelector(`.gallery-row[data-app-slug="${snap.slug}"]`);
-      if (rowBtn) rowBtn.focus({ preventScroll: true });
+      // "Show fewer" may just have hidden that row.
+      (rowBtn ?? side.querySelector(".gallery-more"))?.focus({ preventScroll: true });
     }
   }
 

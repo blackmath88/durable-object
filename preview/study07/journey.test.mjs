@@ -143,6 +143,15 @@ it('ten switches add nothing, and one push is 16 in both', '#counter/turntable',
   for (let i = 0; i < 10; i++) await p.click(p.row(i % 2 ? 'turntable' : 'nightclub'))
   assert.equal(n(), 16)
 })
+it('opening an example puts the keyboard on its title, and it stays there', '', async (p) => {
+  await p.click(p.$('#cat-grid [data-id="counter"]'))
+  assert.equal(p.w.document.activeElement?.id, 'cat-example-heading')
+})
+it('"Show fewer" with its own row open leads to a control that still exists', '#counter', async (p) => {
+  await p.click(p.$('.gallery-more')); await p.click(p.row('camera')); await p.click(p.$('.gallery-more')); await settle()
+  assert.equal(p.w.location.hash, '#counter'); assert.equal(p.all('.gallery-row').length, 2)
+  assert.equal(p.w.document.activeElement, p.$('.gallery-more'))
+})
 it('the recorded experiment still opens, and Escape leads back', '#counter/machine', async (p) => {
   assert.ok(p.$('#cat-door .door-figure').children.length); await p.key('Escape')
   assert.equal(p.w.location.hash, '#counter'); assert.equal(p.all('.gallery-row').length, 2)

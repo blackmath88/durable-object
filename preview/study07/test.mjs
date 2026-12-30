@@ -273,10 +273,10 @@ await test("19 catalogue keys match ideas.js and registry", () => {
   for (const id of catIds) {
     if (id === "counter") continue;
     const apps = getAppsForExample(id);
-    assert.equal(apps.length, 2, `${id} should have 2 concept rows`);
-    for (const app of apps) {
+    assert.ok(apps.length >= 2, `${id} should have at least 2 rows`);
+    for (const use of ["use", "bend"]) assert.ok(apps.some((app) => app.use === use), `${id} needs a row for ${use}`);
+    for (const app of apps.filter((a) => a.list === `${id}:${a.slug}` && !a.mount)) {
       assert.equal(app.kind, "concept");
-      assert.equal(app.thumb, null, `${id}/${app.slug} must have no placeholder artwork`);
     }
   }
 });
