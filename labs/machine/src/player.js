@@ -265,10 +265,9 @@ export function createMount(RECORDINGS, CSS_TEXT) {
     function updateTimingNote() {
       const tl = currentTimeline();
       if (mode === 'crash') {
-        const silenceSec = (tl.silencePlayMs / 1000).toFixed(1);
-        timingEl.textContent = `${silence(RECORDINGS.crash)} without an answer, shown in ${silenceSec}.`;
+        timingEl.textContent = `In reality nobody answered for ${silence(RECORDINGS.crash)}. Shown faster here.`;
       } else {
-        timingEl.textContent = `${silence(RECORDINGS.handover)} without an answer, slowed down to be seen.`;
+        timingEl.textContent = `In reality nobody answered for ${silence(RECORDINGS.handover)}. Shown slower here.`;
       }
     }
 
@@ -404,6 +403,7 @@ export function createMount(RECORDINGS, CSS_TEXT) {
       updateTimingNote();
       buildMomentsList();
       renderMoment(0);
+      if (!reducedMotion) play(); // Otherwise the quick answer of a polite stop is easily missed.
     }
 
     function setDetails(nextDetails) {

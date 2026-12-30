@@ -214,7 +214,7 @@ function renderWide(state, { details = false } = {}) {
   if (details) {
     out += `<text x="${saveX}" y="${saveY + 13}" class="dm-sans" font-size="14" font-weight="600" fill="var(--ink)">Saved commits</text>`;
   } else {
-    out += `<text x="${saveX}" y="${saveY + 13}" class="dm-sans" font-size="14" font-weight="600" fill="var(--mid)">Saved</text>`;
+    out += `<text x="${saveX}" y="${saveY + 13}" class="dm-sans" font-size="14" font-weight="600" fill="var(--mid)">alice saved</text>`;
   }
 
   const commits = state.store.commits;
@@ -410,7 +410,7 @@ function renderNarrow(state, { details = false } = {}) {
     const ackLabel = state.ack.step ? state.ack.step : 'save·check·answer';
     out += `<text x="276" y="${saveBoxY + 25}" text-anchor="end" class="dm-mono" font-size="13" fill="${state.ack.step ? 'var(--blue)' : 'var(--dim)'}">${ackLabel}</text>`;
   } else {
-    out += `<text x="24" y="${saveBoxY + 25}" class="dm-sans" font-size="13" font-weight="600" fill="var(--mid)">Saved</text>`;
+    out += `<text x="24" y="${saveBoxY + 25}" class="dm-sans" font-size="13" font-weight="600" fill="var(--mid)">alice saved</text>`;
   }
 
   const commits = state.store.commits;
