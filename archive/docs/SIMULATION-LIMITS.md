@@ -9,4 +9,4 @@ Everything displayed is synthetic. The station names are strings. No audio, acco
 - Placement is an illustrative city assignment. A path costs 1 or 50 invented milliseconds. Their sum is neither elapsed time nor a forecast. Changing policies or placement restarts the same fixture. No real data migration is implied.
 - The permission switch represents an application decision for a known person. Administrative controls are test inputs. Browser memory, including simulated storage, disappears on reset or reload. History grows with the session. Use short runs.
 
-[Primary sources](research/DURABLE-OBJECTS.md)
+[Primary sources](../../docs/research/DURABLE-OBJECTS.md)

@@ -1,26 +1,30 @@
-# Durable Objects Lab
+# Durable Objects
 
-**Current build brief · [The Shallows → short explanation → illustrated catalogue](docs/mission-05/README.md)** · [Agent prompt](docs/mission-05/T3.md) · [HTML studies](docs/mission-05/studies/) · [Legacy version](https://review.durable-objects-03.pages.dev/)
+**A thing that remembers.** One page: the monolith, a three-line answer to "What is a Durable Object?", then 19 drawn examples with applications to try.
 
-The local entry now opens a [ten-level reading path](docs/review/levels.md) using the existing experiments. With no external counter installed, start with the [memory simulation](http://127.0.0.1:4173/lab.html#memory) or [level 4](http://127.0.0.1:4173/#level-04). The optional counter for levels 1–3 needs separate local setup.
+**[Open the page](https://durable-objects.bridge-work.ai)**, or download [index.html](index.html) and open it. It is a single file and works offline. Everything on it is simulated or replayed from recordings. No Cloudflare account is contacted.
 
-[Give me a body](https://review.durable-objects-03.pages.dev/) opens with the unplug experiment. Run `npm start` and visit [the unplug experiment](http://127.0.0.1:4173/#phone) locally. [Owner review, comparisons and verification](docs/review/README.md).
+## Where things are
 
-**Who remembers?** Turn a kitchen radio with two remotes. Then keep the people, speakers and requests fixed while changing who gets to decide.
+| | |
+|---|---|
+| [`index.html`](index.html) | The page. Generated, so do not edit it by hand |
+| [`preview/shallows/`](preview/shallows/) | Source of the cover, the definition and the 19 examples |
+| [`preview/study07/`](preview/study07/) | Source of the applications, and the build that makes the single file |
+| [`labs/`](labs/) | Recordings of real workerd processes and the drawings made from them |
+| [`docs/`](docs/) | Mission notes, decisions and research |
+| [`archive/`](archive/README.md) | The earlier lab, story, atlas and first prototype, still runnable |
 
-Run `npm start` with Node 22+ in this directory. Open [the story](http://127.0.0.1:4173/#story), [the experiments](http://127.0.0.1:4173/#radio) or [an executed request](http://127.0.0.1:4173/#evidence). No package install, internet connection, cloud account or device is needed to run the lab. Keep the loopback server running for reloads. The optional source links go online.
+## Build and test
 
-1. [The radio](http://127.0.0.1:4173/#radio)
-2. [What survives?](http://127.0.0.1:4173/#memory)
-3. [Who decides?](http://127.0.0.1:4173/#decide)
-4. [Move the boundary](http://127.0.0.1:4173/#boundary)
-5. [Where does it live?](http://127.0.0.1:4173/#place)
-6. [The device goes offline](http://127.0.0.1:4173/#offline)
-7. [The missing reply](http://127.0.0.1:4173/#reply)
-8. [Who may act?](http://127.0.0.1:4173/#permission)
+```sh
+npm ci && npm --prefix preview/study07 ci
+npm run build    # rebuilds index.html
+npm test         # builds, tests, and checks that index.html is current
+```
 
-Follow the buttons in order or try them freely. Use **Keep this radio** for continuity from radio through memory and coordination to the offline speaker. Direct navigation, reset and reload return to prepared states. Everything in the lab is simulated.
+`npm run deploy` builds and publishes the page to durable-objects.bridge-work.ai ([config](wrangler.jsonc)). It needs a Cloudflare login. Only the single file is uploaded. GitHub Pages also serves `main`.
 
-Run `npm test` for domain and original checks. For browser checks run `npm ci`, `npx playwright install chromium --only-shell`, then `npm run test:browser`.
+Browser checks need `npx playwright install chromium --only-shell` once. Then run `npm run test:shallows`, `test:interruptions`, `test:parity` and `test:figures`. `npm run test:drift` goes online to compare the code lines with Cloudflare's docs.
 
-[Original offline prototype](prototype/index.html) · [Origin](GENESIS.md) · [Concept](CONCEPT.md) · [Route](docs/LEARNING-ROUTE.md) · [Engineering](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Next steps](PLAN.md) · [Handoff](docs/HANDOFF.md)
+`npm run archive` serves the earlier lab at http://127.0.0.1:4173. `npm run test:archive` runs its checks.

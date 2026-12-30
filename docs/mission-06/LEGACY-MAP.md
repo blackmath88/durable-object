@@ -1,6 +1,6 @@
 # Legacy Map: What the Old Rooms Still Know
 
-Source repository: `blackmath88/durable-object` at commit `c410237d87663339f670f51f734151d9309e8821` (legacy preview: `https://review.durable-objects-03.pages.dev/`).
+Source repository: `blackmath88/durable-object` at commit `c410237d87663339f670f51f734151d9309e8821` (legacy preview: `https://review.durable-objects-03.pages.dev/`). These files now live under [`archive/`](../../archive/README.md).
 
 Total distinct lessons: **24** (**17 platform facts** and **7 speculative device/inverted-object hypotheses**). Platform facts and speculation are kept in strictly separate rows and sections.
 

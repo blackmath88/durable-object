@@ -4,7 +4,7 @@
 
 1. A stack can declare the Worker, Durable Object export, storage backend, migrations and namespace binding. The [pinned Cloudflare package](https://unpkg.com/@alchemy.run/cloudflare@2.0.0-beta.87/src/Workers/DurableObject.ts) supports DurableObject, namespaceId, getByName, jurisdiction and SQLite by default. Review migrations when changing the class or backend.
 2. At runtime the Worker authenticates and authorizes a tenant and room, constructs a canonical key and obtains a stub through its binding. [Calling a method](https://developers.cloudflare.com/durable-objects/best-practices/create-durable-object-stubs-and-send-requests/) routes to the object, activating it if necessary. Another key uses the deployed class and namespace. It ordinarily requires no deployment.
-3. The constructor creates temporary state. Private object storage survives eviction. Neither a new key nor a Worker binding specifies a physical machine. Managed placement, replicas and failure handling are platform responsibilities. [Self-hosted workerd clustering](research/DURABLE-OBJECTS.md) is a separate design.
+3. The constructor creates temporary state. Private object storage survives eviction. Neither a new key nor a Worker binding specifies a physical machine. Managed placement, replicas and failure handling are platform responsibilities. [Self-hosted workerd clustering](../../docs/research/DURABLE-OBJECTS.md) is a separate design.
 
 ## Optional Domain mapping
 

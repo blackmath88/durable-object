@@ -1,6 +1,6 @@
 # What gets a name? A field guide to Durable Objects
 
-27 December 2026 · Research for [Durable Objects Lab](../../README.md) · [Experiment designs and evaluation](EXPERIMENTS.md)
+27 December 2026 · Research for [Durable Objects Lab](../../archive/README.md) · [Experiment designs and evaluation](EXPERIMENTS.md)
 
 [What should follow you to the next machine?](CONTINUITY.md) Try unplugging the same phone as a remote, a keyboard and the only audio player. The [six proposed cases](CONTINUITY-CASES.json) also cover stale commands, replacement hardware and project recovery.
 
