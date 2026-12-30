@@ -1,0 +1,5 @@
+node_modules/
+traces/*
+!traces/*.replay.json
+!traces/*.runs.json
+checks/

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 344" width="480" height="344" role="img" aria-labelledby="counter-names-title counter-names-desc">
+  <title id="counter-names-title">Two names on one Counter class use two separate SQLite databases</title>
+  <desc id="counter-names-desc">The Counter class maps each path to its own named Durable Object and SQLite file. Calling /alice returns 1, then 2. Calling /bob returns 1 in a separate database while alice stays at 2. After workerd restarts, both SQLite files remain on disk, so calling /alice returns 3 while bob stays at 1.</desc>
+  <style>
+    .d-ink { color: #1f1f1f; }
+    .d-soft { color: #5c5c5c; }
+    .d-faint { color: #8c8c8c; }
+    .d-acc { color: #f46021; }
+    .d-panel { color: #ffffff; }
+    .d-sunk { color: #f5f5f5; }
+    .d-tint { color: #ffd581; }
+    @media (prefers-color-scheme: dark) {
+    .d-ink { color: #ffffff; }
+    .d-soft { color: #c2c2c2; }
+    .d-faint { color: #8c8c8c; }
+    .d-acc { color: #f46021; }
+    .d-panel { color: #1f1f1f; }
+    .d-sunk { color: #2a2a2a; }
+    .d-tint { color: #2a2a2a; }
+    }
+    text, tspan { fill: currentColor; }
+    .t-sans { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 12px; font-weight: 400; }
+    .t-small { font-family: var(--nb-font-sans, system-ui, -apple-system, sans-serif); font-size: 11px; font-weight: 400; }
+    .t-mono { font-family: var(--nb-font-mono, ui-monospace, SFMono-Regular, monospace); font-size: 11px; }
+    .t-num { font-family: var(--nb-font-mono, ui-monospace, SFMono-Regular, monospace); font-size: 12px; }
+    .line { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .dash { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+    .fill { fill: currentColor; stroke: none; }
+  </style>
+
+  <!-- Outer frame -->
+  <rect x="0.5" y="0.5" width="479" height="343" class="fill d-panel" />
+  <rect x="0.5" y="0.5" width="479" height="343" class="line d-ink" />
+
+  <!-- Top bar: one class -->
+  <rect x="1" y="1" width="478" height="31" class="fill d-sunk" />
+  <line x1="1" y1="32" x2="479" y2="32" class="line d-ink" />
+  <text x="16" y="21" class="t-mono d-ink">CLASS Counter</text>
+  <text x="464" y="21" text-anchor="end" class="t-small d-soft">getByName(path)</text>
+
+  <!-- Column separator (drawn behind restart band) -->
+  <line x1="240" y1="44" x2="240" y2="190" class="dash d-faint" />
+  <line x1="240" y1="218" x2="240" y2="332" class="dash d-faint" />
+
+  <!-- Two named objects -->
+  <g id="names-headers">
+    <rect x="24" y="44" width="200" height="28" class="fill d-tint" />
+    <rect x="24" y="44" width="200" height="28" class="line d-ink" />
+    <text x="124" y="62" text-anchor="middle" class="t-mono d-ink">Counter("/alice")</text>
+
+    <rect x="256" y="44" width="200" height="28" class="fill d-tint" />
+    <rect x="256" y="44" width="200" height="28" class="line d-ink" />
+    <text x="356" y="62" text-anchor="middle" class="t-mono d-ink">Counter("/bob")</text>
+  </g>
+
+  <!-- Step 1: GET /alice -> 1 -->
+  <g id="step-1" data-step="1">
+    <rect x="24" y="84" width="200" height="26" class="fill d-panel" />
+    <rect x="24" y="84" width="200" height="26" class="line d-ink" />
+    <text x="34" y="101" class="t-mono d-ink">1. GET /alice</text>
+    <rect x="190" y="84" width="34" height="26" class="fill d-tint" />
+    <rect x="190" y="84" width="34" height="26" class="line d-acc" />
+    <text x="207" y="101" text-anchor="middle" class="t-num d-ink">1</text>
+  </g>
+
+  <!-- Step 2: GET /alice -> 2 -->
+  <g id="step-2" data-step="2">
+    <rect x="24" y="118" width="200" height="26" class="fill d-panel" />
+    <rect x="24" y="118" width="200" height="26" class="line d-ink" />
+    <text x="34" y="135" class="t-mono d-ink">2. GET /alice</text>
+    <rect x="190" y="118" width="34" height="26" class="fill d-tint" />
+    <rect x="190" y="118" width="34" height="26" class="line d-acc" />
+    <text x="207" y="135" text-anchor="middle" class="t-num d-ink">2</text>
+  </g>
+
+  <!-- Step 3: GET /bob -> 1 -->
+  <g id="step-3" data-step="3">
+    <text x="124" y="169" text-anchor="middle" class="t-small d-soft">alice stays at 2</text>
+    <rect x="256" y="152" width="200" height="26" class="fill d-panel" />
+    <rect x="256" y="152" width="200" height="26" class="line d-ink" />
+    <text x="266" y="169" class="t-mono d-ink">3. GET /bob</text>
+    <rect x="422" y="152" width="34" height="26" class="fill d-tint" />
+    <rect x="422" y="152" width="34" height="26" class="line d-acc" />
+    <text x="439" y="169" text-anchor="middle" class="t-num d-ink">1</text>
+  </g>
+
+  <!-- Step 4: Restart band -->
+  <g id="step-4" data-step="4">
+    <rect x="16" y="190" width="448" height="28" class="fill d-sunk" />
+    <line x1="16" y1="190" x2="464" y2="190" class="dash d-ink" />
+    <line x1="16" y1="218" x2="464" y2="218" class="dash d-ink" />
+    <text x="240" y="208" text-anchor="middle" class="t-small d-ink">4. workerd restarts. The files stay on disk</text>
+  </g>
+
+  <!-- Step 5: GET /alice -> 3 -->
+  <g id="step-5" data-step="5">
+    <rect x="24" y="230" width="200" height="26" class="fill d-panel" />
+    <rect x="24" y="230" width="200" height="26" class="line d-ink" />
+    <text x="34" y="247" class="t-mono d-ink">5. GET /alice</text>
+    <rect x="190" y="230" width="34" height="26" class="fill d-tint" />
+    <rect x="190" y="230" width="34" height="26" class="line d-acc" />
+    <text x="207" y="247" text-anchor="middle" class="t-num d-ink">3</text>
+    <text x="356" y="247" text-anchor="middle" class="t-small d-soft">bob stays at 1</text>
+  </g>
+
+  <!-- Connectors down to SQLite files (cleanly clear of all text) -->
+  <g id="db-arrows">
+    <line x1="124" y1="256" x2="124" y2="278" class="line d-ink" />
+    <polygon points="124,280 120.5,273 127.5,273" class="fill d-ink" />
+    <line x1="356" y1="256" x2="356" y2="278" class="dash d-faint" />
+    <polygon points="356,280 352.5,273 359.5,273" class="fill d-faint" />
+  </g>
+
+  <!-- Separate SQLite files on disk -->
+  <g id="sqlite-files">
+    <rect x="24" y="280" width="200" height="48" class="fill d-sunk" />
+    <rect x="24" y="280" width="200" height="48" class="line d-ink" />
+    <text x="36" y="299" class="t-mono d-ink">SQLite file of /alice</text>
+    <text x="36" y="317" class="t-small d-soft">_cf_KV: count = 3</text>
+
+    <rect x="256" y="280" width="200" height="48" class="fill d-sunk" />
+    <rect x="256" y="280" width="200" height="48" class="line d-ink" />
+    <text x="268" y="299" class="t-mono d-ink">SQLite file of /bob</text>
+    <text x="268" y="317" class="t-small d-soft">_cf_KV: count = 1</text>
+  </g>
+</svg>

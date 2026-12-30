@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A thing that remembers. — Durable Objects</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./catalogue.css">
+</head>
+<body>
+  <div id="fleck-bridge" class="fleck-bridge" aria-hidden="true"></div>
+
+  <section id="shallows" class="shallows" aria-label="The Shallows">
+    <header class="shallows-header">
+      <span class="shallows-mark">Durable Objects</span>
+      <button type="button" id="shallows-pause" class="shallows-pause" aria-pressed="false" hidden>Pause</button>
+    </header>
+    <figure class="shallows-figure">
+      <canvas id="shallows-canvas" class="shallows-canvas" role="img" aria-label="A black monolith surrounded by chimpanzees in a moonlit lagoon"></canvas>
+    </figure>
+    <article class="shallows-bar">
+      <h1 class="shallows-title">A thing that<br>remembers.</h1>
+      <a class="shallows-down" href="#what-is-a-durable-object" aria-label="Continue to What is a Durable Object?">
+        <span aria-hidden="true">↓</span>
+      </a>
+    </article>
+  </section>
+
+  <canvas id="shallows-seam" class="shallows-seam" aria-hidden="true"></canvas>
+
+  <section id="what-is-a-durable-object" class="explain" aria-labelledby="explain-heading">
+    <div class="margin-ornaments" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <div class="explain-inner">
+      <div class="explain-head">
+        <h2 id="explain-heading">What is a Durable Object?</h2>
+        <button type="button" id="opening-replay" class="sh-btn" hidden>Replay</button>
+      </div>
+      <div class="breaths">
+        <div class="breath">
+          <p>A Worker does things.</p>
+          <div class="breath-fig"><!-- {{STILL_0}} --></div>
+        </div>
+        <div class="breath">
+          <p>A database remembers things.</p>
+          <div class="breath-fig"><!-- {{STILL_1}} --></div>
+        </div>
+        <div class="breath breath-both">
+          <p>A Durable Object does both.</p>
+          <div class="breath-fig"><!-- {{STILL_2}} --></div>
+        </div>
+      </div>
+      <p id="opening-status" class="sr-only" aria-live="polite"><!-- {{SUMMARY}} --></p>
+    </div>
+  </section>
+
+  <section id="catalogue" aria-labelledby="catalogue-heading">
+    <!-- {{CATALOGUE_HTML}} -->
+  </section>
+
+  <footer class="shallows-footer">
+    <a class="shallows-legacy" href="https://review.durable-objects-03.pages.dev/">Legacy version</a>
+  </footer>
+
+  <!-- {{CATALOGUE_DIALOG}} -->
+
+  <script src="./catalogue.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Same action, different owner
 
-[Field guide and source evidence](FIELD-GUIDE.md) · [Lab plan](../../PLAN.md)
+[Field guide and source evidence](FIELD-GUIDE.md) · [Lab plan](../../archive/PLAN.md)
 
 These are proposed simulations, not shipped controls. Rank by how much the learner can discover from changing one condition in the existing lab. The ranking is a design judgment. A small extension reuses an existing case. A medium extension adds a new model primitive. Large means several lifetimes or subsystems.
 

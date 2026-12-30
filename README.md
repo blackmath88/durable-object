@@ -1,17 +1,28 @@
-# Durable Objects Lab
+# Durable Objects
 
-**Two remotes. One radio.** Turn either dial, then point one remote at another room. What needs its own address?
+**A thing that remembers.** One page: the monolith, a three-line answer to "What is a Durable Object?", then 19 drawn examples with applications to try.
 
-Download [index.html](./index.html) and open it in a browser. The entire lab works offline. No packages, accounts, audio streams or infrastructure are required.
+**[Open the page](https://blackmath88.github.io/durable-object/)**, or download [index.html](index.html) and open it. It is a single file and works offline. Everything on it is simulated or replayed from recordings. No Cloudflare account is contacted.
 
-1. **Radio** · Explore shared identity and independent rooms.
-2. **Memory** · Evict the radio and discover what survives.
-3. **Town** · Compare four sharding strategies on one workload. Change geography separately.
-4. **Twin** · Set a target while the radio is offline and reconcile on reconnect.
-5. **Mission** · Lose a reply, retry a job, replace a machine and reject an old result.
+## Where things are
 
-Open **Inspect the model** for implementation notes or **Event history** for the last twelve actions. The radio and memory share state. Other experiments are independent. Reload or reset to start over.
+| | |
+|---|---|
+| [`index.html`](index.html) | The page. Generated, so do not edit it by hand |
+| [`preview/shallows/`](preview/shallows/) | Source of the cover, the definition and the 19 examples |
+| [`preview/study07/`](preview/study07/) | Source of the applications, and the build that makes the single file |
+| [`labs/`](labs/) | Recordings of real workerd processes and the drawings made from them |
+| [`docs/`](docs/) | Mission notes, decisions and research |
+| [`archive/`](archive/README.md) | The earlier lab, story, atlas and first prototype, still runnable |
 
-Everything is simulated in one tab. No real Cloudflare objects, hardware or agents are contacted. The counters are computed from the model, not measured network traffic.
+## Build and test
 
-Run `node test.mjs` with a recent Node release for model and scene checks. Browser testing is separate. See [the build plan](PLAN.md) for live experiments and acceptance criteria.
+```sh
+npm ci && npm --prefix preview/study07 ci
+npm run build    # rebuilds index.html
+npm test         # builds, tests, and checks that index.html is current
+```
+
+Browser checks need `npx playwright install chromium --only-shell` once. Then run `npm run test:shallows`, `test:interruptions`, `test:parity` and `test:figures`. `npm run test:drift` goes online to compare the code lines with Cloudflare's docs.
+
+`npm run archive` serves the earlier lab at http://127.0.0.1:4173. `npm run test:archive` runs its checks.

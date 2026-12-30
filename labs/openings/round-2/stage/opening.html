@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What is a Durable Object?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./opening.css">
+</head>
+<body class="opening-page">
+<section id="what-is-a-durable-object" class="opening" aria-labelledby="opening-heading">
+  <div class="opening-inner">
+    <h2 id="opening-heading">What is a Durable Object?</h2>
+    <div class="opening-host" data-opening>
+      <div class="opening-copy">
+        <p>A Worker does things.</p>
+        <p>A database remembers things.</p>
+        <p>A Durable Object does both.</p>
+      </div>
+      <svg class="opening-stage" viewBox="0 0 320 390" role="img"
+        aria-label="Two +1 requests each: Worker replies 1 and 1, empty afterward; database holds 1, no replies; tally/7 replies 1 and 2, asleep with 2 stored inside">
+        <defs>
+          <path id="opening-ask" d="M37 0h151m-5-4 5 4-5 4"/>
+          <path id="opening-return" d="M188 0h-48M50 0H37m5-4-5 4 5 4"/>
+          <rect id="opening-box" x="195" y="46" width="56" height="46" rx="4"/>
+          <path id="opening-store" d="M204 61h13l4-4h21v24h-38Z"/>
+        </defs>
+        <path class="opening-ruler" d="M13 69v260"/>
+        <g data-row="0">
+          <use href="#opening-ask" y="55" class="opening-wire"/>
+          <use href="#opening-return" y="84" class="opening-wire" data-return/>
+          <use href="#opening-box" class="opening-body"/>
+          <g class="opening-request" data-ask="0" transform="translate(70 55)"><rect x="-16" y="-10" width="32" height="20" rx="3"/><text y="5">+1</text></g>
+          <g class="opening-request" data-ask="1" transform="translate(113 55)"><rect x="-16" y="-10" width="32" height="20" rx="3"/><text y="5">+1</text></g>
+          <g class="opening-reply" data-reply="0" transform="translate(70 84)"><rect x="-14" y="-10" width="28" height="20" rx="3"/><text y="5">1</text></g>
+          <g class="opening-reply" data-reply="1" transform="translate(113 84)"><rect x="-14" y="-10" width="28" height="20" rx="3"/><text y="5">1</text></g>
+        </g>
+        <g data-row="1" transform="translate(0 130)">
+          <use href="#opening-ask" y="55" class="opening-wire"/>
+          <use href="#opening-box" class="opening-body"/>
+          <use href="#opening-store" class="opening-saved"/>
+          <text x="223" y="75" class="opening-value">1</text>
+          <g class="opening-request" data-ask="0" transform="translate(70 55)"><rect x="-16" y="-10" width="32" height="20" rx="3"/><text y="5">+1</text></g>
+          <g class="opening-request" data-ask="1" transform="translate(113 55)"><rect x="-16" y="-10" width="32" height="20" rx="3"/><text y="5">+1</text></g>
+        </g>
+        <g data-row="2" transform="translate(0 260)">
+          <use href="#opening-ask" y="55" class="opening-wire" data-object-ask/>
+          <use href="#opening-return" y="84" class="opening-wire" data-return/>
+          <circle class="opening-boundary" data-boundary cx="223" cy="69" r="37"/>
+          <circle class="opening-awake" data-awake cx="223" cy="69" r="37" opacity="0"/>
+          <g data-private>
+            <use href="#opening-store" class="opening-saved"/>
+            <text x="223" y="75" class="opening-value" data-value>2</text>
+          </g>
+          <g data-plate class="opening-plate">
+            <rect x="187" y="108" width="72" height="21" rx="3"/>
+            <text x="223" y="123">tally/7</text>
+          </g>
+          <g class="opening-request" data-ask="0" transform="translate(70 55)"><rect x="-16" y="-10" width="32" height="20" rx="3"/><text y="5">+1</text></g>
+          <g class="opening-request" data-ask="1" transform="translate(113 55)"><rect x="-16" y="-10" width="32" height="20" rx="3"/><text y="5">+1</text></g>
+          <g class="opening-reply" data-reply="0" transform="translate(70 84)"><rect x="-14" y="-10" width="28" height="20" rx="3"/><text y="5">1</text></g>
+          <g class="opening-reply" data-reply="1" transform="translate(113 84)"><rect x="-14" y="-10" width="28" height="20" rx="3"/><text y="5">2</text></g>
+        </g>
+        <circle class="opening-person" data-person cx="13" cy="329" r="4.5"/>
+        <g class="opening-packet opening-request" data-packet visibility="hidden">
+          <rect x="-16" y="-10" width="32" height="20" rx="3"/><text y="5" data-packet-value>+1</text>
+        </g>
+      </svg>
+      <div class="opening-controls"><button type="button" class="opening-replay" hidden>Replay</button></div>
+    </div>
+  </div>
+</section>
+<div class="opening-sr" id="opening-status" role="status" aria-atomic="true"></div>
+<script type="module">
+  import { mount } from './opening.js';
+  const host = document.querySelector('[data-opening]');
+  const live = document.getElementById('opening-status');
+  const player = mount(host, { onStatus: text => { live.textContent = text; } });
+  if ('IntersectionObserver' in window) {
+    const entrance = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      entrance.disconnect();
+      if (player.getState().mode === 'ready') player.play();
+    }, { threshold: 0.3 });
+    entrance.observe(host);
+  } else if (player.getState().mode === 'ready') player.play();
+</script>
+</body>
+</html>

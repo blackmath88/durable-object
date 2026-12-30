@@ -1,0 +1,199 @@
+{
+ "schema": 1,
+ "kind": "recorded",
+ "experiment": "turns",
+ "recordedAt": "2026-12-30T10:49:18.853Z",
+ "platform": {
+  "os": "darwin",
+  "arch": "arm64",
+  "kernel": "27.2.0",
+  "node": "v25.8.2"
+ },
+ "workerd": {
+  "package": "1.20261227.1",
+  "version": "workerd 2026-12-27\nv8 16.1.169.4"
+ },
+ "setting": "One workerd process. incrementWithPause is our variant and not in the published counter: it waits 300 ms on a timer between reading and writing.",
+ "runs": [
+  {
+   "method": "increment",
+   "pause": false,
+   "round": 1,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 1,
+     "after": 2
+    }
+   ],
+   "finalCount": 2
+  },
+  {
+   "method": "increment",
+   "pause": false,
+   "round": 2,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 1,
+     "after": 2
+    }
+   ],
+   "finalCount": 2
+  },
+  {
+   "method": "increment",
+   "pause": false,
+   "round": 3,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 1,
+     "after": 2
+    }
+   ],
+   "finalCount": 2
+  },
+  {
+   "method": "increment",
+   "pause": false,
+   "round": 4,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 1,
+     "after": 2
+    }
+   ],
+   "finalCount": 2
+  },
+  {
+   "method": "increment",
+   "pause": false,
+   "round": 5,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 1,
+     "after": 2
+    }
+   ],
+   "finalCount": 2
+  },
+  {
+   "method": "incrementWithPause",
+   "pause": true,
+   "round": 1,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "finalCount": 1
+  },
+  {
+   "method": "incrementWithPause",
+   "pause": true,
+   "round": 2,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "finalCount": 1
+  },
+  {
+   "method": "incrementWithPause",
+   "pause": true,
+   "round": 3,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "finalCount": 1
+  },
+  {
+   "method": "incrementWithPause",
+   "pause": true,
+   "round": 4,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "finalCount": 1
+  },
+  {
+   "method": "incrementWithPause",
+   "pause": true,
+   "round": 5,
+   "replies": [
+    {
+     "caller": "A",
+     "before": 0,
+     "after": 1
+    },
+    {
+     "caller": "B",
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "finalCount": 1
+  }
+ ]
+}

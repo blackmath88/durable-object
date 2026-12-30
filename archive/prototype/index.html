@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durable Objects Lab · Field experiments</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1120px,92%);background:#f8f7f2;color:#182023;font:17px/1.45 Arial,Helvetica,sans-serif;--blue:#204eab;--orange:#ff631d}
+header,footer,.line,nav,.controls,.rack,.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}header{padding:24px 0;border-bottom:1px solid;font-size:20px;letter-spacing:-.7px}header b:before{content:'';display:inline-block;background:var(--orange);width:15px;height:15px;margin-right:10px;box-shadow:9px 0 0 #f8f7f2,16px 0 0 var(--orange);margin-right:28px}
+small,.tag,code,summary,output{font:12px/1.6 ui-monospace,monospace;letter-spacing:.04em}small,.tag{text-transform:uppercase}nav{margin-top:14px;gap:4px}
+button,select{font:inherit;font-size:15px;background:transparent;color:inherit;padding:10px 16px;border-radius:24px;border:1px solid #a5aba9;cursor:pointer;min-height:44px}
+button:hover,select:hover{border-color:var(--blue);color:var(--blue)}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d14d00;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+nav button{border-color:transparent}button[aria-pressed=true],.primary{background:#182023;color:white;border-color:#182023}.primary:hover{background:var(--blue);color:white}
+h1{font-size:clamp(40px,6vw,82px);letter-spacing:-.065em;line-height:1;margin:42px 0 12px}p{margin:0}#lead{font-size:clamp(18px,2vw,25px);letter-spacing:-.025em}
+.stage{padding:32px 0;min-height:290px;display:grid;align-content:center}
+.rack{position:relative;justify-content:space-between;flex-wrap:nowrap;padding:40px 0 0;text-align:center;gap:2%}
+.wire{position:absolute;top:0;left:0;width:100%;height:72%;z-index:-1;overflow:visible}
+.remote,.radio,.module{border:1px solid #818986;border-radius:20px;box-shadow:inset 0 2px 2px white,inset 0 -5px 4px #0002,0 12px 12px -7px #30291e44;background:linear-gradient(120deg,#ebeae5,#cbc9c2);padding:20px}
+.remote{background:linear-gradient(125deg,#cce1ed,#91b4cd);width:18%;padding:16px 4px;max-width:165px}
+.dial{display:block;margin:12px auto;width:68%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(#fff2 0 1px,transparent 1px 2px),conic-gradient(#aaa,#eee,#999,#eee,#aaa);box-shadow:0 4px 6px #0005,inset 0 0 0 2px #fff9;position:relative}
+.dial:after{content:'';position:absolute;top:6%;left:48%;height:21%;width:5%;background:#e54d00;border-radius:3px}
+.remote button{padding:0;width:43%;font-size:22px;border-color:#435f7355}
+.bank{width:52%;display:grid;gap:12px}.radio{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:6%;padding:6%}.grill{height:100%;background:radial-gradient(circle,#292a28 29%,#fff8 33%,transparent 45%) 0 0/10px 10px}
+.screen{background:#1d201d;color:#fff5d3;border-radius:8px;font:bold clamp(18px,3vw,40px) monospace;padding:12px 2px;margin:6px 0;box-shadow:inset 0 3px 6px #000}
+.scale{height:14px;background:repeating-linear-gradient(90deg,#555 0 1px,transparent 1px 5%);border-bottom:1px solid}.scale i{display:block;width:4px;height:19px;background:var(--orange)}
+.controls{border-block:1px solid #b9bdb8;padding:16px 0}.controls strong{margin-right:auto}.pair{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:stretch;padding:28px 0}.module{display:grid;align-content:center;gap:10px;min-width:0}.module b{font-size:clamp(21px,3vw,42px);letter-spacing:-.05em;overflow-wrap:anywhere}.module.blue{background:#d1e2ed}.module.dark{background:#232e32;color:#faf5de}
+.town{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px;background:#edece5;border-radius:12px}
+.house{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:white;padding:4px;border-radius:4px}.person{border-radius:3px;text-align:center;font:12px/1.55 monospace;color:#102234}
+#result{color:var(--blue);font-weight:bold;margin-bottom:8px}#note{max-width:68ch}details{border-top:1px solid #bbb;padding:15px 0}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}footer{padding:18px 0 36px;border-top:1px solid}
+@media(max-width:650px){header{font-size:17px}nav button{font-size:13px;padding:6px 9px}h1{margin-top:28px}.pair{grid-template-columns:1fr;gap:15px}.stage{min-height:215px;padding:20px 0}.remote{width:23%;border-radius:12px}.radio{grid-template-columns:1fr;gap:0;border-radius:12px}.grill{height:24px}.remote small,.radio small{font-size:10px;letter-spacing:0}.remote button{font-size:18px;width:48%}.controls strong{width:100%}.controls{gap:6px}.controls button{font-size:14px;padding:8px 12px}.module{padding:16px}.town{padding:5px;gap:4px}.wire{height:85%}.bank{width:48%}}
+</style>
+<header><b>Durable Objects Lab</b><small>Browser simulation · offline</small></header>
+<nav aria-label="Experiments"></nav>
+<main><h1 tabindex="-1"></h1><p id="lead"></p>
+<div id="scene"></div>
+<div class="pair"><div aria-live="polite"><p id="result"></p><p id="note"></p></div>
+<div><details><summary>Inspect the model ↓</summary><pre id="model"></pre></details>
+<details><summary>Event history ↓</summary><pre id="history"></pre></details></div></div>
+</main>
+<footer><button id="reset">Reset lab</button><small id="count"></small><button class="primary" id="next"></button></footer>
+<script>
+const stations=['GDS.FM','JAZZ','DRIFT','ECHO','FUNK']
+const lessons=[
+['Radio','Two remotes. One radio.','Tune from either city. Then send Copenhagen to a different room.'],
+['Memory','What survives sleep?','Tune the kitchen radio, evict its running instance, then wake it.'],
+['Town','What counts as one object?','100 people. 25 houses. Change who owns each decision.'],
+['Twin','The radio is offline.','Change the station while the device is away. Watch what it reports when it returns.'],
+['Mission','Did the job start?','The machine received the request. Its reply went missing. What should Weavr do?']]
+function initial(){return {room:0,station:[0,2],count:0,awake:true,size:25,place:0,want:0,seen:0,rev:0,ack:0,online:false,epoch:0,runs:0,done:false}}
+let s=initial(),page=0
+const names=['Kitchen','Studio'],sizes=[1,4,25,100],places=['Basel','Tokyo']
+function owner(i){const h=Math.floor(i/4);return s.size===1?0:s.size===4?Number(h%5>=3)+2*Number(h>=15):s.size===25?h:i}
+function town(){
+ let loads={},cross=0,far=0
+ for(let i=0;i<100;i++){
+ const key=owner(i)
+ loads[key]=(loads[key]||0)+1
+ if(key!==owner((i+1)%100))cross++
+ if((i<72?0:1)!==s.place)far++
+ }
+ return [Object.keys(loads).length,Math.max(...Object.values(loads)),cross,far]
+}
+function act(a){
+ if(a==='room'){s.room=1-s.room;return 'Copenhagen now addresses '+names[s.room]+'.'}
+ if(['l+','l-','r+','r-'].includes(a)){
+ const i=a[0]==='l'?0:s.room
+ if(!i){s.awake=true;s.count++}
+ s.station[i]=(s.station[i]+(a[1]==='+'?1:4))%5
+ return names[i]+' saved '+stations[s.station[i]]+'.'
+ }
+ if(a==='sleep'){s.awake=!s.awake;s.count=0;return s.awake?'Restored '+stations[s.station[0]]+' from storage.':'Instance removed. Its temporary counter is gone.'}
+ if(a.startsWith('size')){s.size=Number(a.slice(4));return 'Same people, '+s.size+' independent owners.'}
+ if(a==='place'){s.place=1-s.place;return 'All owners placed in '+places[s.place]+'. Keys stayed the same.'}
+ if(a==='connect'||a==='target'){
+ if(a==='target'){s.want=(s.want+1)%5;s.rev++}else s.online=!s.online
+ if(s.online){s.seen=s.want;s.ack=s.rev;return 'Device applied revision '+s.ack+' and confirmed it.'}
+ return 'Device offline. Revision '+s.rev+' is the latest target.'
+ }
+ if(a==='again'){Object.assign(s,{confirmed:false,epoch:0,runs:0,done:false});return 'Mission reset.'}
+ if(a==='start'&&!s.epoch){s.epoch=1;s.runs++;return 'bruh accepted job 042-01. Reply lost. Mission status unknown.'}
+ if(!s.epoch||s.done)return 'No active assignment.'
+ if(a==='retry')s.confirmed=true
+ if(a==='retry')return 'bruh recognised 042-01. Already running. No second start.'
+ if(a==='move'&&s.epoch===1){s.epoch=2;s.runs++;return 'linuc starts a replacement attempt. Only epoch 2 may commit.'}
+ if(a==='old'&&s.epoch===2)return 'Rejected bruh’s late result. Epoch 1 expired.'
+ if(a==='finish'){s.done=true;return 'Mission accepted epoch '+s.epoch+'. Job complete.'}
+}
+const $=q=>document.querySelector(q)
+const button=(a,label,attr='')=>'<button data-a="'+a+'" '+attr+'>'+label+'</button>'
+const moduleBox=(label,value,detail,style='')=>'<div class="module '+style+'"><small>'+label+'</small><b>'+value+'</b><p>'+detail+'</p></div>'
+function remote(side,city,i){
+ return '<div class="remote"><small>'+city+'</small><i class="dial" style="transform:rotate('+(s.station[i]*62-120)+'deg)"></i>'+button(side+'-','−','aria-label="'+city+' previous station"')+button(side+'+','+','aria-label="'+city+' next station"')+'<br><small>'+names[i]+'</small></div>'
+}
+function radio(i){
+ return '<div class="radio"><div class="grill"></div><div><small>'+names[i]+'</small><div class="screen">'+(!i&&!s.awake?'ASLEEP':stations[s.station[i]])+'</div><div class="scale"><i style="margin-left:'+(8+s.station[i]*20)+'%"></i></div></div></div>'
+}
+function view(){
+ let art,controls,tip,note,model
+ if(page===0){
+ art='<div class="rack"><svg class="wire" aria-hidden="true" viewBox="0 0 1000 180" preserveAspectRatio="none"><path fill="none" stroke="#204eab" stroke-width="6" d="M75 90 C75 -25 200 -25 210 65 S230 90 300 90 M925 90 C925 -25 800 -25 790 65 S770 '+(s.room?170:90)+' 700 '+(s.room?170:90)+'"/></svg>'+remote('l','Basel',0)+'<div class="bank">'+radio(0)+(s.room?radio(1):'')+'</div>'+remote('r','Copenhagen',s.room)+'</div>'
+ controls='<strong>Where does the second remote point?</strong>'+button('room',s.room?'Reconnect to Kitchen':'Switch to Studio')
+ tip=s.room?'Two names, two independent stations.':'Both remotes address Kitchen.'
+ note='A Durable Object is a little program with an address and private storage. A Worker can receive a request anywhere and forward it to the object responsible for that room. The dial simulates station selection. No audio is streamed.'
+ model='Illustrative Worker call\n\nconst radio = env.RADIOS.getByName("'+names[s.room].toLowerCase()+'")\nawait radio.tune(station)\n\nAlchemy deploys the class and binding. A call activates an instance as needed. The room name selects it within that namespace. The app defines tune().'
+ }else if(page===1){
+ art='<div class="pair">'+moduleBox('Running instance',s.awake?s.count+' changes':'Evicted','Temporary memory','blue')+moduleBox('Kitchen · storage',stations[s.station[0]],'Saved station','dark')+'</div>'
+ controls='<strong>Kitchen radio</strong>'+button('l+',s.awake?'Tune next':'Wake and tune')+button('sleep',s.awake?'Evict instance':'Wake instance')
+ tip='The address stays the same.'
+ note='Only saved values survive eviction. The next call can start a fresh instance and reload the station. Here we explicitly simulate eviction. Reloading the browser resets the entire lab.'
+ model='Worker → kitchen → private storage\n\nReal storage can be SQLite. The shared bucket in a self-hosted workerd cluster belongs to the runtime. You do not need to provision a bucket per radio.'
+ }else if(page===2){
+ const [owners,max,cross,far]=town()
+ let map='<div class="town" aria-label="25 houses with four owner numbers each">'
+ for(let h=0;h<25;h++){
+ map+='<div class="house">'
+ for(let j=0;j<4;j++){let k=owner(h*4+j);map+='<span class="person" style="background:hsl('+(195+(k*47)%165)+' 45% '+(76+k%3*6)+'%)">'+(k+1)+'</span>'}
+ map+='</div>'}
+ art='<div class="pair">'+map+'</div>'+moduleBox(owners+' owners · '+places[s.place],max+' requests','at the busiest owner<br><br>'+cross+' of 100 handoffs cross owners<br>'+far+' of 100 requests travel between cities','blue')+'</div>'
+ controls=sizes.map((v,i)=>button('size'+v,['Town','District','House','Person'][i],'aria-pressed="'+(v===s.size)+'"')).join('')+button('place','Move to '+places[1-s.place])
+ tip='Compare the busiest owner with the handoffs.'
+ note='Numbers identify owners. Each white block is a house. Each person sends one request and hands a message to the next person in reading order within houses, then across houses. The last wraps to the first. Smaller groups spread work but require more coordination here.'
+ model='72 requests from Basel, 28 from Tokyo. Each owner is placed in the same selected city. Districts split after column and row 3.\n\nThis is a toy workload. Moving owners reruns the model. Actual placement is managed by Cloudflare and location hints are advisory.'
+ }else if(page===3){
+ art='<div class="pair">'+moduleBox('Twin · desired',stations[s.want],'Revision '+s.rev,'blue')+moduleBox('Device · '+(s.online?'online':'offline'),stations[s.seen],'Last report · revision '+s.ack,'dark')+'</div>'
+ controls='<strong>Device radio-01</strong>'+button('target','Change target')+button('connect',s.online?'Disconnect':'Reconnect')
+ tip=s.rev===s.ack?'The last report matches the target.':'The device has yet to confirm the latest change.'
+ note='The twin remembers what should happen. The device runs its own firmware and knows how to tune. On reconnect it applies only the latest target. A one-off action like printing a ticket needs its own receipt.'
+ model='Capability · setStation\nDesired revision '+s.rev+' → reported revision '+s.ack+'\n\nA device name is an address. Verify its identity and permissions before syncing. Commands are bounded by installed capabilities. Firmware updates are a separate operation.'
+ }else{
+ const who=s.epoch===2?'linuc':'bruh'
+ art='<div class="pair">'+moduleBox('Weavr · mission 042',s.done?'Complete':!s.epoch?'Ready':s.epoch===1&&!s.confirmed?'Unknown':'Running','Job 042-01 · epoch '+s.epoch,'blue')+moduleBox('Executor · '+who,!s.epoch?'Idle':s.done?'Finished':'Running',s.runs+' total starts across machines','dark')+'</div>'
+ controls=!s.epoch?button('start','Start and lose reply'):s.done?'':s.epoch===1?button('retry','Retry same ID')+button('move','Replace with linuc')+button('finish','Finish on bruh'):button('old','Submit stale result')+button('finish','Finish on linuc')
+ controls+=button('again','Restart mission')
+ tip='The mission outlives its executor.'
+ note='A retry asks the same machine about the same job. Replacement starts another attempt with a higher assignment number. The mission checks that number before accepting a result. Old work may still run.'
+ model='Mission → executor → mission\n\nThe job ID suppresses duplicate starts on bruh. Each external destination also needs safeguards against stale writes. There is no shared transaction across machines.'
+ }
+ return {art,controls,tip,note,model}
+}
+let log=[]
+function draw(msg='',focus=''){
+ const v=view()
+ $('nav').innerHTML=lessons.map((l,i)=>button('go'+i,'0'+(i+1)+' '+l[0],'aria-pressed="'+(page===i)+'"')).join('')
+ $('h1').textContent=lessons[page][1]
+ $('#lead').textContent=lessons[page][2]
+ $('#scene').innerHTML='<div class="stage">'+v.art+'</div><div class="controls">'+v.controls+'</div>'
+ $('#result').textContent=msg||v.tip
+ $('#note').textContent=v.note
+ $('#model').textContent=v.model
+ $('#history').textContent=log.slice(-12).reverse().join('\n')||'Try a control to record an event.'
+ $('#count').textContent='0'+(page+1)+' / 05'
+ $('#next').textContent=page===4?'Back to radio ↺':lessons[page+1][0]+' →'
+ if(focus)($('[data-a="'+focus+'"]')||$('#scene button')).focus({preventScroll:true})
+}
+function go(i){page=i;draw();$('h1').focus()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.id==='next')return go((page+1)%5)
+ if(b.id==='reset'){s=initial();log=[];return go(0)}
+ const a=b.dataset.a
+ if(a.startsWith('go'))return go(Number(a.slice(2)))
+ const msg=act(a)
+ if(log.length>=12)log.shift()
+ log.push(lessons[page][0]+' · '+msg)
+ draw(msg,a)
+})
+draw()
+</script></html>

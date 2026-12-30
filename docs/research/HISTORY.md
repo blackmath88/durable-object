@@ -1,6 +1,6 @@
 # What can disappear while the name stays?
 
-27 December 2026 · [Lab roadmap](../../PLAN.md) · [Experiments and replay check](HISTORY-EXPERIMENTS.md) · [Application studies](APPLICATION-BOUNDARIES.md)
+27 December 2026 · [Lab roadmap](../../archive/PLAN.md) · [Experiments and replay check](HISTORY-EXPERIMENTS.md) · [Application studies](APPLICATION-BOUNDARIES.md)
 
 Imagine a record you can send a message to. Instead of reading the last ticket, changing a value and writing it back from two different computers, both computers ask the same ticket office to reserve it. The office must still check and record the reservation correctly. The address tells us where the decision belongs. It says nothing about who may ask, when to commit or what to do after a lost reply.
 

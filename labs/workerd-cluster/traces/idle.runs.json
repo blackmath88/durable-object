@@ -1,0 +1,279 @@
+{
+ "recordedAt": "2026-12-30T12:28:10.005Z",
+ "workerd": "1.20261227.1",
+ "runs": [
+  {
+   "seconds": 5,
+   "round": 1,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 5,
+   "round": 2,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 5,
+   "round": 3,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 8,
+   "round": 1,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 8,
+   "round": 2,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 8,
+   "round": 3,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 9,
+   "round": 1,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 9,
+   "round": 2,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 9,
+   "round": 3,
+   "memoryKept": true,
+   "field": [
+    1,
+    2
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 10,
+   "round": 1,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 10,
+   "round": 2,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 10,
+   "round": 3,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 11,
+   "round": 1,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 11,
+   "round": 2,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 11,
+   "round": 3,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 12,
+   "round": 1,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 12,
+   "round": 2,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 12,
+   "round": 3,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 15,
+   "round": 1,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 15,
+   "round": 2,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  },
+  {
+   "seconds": 15,
+   "round": 3,
+   "memoryKept": false,
+   "field": [
+    1,
+    1
+   ],
+   "saved": [
+    1,
+    2
+   ]
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+[
+ {
+  "run": "crash-0",
+  "signal": "SIGKILL",
+  "recordedAt": "2026-12-30T12:28:10.205Z",
+  "lockLeftMs": 19843,
+  "firstAnswerMs": 20016,
+  "from": "b1",
+  "to": "c2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "crash-1300",
+  "signal": "SIGKILL",
+  "recordedAt": "2026-12-30T12:28:51.085Z",
+  "lockLeftMs": 18545,
+  "firstAnswerMs": 18638,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "crash-1950",
+  "signal": "SIGKILL",
+  "recordedAt": "2026-12-30T12:29:11.452Z",
+  "lockLeftMs": 17893,
+  "firstAnswerMs": 17974,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "crash-2600",
+  "signal": "SIGKILL",
+  "recordedAt": "2026-12-30T12:29:31.808Z",
+  "lockLeftMs": 17248,
+  "firstAnswerMs": 17358,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "crash-650",
+  "signal": "SIGKILL",
+  "recordedAt": "2026-12-30T12:28:30.746Z",
+  "lockLeftMs": 19195,
+  "firstAnswerMs": 19253,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "stop-1",
+  "signal": "SIGTERM",
+  "recordedAt": "2026-12-30T12:29:52.178Z",
+  "lockLeftMs": 19845,
+  "firstAnswerMs": 43,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "stop-2",
+  "signal": "SIGTERM",
+  "recordedAt": "2026-12-30T12:29:57.625Z",
+  "lockLeftMs": 19852,
+  "firstAnswerMs": 43,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "stop-3",
+  "signal": "SIGTERM",
+  "recordedAt": "2026-12-30T12:30:03.060Z",
+  "lockLeftMs": 19851,
+  "firstAnswerMs": 42,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "stop-4",
+  "signal": "SIGTERM",
+  "recordedAt": "2026-12-30T12:30:08.508Z",
+  "lockLeftMs": 19853,
+  "firstAnswerMs": 44,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ },
+ {
+  "run": "stop-5",
+  "signal": "SIGTERM",
+  "recordedAt": "2026-12-30T12:30:13.939Z",
+  "lockLeftMs": 19848,
+  "firstAnswerMs": 42,
+  "from": "b1",
+  "to": "a2",
+  "counts": "1 2 3 read 3 4 5"
+ }
+]

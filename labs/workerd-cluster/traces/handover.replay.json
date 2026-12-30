@@ -1,0 +1,431 @@
+{
+ "schema": 1,
+ "kind": "recorded",
+ "experiment": "handover",
+ "recordedAt": "2026-12-30T11:16:30.992Z",
+ "platform": {
+  "os": "darwin",
+  "arch": "arm64",
+  "kernel": "27.2.0",
+  "node": "v25.8.2"
+ },
+ "workerd": {
+  "package": "1.20261227.1",
+  "version": "workerd 2026-12-27\nv8 16.1.169.4"
+ },
+ "setting": "Three workerd processes and a test object store on one computer. Not three machines.",
+ "leader": {
+  "before": {
+   "node": "b",
+   "epoch": 1
+  },
+  "after": {
+   "node": "a",
+   "epoch": 2
+  }
+ },
+ "leaseExpiresMs": 19865,
+ "signalToFirstAnswerMs": 44,
+ "moments": [
+  {
+   "tMs": 1,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "b",
+   "events": [
+    62
+   ]
+  },
+  {
+   "tMs": 3,
+   "kind": "leads",
+   "node": "b",
+   "epoch": 1,
+   "events": [
+    64
+   ]
+  },
+  {
+   "tMs": 6,
+   "kind": "savesCommit",
+   "node": "b",
+   "bytes": 407,
+   "events": [
+    65
+   ]
+  },
+  {
+   "tMs": 6,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    66
+   ]
+  },
+  {
+   "tMs": 6,
+   "kind": "answer",
+   "what": "add",
+   "node": "b",
+   "count": 1,
+   "events": [
+    62,
+    68
+   ]
+  },
+  {
+   "tMs": 6,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    69
+   ]
+  },
+  {
+   "tMs": 8,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    70
+   ]
+  },
+  {
+   "tMs": 9,
+   "kind": "savesCommit",
+   "node": "b",
+   "bytes": 125,
+   "events": [
+    72
+   ]
+  },
+  {
+   "tMs": 10,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    73
+   ]
+  },
+  {
+   "tMs": 10,
+   "kind": "answer",
+   "what": "add",
+   "node": "a",
+   "count": 2,
+   "events": [
+    69,
+    75
+   ]
+  },
+  {
+   "tMs": 10,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    76
+   ]
+  },
+  {
+   "tMs": 11,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    77
+   ]
+  },
+  {
+   "tMs": 13,
+   "kind": "savesCommit",
+   "node": "b",
+   "bytes": 125,
+   "events": [
+    78
+   ]
+  },
+  {
+   "tMs": 13,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    79
+   ]
+  },
+  {
+   "tMs": 13,
+   "kind": "answer",
+   "what": "add",
+   "node": "c",
+   "count": 3,
+   "events": [
+    76,
+    81
+   ]
+  },
+  {
+   "tMs": 14,
+   "kind": "signal",
+   "node": "b",
+   "signal": "SIGTERM",
+   "events": [
+    82
+   ]
+  },
+  {
+   "tMs": 14,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    83
+   ]
+  },
+  {
+   "tMs": 14,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    84
+   ]
+  },
+  {
+   "tMs": 15,
+   "kind": "released",
+   "node": "b",
+   "epoch": 1,
+   "events": [
+    86
+   ]
+  },
+  {
+   "tMs": 16,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    88
+   ]
+  },
+  {
+   "tMs": 18,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "a",
+   "error": "ECONNRESET",
+   "events": [
+    83,
+    93
+   ]
+  },
+  {
+   "tMs": 30,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    94
+   ]
+  },
+  {
+   "tMs": 31,
+   "kind": "checksLeader",
+   "node": "b",
+   "events": [
+    95
+   ]
+  },
+  {
+   "tMs": 32,
+   "kind": "noAnswer",
+   "what": "read",
+   "node": "c",
+   "error": "ECONNRESET",
+   "events": [
+    94,
+    97
+   ]
+  },
+  {
+   "tMs": 44,
+   "kind": "ask",
+   "what": "read",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    98
+   ]
+  },
+  {
+   "tMs": 45,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    99
+   ]
+  },
+  {
+   "tMs": 45,
+   "kind": "claims",
+   "node": "a",
+   "epoch": 2,
+   "events": [
+    100
+   ]
+  },
+  {
+   "tMs": 47,
+   "kind": "restores",
+   "node": "a",
+   "bytes": 407,
+   "events": [
+    103
+   ]
+  },
+  {
+   "tMs": 47,
+   "kind": "restores",
+   "node": "a",
+   "bytes": 125,
+   "events": [
+    104
+   ]
+  },
+  {
+   "tMs": 47,
+   "kind": "restores",
+   "node": "a",
+   "bytes": 125,
+   "events": [
+    105
+   ]
+  },
+  {
+   "tMs": 56,
+   "kind": "savesSnapshot",
+   "node": "a",
+   "bytes": 307,
+   "events": [
+    106
+   ]
+  },
+  {
+   "tMs": 57,
+   "kind": "leads",
+   "node": "a",
+   "epoch": 2,
+   "events": [
+    107
+   ]
+  },
+  {
+   "tMs": 58,
+   "kind": "answer",
+   "what": "read",
+   "node": "a",
+   "count": 3,
+   "events": [
+    98,
+    109
+   ]
+  },
+  {
+   "tMs": 58,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "a",
+   "events": [
+    110
+   ]
+  },
+  {
+   "tMs": 59,
+   "kind": "savesCommit",
+   "node": "a",
+   "bytes": 122,
+   "events": [
+    111
+   ]
+  },
+  {
+   "tMs": 59,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    112
+   ]
+  },
+  {
+   "tMs": 60,
+   "kind": "answer",
+   "what": "add",
+   "node": "a",
+   "count": 4,
+   "events": [
+    110,
+    114
+   ]
+  },
+  {
+   "tMs": 60,
+   "kind": "ask",
+   "what": "add",
+   "name": "alice",
+   "node": "c",
+   "events": [
+    115
+   ]
+  },
+  {
+   "tMs": 60,
+   "kind": "checksLeader",
+   "node": "c",
+   "events": [
+    116
+   ]
+  },
+  {
+   "tMs": 61,
+   "kind": "savesCommit",
+   "node": "a",
+   "bytes": 125,
+   "events": [
+    117
+   ]
+  },
+  {
+   "tMs": 61,
+   "kind": "checksLeader",
+   "node": "a",
+   "events": [
+    118
+   ]
+  },
+  {
+   "tMs": 62,
+   "kind": "answer",
+   "what": "add",
+   "node": "c",
+   "count": 5,
+   "events": [
+    115,
+    120
+   ]
+  },
+  {
+   "tMs": 5027,
+   "kind": "exit",
+   "node": "b",
+   "code": 0,
+   "signal": null,
+   "events": [
+    141
+   ]
+  }
+ ]
+}

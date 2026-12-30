@@ -21,11 +21,11 @@ Test a newcomer with the labels hidden. Ask them to predict what changing a name
 
 ### Field experiments before the live radio
 
-See the [GitHub field guide](docs/research/FIELD-GUIDE.md) and [ranked experiment designs](docs/research/EXPERIMENTS.md). First compare a continuous broadcast with a station that waits for its last listener, both with and without eviction. Then hand control to the other remote while both remain connected. Use the five-inbox example to test whether learners can distinguish visible names from coordination boundaries. These are proposed extensions.
+See the [GitHub field guide](../../docs/research/FIELD-GUIDE.md) and [ranked experiment designs](../../docs/research/EXPERIMENTS.md). First compare a continuous broadcast with a station that waits for its last listener, both with and without eviction. Then hand control to the other remote while both remain connected. Use the five-inbox example to test whether learners can distinguish visible names from coordination boundaries. These are proposed extensions.
 
 ### Application boundaries and demo architecture
 
-The [second source review](docs/research/APPLICATION-BOUNDARIES.md) traces dgit, Pairmodoro and the LED wall alongside additional implementations. Use the [ranked experiments](docs/research/APPLICATION-EXPERIMENTS.md) and [six synthetic fixtures](docs/research/APPLICATION-SCENARIOS.json) for the next build. Share the room rules between manual replay and the browser. Show what a remote can actually know before revealing the physical pixel. Then transfer the version check to Git and add delayed alarm delivery. These are design inputs, not runtime results.
+The [second source review](../../docs/research/APPLICATION-BOUNDARIES.md) traces dgit, Pairmodoro and the LED wall alongside additional implementations. Use the [ranked experiments](../../docs/research/APPLICATION-EXPERIMENTS.md) and [six synthetic fixtures](../../docs/research/APPLICATION-SCENARIOS.json) for the next build. Share the room rules between manual replay and the browser. Show what a remote can actually know before revealing the physical pixel. Then transfer the version check to Git and add delayed alarm delivery. These are design inputs, not runtime results.
 
 ## 03 · Real radio
 

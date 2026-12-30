@@ -1,0 +1,111 @@
+{
+ "schema": 1,
+ "kind": "recorded",
+ "experiment": "names",
+ "recordedAt": "2026-12-30T11:31:16.403Z",
+ "platform": {
+  "os": "darwin",
+  "arch": "arm64",
+  "kernel": "27.2.0",
+  "node": "v25.8.2"
+ },
+ "workerd": {
+  "package": "1.20261227.1",
+  "version": "workerd 2026-12-27\nv8 16.1.169.4"
+ },
+ "setting": "One workerd process on one computer, stopped and started again with the same data directory.",
+ "moments": [
+  {
+   "tMs": 165,
+   "kind": "started"
+  },
+  {
+   "tMs": 303,
+   "kind": "answer",
+   "name": "alice",
+   "count": 1
+  },
+  {
+   "tMs": 305,
+   "kind": "answer",
+   "name": "alice",
+   "count": 2
+  },
+  {
+   "tMs": 307,
+   "kind": "answer",
+   "name": "bob",
+   "count": 1
+  },
+  {
+   "tMs": 309,
+   "kind": "exit",
+   "code": null,
+   "signal": "SIGINT"
+  },
+  {
+   "tMs": 314,
+   "kind": "files",
+   "files": [
+    {
+     "file": "9e79763559c7472bb9c0a059d3e3b6c9679b421ed6c3db2ccf71dd8028b0e686.sqlite",
+     "rows": [
+      {
+       "key": "count",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "file": "f8659507d9f411ec22ac37ed8e53a47b4f83bb6271ee0a60ce28a35145c978e2.sqlite",
+     "rows": [
+      {
+       "key": "count",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tMs": 368,
+   "kind": "started"
+  },
+  {
+   "tMs": 371,
+   "kind": "answer",
+   "name": "alice",
+   "count": 3
+  },
+  {
+   "tMs": 373,
+   "kind": "exit",
+   "code": null,
+   "signal": "SIGINT"
+  },
+  {
+   "tMs": 375,
+   "kind": "files",
+   "files": [
+    {
+     "file": "9e79763559c7472bb9c0a059d3e3b6c9679b421ed6c3db2ccf71dd8028b0e686.sqlite",
+     "rows": [
+      {
+       "key": "count",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "file": "f8659507d9f411ec22ac37ed8e53a47b4f83bb6271ee0a60ce28a35145c978e2.sqlite",
+     "rows": [
+      {
+       "key": "count",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,611 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0d0d0d);
+  --sub: light-dark(#f9f9f9, #161616);
+  --ink: light-dark(#0d0d0d, #ffffff);
+  --inv: light-dark(#ffffff, #0d0d0d);
+  --mid: light-dark(#5d5d5d, #afafaf);
+  --dim: light-dark(#767676, #8f8f8f);
+  --ring: light-dark(#b9b9b9, #4f4f4f);
+  --soft: light-dark(#ededed, #282828);
+  --line: light-dark(#0000001a, #ffffff1f);
+  --blue: light-dark(#0285ff, #339cff);
+  --on-blue: light-dark(#ffffff, #0a1420);
+  --red: light-dark(#e02e2a, #ff6764);
+  --lift: light-dark(#ffffff, #414141);
+  --ease: cubic-bezier(.19, 1, .22, 1);
+  --cover-bg: #050505;
+  --cover-ink: #fafafa;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  background: var(--cover-bg); /* seen when pulling past the top */
+  color: var(--ink);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.55 ui-sans-serif, -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+html.cat-modal-open body {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow-y: scroll;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+h1, h2, h3, p, ul, dl, dd, figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul { list-style: none; }
+
+[hidden] { display: none !important; }
+
+code, .mono {
+  font: 500 14px/20px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Section 1: The Shallows ---------- */
+
+.shallows {
+  height: 100svh;
+  min-height: 560px;
+  background: var(--cover-bg);
+  color: var(--cover-ink);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: auto;
+}
+
+.shallows-header {
+  position: absolute;
+  top: 0;
+  left: 5vw;
+  right: 5vw;
+  height: 80px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 12px/1 "Courier New", Courier, monospace;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.shallows-mark {
+  display: inline-flex;
+  align-items: center;
+}
+
+.shallows-mark::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 21px;
+  background: var(--cover-ink);
+  margin-right: 14px;
+}
+
+.shallows-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 11px;
+  color: var(--cover-ink);
+}
+
+.shallows-pause::before {
+  content: "";
+  height: 13px;
+  width: 10px;
+  border-inline: 3px solid currentColor;
+}
+
+.shallows-pause[aria-pressed="true"]::before {
+  height: 0;
+  width: 0;
+  border: 7px solid transparent;
+  border-left: 11px solid currentColor;
+}
+
+.shallows-pause:hover,
+.shallows-down:hover {
+  opacity: 0.72;
+}
+
+.shallows-pause:focus-visible,
+.shallows-down:focus-visible {
+  outline: 2px solid var(--cover-ink);
+  outline-offset: 4px;
+}
+
+.shallows-figure {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.shallows-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.shallows-bar {
+  margin: 1.8vh 5vw 4.2vh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.shallows-title {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: min(6.6vw, 10.6vh);
+  line-height: 0.94;
+  letter-spacing: -0.068em;
+  font-weight: 500;
+  color: var(--cover-ink);
+}
+
+.shallows-down {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(250, 250, 250, 0.55);
+  border-radius: 50%;
+  text-decoration: none;
+  color: var(--cover-ink);
+  font: 28px/1 Arial, Helvetica, sans-serif;
+  flex: none;
+  transition: opacity 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.shallows-down:hover {
+  border-color: var(--cover-ink);
+}
+
+/* The dark cover thins out, pixel by pixel, into the light or dark diagram surface */
+.shallows-seam {
+  display: block;
+  width: 100%;
+  height: 84px;
+  image-rendering: pixelated;
+}
+
+/* Scroll-tied travelling white fleck */
+.fleck-bridge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  background: #fafafa;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ---------- Section 2: What is a Durable Object? ---------- */
+
+.explain {
+  position: relative;
+  padding: clamp(40px, 6vw, 84px) 0 clamp(64px, 9vw, 112px);
+  background: var(--bg);
+}
+
+.explain-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-inline: clamp(18px, 3vw, 36px);
+  position: relative;
+  z-index: 1;
+}
+
+.explain-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(24px, 4vw, 48px);
+}
+
+.explain-head h2 {
+  font-size: clamp(26px, 3.6vw, 42px);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.breaths {
+  display: grid;
+  gap: clamp(20px, 2.6vw, 34px);
+}
+
+.breath {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 8px clamp(20px, 4vw, 64px);
+}
+
+.breath p {
+  font-size: clamp(20px, 2.5vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.breath-both p {
+  font-weight: 600;
+}
+
+.breath-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.op-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 500;
+  background: var(--soft);
+  color: var(--ink);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.sh-btn:hover {
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.sh-btn:active {
+  transform: scale(0.97);
+}
+
+/* Quiet decorative pixel ornaments in the outer margins only */
+.margin-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.margin-ornaments i {
+  position: absolute;
+  display: block;
+  width: 3px;
+  height: 3px;
+  background: light-dark(rgba(13, 13, 13, 0.16), rgba(250, 250, 250, 0.32));
+}
+
+.margin-ornaments i:nth-child(1) { top: 18%; left: 1.4%; width: 2px; height: 2px; }
+.margin-ornaments i:nth-child(2) { top: 64%; left: 2.1%; width: 3px; height: 3px; }
+.margin-ornaments i:nth-child(3) { top: 28%; right: 1.6%; width: 2px; height: 2px; }
+.margin-ornaments i:nth-child(4) { top: 76%; right: 2.2%; width: 2px; height: 2px; }
+
+/* ---------- Section 3: Catalogue & Footer ---------- */
+
+#catalogue {
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/* A drawing behind an example takes the whole dialog below the top bar. */
+#cat-view.in-door {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+#cat-view.in-door :is(#cat-stage, #cat-side, #cat-next) {
+  display: none;
+}
+
+#cat-door {
+  overflow-y: auto;
+  padding: clamp(12px, 3vw, 32px) clamp(16px, 3vw, 36px) calc(36px + env(safe-area-inset-bottom, 0px));
+}
+
+#cat-door > :is(h2, .door-figure) {
+  max-width: 940px;
+  margin-inline: auto;
+}
+
+#cat-door h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: clamp(20px, 3vw, 40px);
+}
+
+/* Focus moves here so that a screen reader starts reading. It isn't a control. */
+#cat-door h2:focus {
+  outline: none;
+}
+
+/* Shared by the drawings made from recordings. */
+.fig-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 24px clamp(24px, 6vw, 72px);
+}
+
+.fig-pair h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mid);
+  margin-bottom: 10px;
+}
+
+.fig-pair svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.door-figure .db-figure {
+  max-width: 560px;
+  margin-inline: 0;
+}
+
+.fig-say {
+  min-height: 2.7em;
+  margin-top: clamp(16px, 3vw, 32px);
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.fig-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 12px;
+}
+
+.fig-more {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  color: var(--mid);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.fig-more summary {
+  width: max-content;
+  padding: 11px 0;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.fig-more p {
+  max-width: 68ch;
+  margin-bottom: 10px;
+}
+
+.shallows-footer {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3vw, 36px) 52px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.shallows-legacy {
+  font-size: 13px;
+  color: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.shallows-legacy:hover {
+  color: var(--ink);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1400px) {
+  .margin-ornaments {
+    display: none;
+  }
+}
+
+@media (max-width: 740px) {
+  .breath {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .shallows {
+    min-height: 540px;
+  }
+
+  .shallows-header {
+    font-size: 10px;
+    height: 60px;
+  }
+
+  .shallows-mark::before {
+    width: 7px;
+    height: 17px;
+    margin-right: 10px;
+  }
+
+  .shallows-bar {
+    margin: 1.5vh 5vw 3.5vh;
+  }
+
+  .shallows-title {
+    font-size: 10.6vw;
+  }
+
+  .shallows-down {
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+  }
+
+  .shallows-seam {
+    height: 54px;
+  }
+}
+
+@media (max-height: 560px) {
+  .shallows {
+    min-height: 300px;
+  }
+
+  .shallows-header {
+    height: 52px;
+  }
+
+  .shallows-bar {
+    margin: 1vh 5vw 2.2vh;
+  }
+
+  .shallows-title {
+    font-size: min(6.2vw, 9.5vh);
+  }
+
+  .shallows-down {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  #cat-view #cat-beats button::before {
+    border: 1px solid ButtonText;
+  }
+
+  #cat-view #cat-beats [aria-current]::before {
+    border-width: 4px;
+  }
+}
+
+@media print {
+  html.cat-modal-open body {
+    position: static;
+    overflow: visible;
+  }
+
+  html.cat-modal-open body > :not(#cat-view) {
+    display: none;
+  }
+
+  html.cat-modal-open #cat-view.on {
+    display: block;
+    position: static;
+  }
+
+  #cat-view #cat-top, #cat-view .fig-controls, #cat-view .db-control {
+    display: none;
+  }
+
+  #cat-view :is(#cat-side, #cat-door) {
+    overflow: visible;
+  }
+
+  #cat-view #cat-stage {
+    min-height: 220px;
+  }
+}

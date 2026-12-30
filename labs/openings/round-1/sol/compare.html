@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three openings | Durable Objects</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="compare.css">
+</head>
+<body>
+  <div class="frame" data-width="1440">
+    <header class="bench" aria-label="Comparison controls">
+      <label class="direction"><span>Opening</span>
+        <select id="direction">
+          <option value="0">01 · Same address</option>
+          <option value="1">02 · After sleep</option>
+          <option value="2">03 · Two copies</option>
+        </select>
+      </label>
+      <label><span>Theme</span>
+        <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
+      <label><span>Width</span>
+        <select id="width"><option value="1440">1440 px</option><option value="360">360 px</option></select>
+      </label>
+      <div class="transport">
+        <button id="replay" type="button">Play again</button>
+        <button id="pause" type="button" aria-disabled="false">Pause</button>
+      </div>
+      <label class="motion"><input id="motion" type="checkbox"> Motion off</label>
+    </header>
+    <main>
+      <section class="explain" aria-labelledby="heading">
+        <div class="copy">
+          <h1 id="heading">What is a Durable Object?</h1>
+          <p>A Worker does things.</p>
+          <p>A database remembers things.</p>
+          <p>A Durable Object does both.</p>
+        </div>
+        <div class="stage">
+          <div class="picture" id="picture"></div>
+        </div>
+        <div id="status" class="sr-only" role="status" aria-atomic="true"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="compare.js"></script>
+</body>
+</html>

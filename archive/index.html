@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Durable Objects · Give me a body</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="living.css" />
+  </head>
+  <body>
+    <div id="app">
+      <nav aria-label="Chapters">
+        <h1>Durable Objects</h1>
+        <div id="menu"></div>
+      </nav>
+      <main id="stage">
+        <div id="tools">
+          <select aria-label="Chapters" id="jump"></select
+          ><button id="pause">Pause</button>
+        </div>
+        <div id="drawing"></div>
+        <div id="say"></div>
+      </main>
+      <section id="side">
+        <div id="copy">
+          <div id="lesson" aria-live="polite">
+            <h2 id="hd" tabindex="-1"></h2>
+            <p id="tx"></p>
+            <p id="fine"></p>
+          </div>
+          <div id="act"></div>
+        </div>
+        <div id="foot">
+          <span id="n"></span><button id="back" class="btn">Back</button
+          ><button id="again" class="btn">Replay</button>
+        </div>
+      </section>
+    </div>
+    <dialog>
+      <form method="dialog"><button class="btn">Close</button></form>
+      <h2>Simulation evidence</h2>
+      <pre></pre>
+    </dialog>
+    <section id="study" hidden></section>
+    <script type="module" src="src/entry.js"></script>
+  </body>
+</html>
