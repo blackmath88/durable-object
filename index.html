@@ -5411,7 +5411,10 @@ function installGallery({ catalogue, clock } = {}) {
       update(null);
     });
     foot.append(resetBtn);
-    panel.append(optBar, ctrlBar, report, foot);
+    // Options that change the experiment stand before the buttons. A lone Mute stands after
+    // them, so that the first button always makes something happen.
+    const onlySound = (app.options?.(app.defaultUi ?? {}) ?? []).every((opt) => Object.keys(opt.patch).every((key) => key === "muted"));
+    panel.append(...(onlySound ? [ctrlBar, optBar] : [optBar, ctrlBar]), report, foot);
 
     const read = () => ({
       events: store.get(app.list, app.seed),
@@ -5932,6 +5935,12 @@ const oneFox = __require("./apps/in/one-fox.js").default;
 const oneTypewriter = __require("./apps/in/one-typewriter.js").default;
 const dibs = __require("./apps/seat/dibs.js").default;
 const bookARest = __require("./apps/seat/book-a-rest.js").default;
+const oneAntenna = __require("./apps/out/one-antenna.js").default;
+const firstListener = __require("./apps/out/first-listener.js").default;
+const loudRoof = __require("./apps/load/loud-roof.js").default;
+const forwardingAddress = __require("./apps/load/forwarding-address.js").default;
+const soundCartridges = __require("./apps/tenants/sound-cartridges.js").default;
+const exquisiteCorpse = __require("./apps/tenants/exquisite-corpse.js").default;
 
 const SIMULATIONS = {
   counter: [nightclub, turntable, gpuHour, camera],
@@ -5950,6 +5959,9 @@ const SIMULATIONS = {
   timers: [threeTrays, oneArm],
   in: [oneFox, oneTypewriter],
   seat: [dibs, bookARest],
+  out: [oneAntenna, firstListener],
+  load: [loudRoof, forwardingAddress],
+  tenants: [soundCartridges, exquisiteCorpse],
 };
 
 function firstSentence(text) {
@@ -6701,16 +6713,7 @@ exports.default = {
     );
   },
 
-  options(ui) {
-    const muted = Boolean(ui?.muted);
-    return [
-      {
-        label: muted ? "Sound: muted" : "Sound: on",
-        active: !muted,
-        patch: { muted: !muted },
-      },
-    ];
-  },
+  options: (ui) => [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }],
 
   controls(_events, _ui) {
     return [
@@ -11724,13 +11727,7 @@ exports.default = {
   list: "user:duet-with-yesterday",
   seed,
   defaultUi: { muted: false },
-  options: (ui) => [
-    {
-      label: ui?.muted ? "Sound: muted" : "Sound: on",
-      active: !ui?.muted,
-      patch: { muted: !ui?.muted },
-    },
-  ],
+  options: (ui) => [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }],
   controls: (events, ui) => duetView(events, ui).controls,
   report: (events, ui) => duetView(events, ui).report,
   rule,
@@ -13530,13 +13527,7 @@ exports.default = {
     );
   },
 
-  options(ui) {
-    const muted = Boolean(ui?.muted);
-    return [
-      { label: "Sound on", active: !muted, patch: { muted: false } },
-      { label: "Muted", active: muted, patch: { muted: true } },
-    ];
-  },
+  options: (ui) => [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }],
 
   controls: (events) => oneArmControls(events),
   report: (events, ui) => oneArmReport(events, ui),
@@ -14942,13 +14933,7 @@ exports.default = {
     );
   },
 
-  options(ui) {
-    const muted = Boolean(ui?.muted);
-    return [
-      { label: "Sound on", active: !muted, patch: { muted: false } },
-      { label: "Muted", active: muted, patch: { muted: true } },
-    ];
-  },
+  options: (ui) => [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }],
 
   controls: (events) => bookARestControls(events),
   report: (events, ui) => bookARestReport(events, ui),
@@ -15022,6 +15007,824 @@ exports.default = {
 exports.drawBookARest = drawBookARest;
 exports.bookARestReport = bookARestReport;
 exports.bookARestControls = bookARestControls;
+});
+__define("./apps/out/one-antenna.js", function(exports, __require) {
+const {  sCircle, sRect, sText, thumbSvg  } = __require("./draw.js");
+const {  BG, BLUE, INK, INV, MID, RED, RING, SOFT, packet, path, pulse, replay  } = __require("./apps/session/session.js");
+const {  press, simulation  } = __require("./apps/view-simulation.js");
+
+// An explicit opening slot stands in for the one in-flight promise.
+function antennaStep(s, e) {
+  if (e.type === "join" && s.listeners < 500) {
+    s.listeners = Math.min(500, s.listeners + (e.many && s.link === "open" ? 500 : 1));
+    if (s.link === "idle") {
+      s.link = "opening";
+      s.attempt++;
+      return "dial";
+    }
+    return "join";
+  }
+  if (e.type === "leave" && s.listeners) {
+    s.listeners = e.all ? 0 : s.listeners - 1;
+    if (s.listeners) return "leave-one";
+    s.link = "idle";
+    s.failures = 0;
+    s.due = 0;
+    return "hangup";
+  }
+  if (e.type === "opened" && s.link === "opening" && e.attempt === s.attempt) {
+    s.link = "open";
+    return "open";
+  }
+  if ((e.type === "break" && s.link === "open") ||
+      (e.type === "failed" && s.link === "opening" && e.attempt === s.attempt)) {
+    s.link = "waiting";
+    s.due = s.now + 2 ** Math.min(s.failures++, 5);
+    return "break";
+  }
+  if (e.type === "clock" && s.link === "waiting" && e.at >= s.due) {
+    s.now = e.at;
+    s.link = "opening";
+    s.attempt++;
+    return "retry";
+  }
+  if (e.type === "broadcast" && s.link === "open") {
+    s.signal++;
+    s.failures = 0;
+    return "send";
+  }
+}
+
+function antennaView(events) {
+  const s = replay(events, {
+    listeners: 0, attempt: 0, link: "idle", now: 0, due: 0, failures: 0, signal: 0,
+  }, (state, e) => { const kind = antennaStep(state, e); return kind && { kind }; });
+  const first =
+    s.link === "idle" ? press("Tune in one radio", "join", false, true) :
+    s.link === "waiting" ? press("Wait for a retry", "clock", false, true, { at: s.due }) :
+    s.link === "opening" ? (s.listeners === 1 && s.failures === 0
+      ? press("Tune in a second radio", "join", false, true)
+      : press("Let the line connect", "opened", false, true, { attempt: s.attempt })) :
+    s.listeners < 500 ? press("Tune in the whole town", "join", false, true, { many: true }) :
+      press("Send the next bulletin", "broadcast", false, true);
+  const reports = {
+    dial: "The first radio made the regional hub start opening one line to the roof.",
+    join: s.link === "opening"
+      ? "Another radio joined the same opening, because the hub already has a call in flight."
+      : s.link === "waiting"
+        ? "Another radio joined the wait because they will all share the same retry."
+        : "More radios joined the hub, which still has just one open line to the roof.",
+    open: "The roof answered the hub’s single call; that outgoing socket keeps the hub from hibernating.",
+    "leave-one": `One radio signed off, but the hub kept ${s.link === "open" ? "the line open" :
+      s.link === "opening" ? "the call going" : "the retry booked"} because somebody was still tuned in.`,
+    hangup: "The last radio signed off, so the hub let go of the roof.",
+    break: `The line failed, so the hub waits ${s.due - s.now} ${s.due - s.now === 1 ? "beat" : "beats"} before trying again, up to 32 in this model.`,
+    retry: "The waiting beat arrived, so the hub is trying one new opening for the same radios.",
+    send: "One bulletin crossed the roof line, and the hub passed it to every tuned radio in town.",
+  };
+  return { ...s, report: reports[s.last?.kind] ?? "The roof has no open line because nobody in town has tuned in.",
+    controls: [first, press("Switch off one radio", "leave", !s.listeners),
+      ...(s.listeners > 1 ? [press("Switch off all radios", "leave", false, false, { all: true })] : []),
+      ...(s.link === "open" ? [press("Break the roof line", "break")] : s.link === "opening" && s.failures
+        ? [press("Let the retry fail", "failed", false, false, { attempt: s.attempt })] : s.link === "opening" && s.listeners === 1
+          ? [press("Let the line connect", "opened", false, false, { attempt: s.attempt })] : [])],
+  };
+}
+
+const row = [[326, 239], [367, 269], [409, 226], [455, 268], [493, 233], [526, 274]];
+function drawAntenna(s) {
+  const wire = s.link === "open" ? path("M146 91Q207 87 259 183", { stroke: INK, sw: 1.8 }) :
+    s.link === "opening" ? path("M146 91Q197 87 220 132 M231 146L259 183", { stroke: RING }) :
+      s.link === "waiting" ? path("M191 104l9 15m3-12-15 9", { stroke: RED, sw: 2 }) : "";
+  const roof = path("M35 236l73-42 85 43v14h-17v68H53v-68H35z", { fill: INK })
+    + path("M44 240l64-36 74 37 M57 260h115m-115 12h115m-115 12h115m-115 12h115", { stroke: MID })
+    + path("M102 199V88m-47 35h95m-68-20 23 43m21-44-22 44M76 90h70m-60 61h37", { stroke: INK, sw: 2.7 })
+    + sRect(77, 273, 69, 29, { fill: INK, rx: 0 }) + sText(111, 292, "Roof", { fill: INV, size: 15 });
+  const town = row.map(([x, y], i) => {
+    const active = s.listeners > i;
+    return (active ? path(`M273 205Q${x - 37} 186 ${x} ${y - 7}`, { stroke: RING }) : "")
+      + `<g transform="translate(${x} ${y})">`
+      + path("M-12 0l11-12 15 11v17h-26z", { fill: active ? INK : BG, stroke: INK })
+      + sRect(-3, 5, 6, 8, { fill: active ? INV : SOFT, rx: 0 }) + "</g>";
+  }).join("");
+  const hub = sCircle(266, 192, 34, { fill: s.listeners ? INK : BG, stroke: INK })
+    + sText(266, 197, "Hub", { fill: s.listeners ? INV : INK, size: 15 });
+  const ground = path("M35 320H194m106-15q80-42 216-7m-211 17q97-39 224-8m-181 20q89-24 174-8", { stroke: RING });
+  const bulletin = s.last?.kind === "send" ? row.map(([x, y]) => sCircle(x, y - 16, 2.6, { fill: BLUE })).join("") : "";
+  return { markup: `<g data-link="${s.link}" data-listeners="${s.listeners}">` + ground + roof + wire + town + hub + bulletin
+    + sText(419, 352, `${s.listeners} tuned in`, { size: 16 })
+    + sText(266, 134, ({ idle: "On hook", opening: "Calling", open: "One line", waiting: "Retry waits" })[s.link], { size: 15 }) + "</g>",
+  label: s.report };
+}
+
+function antennaMotion(s) {
+  switch (s.last.kind) {
+    case "dial": case "retry": return { ms: 460, draw: (p) => packet([260, 182], [146, 91], p) };
+    case "join": return { ms: 450, draw: (p) => packet(row[Math.min(5, s.listeners - 1)], [269, 203], p) };
+    case "open": return { ms: 420, draw: (p) => packet([146, 91], [260, 182], p) };
+    case "send": return { ms: 620, draw: (p) => p < 0.5
+      ? packet([146, 91], [260, 182], p * 2)
+      : row.filter((_, i) => i < s.listeners).map((xy) => packet([269, 203], xy, (p - 0.5) * 2)).join("") };
+    case "break": return { ms: 350, draw: (p) => pulse(197, 112, 7, p, RED) };
+    default: return { ms: 350, draw: (p) => pulse(266, 192, 34, p) };
+  }
+}
+
+exports.default = simulation({
+  slug: "one-antenna", title: "One antenna, five hundred ears", use: "use", list: "out:one-antenna",
+  line: "A rooftop bulletin for a whole town, even if the first two radios turn on together.",
+  view: antennaView, draw: drawAntenna, motion: antennaMotion,
+  rule: () => `// Every radio awaits the same opening, so there is only ever one line.
+async listen(radio) {
+  this.radios.add(radio);
+  await (this.opening ??= this.dial());
+}
+leave(radio) {
+  this.radios.delete(radio);
+  if (this.radios.size === 0) this.hangUp();
+}
+async lineLost() { // wait 1, 2, 4 … 32 beats, then dial once for everybody
+  this.opening = null;
+  const wait = 2 ** Math.min(this.failures++, 5);
+  await this.ctx.storage.setAlarm(Date.now() + wait * BEAT);
+}`,
+  thumb: () => thumbSvg(path("M6 38l7-7 9 7z M13 30V6m-8 9h18m-15-5 10 10m0-10-10 10 M20 15q10-2 17 10", { stroke: "currentColor", sw: 1.6 })
+    + path("M24 28l4-4 4 4v6h-8zm10 2 4-4 4 4v6h-8z", { fill: "currentColor" })
+    + '<ellipse cx="30" cy="18" rx="1.7" ry="1.7" fill="var(--blue)"/>'),
+});
+
+exports.antennaStep = antennaStep;
+exports.antennaView = antennaView;
+});
+__define("./apps/out/first-listener.js", function(exports, __require) {
+const {  sCircle, sLine, sRect, sText, thumbSvg  } = __require("./draw.js");
+const {  BG, INK, INV, MID, RING, SOFT, packet, path, pulse, replay  } = __require("./apps/session/session.js");
+const {  press, simulation  } = __require("./apps/view-simulation.js");
+
+function relayStep(s, e) {
+  if (e.type === "listen" && s.actual < 2) {
+    const cold = s.until === 0;
+    s.actual++;
+    s.noticed++;
+    s.until = s.now + 4;
+    return cold ? "click" : "join";
+  }
+  if (e.type === "gone" && s.actual) {
+    s.actual--;
+    return "ghost"; // no goodbye reaches the hub
+  }
+  if (e.type === "leave" && s.actual) {
+    s.actual--;
+    if (--s.noticed === 0) s.until = 0;
+    return s.until ? "others" : "off";
+  }
+  if (e.type === "tick" && s.until && e.at >= s.until && !s.actual) {
+    s.now = e.at;
+    s.until = 0; // the device checks its own deadline, not the hub's count
+    return "expired";
+  }
+  if (e.type === "notice" && s.noticed > s.actual) {
+    s.noticed = s.actual;
+    if (!s.noticed) s.until = 0;
+    return "noticed";
+  }
+}
+
+function listenerView(events) {
+  const s = replay(events, { now: 0, until: 0, actual: 0, noticed: 0 }, (state, e) => {
+    const kind = relayStep(state, e);
+    return kind && { kind };
+  });
+  const ghost = s.noticed > s.actual;
+  const power = s.until > s.now;
+  const expiredReady = power && !s.actual;
+  const reports = {
+    click: "The relay clicked and the tone warmed up because someone tuned in and the synth got a short power lease.",
+    join: "Another ear joined the same synth, refreshing its power lease without turning it on twice.",
+    ghost: "A radio vanished without saying goodbye, so the hub still counts it and the synth has not switched off.",
+    others: "A radio signed off, but the synth is still on because the hub counts another listener.",
+    off: "The synth is dark because the last known radio signed off.",
+    expired: "The synth went dark because its own lease had expired, even though the hub still counts a radio it has not noticed leaving.",
+    noticed: s.actual ? "The hub checked and dropped its missing radios, while a real listener keeps the synth on."
+      : "The hub noticed the empty room and cleared its count, so the synth is dark.",
+  };
+  return { ...s, power, report: reports[s.last?.kind] ?? "There are zero listeners, so nobody has asked the basement synth to turn on.",
+    controls: [
+      expiredReady ? press("Let the power lease run out", "tick", false, true, { at: s.until + 1 })
+        : s.actual === 2 || (s.actual === 1 && ghost) ? press("Sign off one radio", "leave", false, true)
+          : press(s.actual ? "Tune in another radio" : "Tune in", "listen", false, true),
+      ...(s.actual === 1 && !ghost ? [press("Sign off", "leave")] : []),
+      press("Slip out without saying", "gone", !s.actual),
+      press("Let the hub check", "notice", !ghost),
+    ],
+  };
+}
+
+function drawListener(s) {
+  const slab = path("M53 109h453v15H53z M53 128h453v5H53z", { fill: INK })
+    + path("M59 139v202h441V139 M59 171h55m-55 35h41m359-30h41m-28 43h28M69 331h60m295 0h66", { stroke: RING });
+  const radio = path("M380 109v-22h-16V51h76v36h-17v22z", { fill: s.actual ? INK : BG, stroke: INK, sw: 1.8 })
+    + path("M379 51l44-22m-44 34h15m-15 7h15m-15 7h15", { stroke: s.actual ? MID : INK })
+    + sCircle(422, 69, 7, { stroke: s.actual ? INV : INK });
+  const display = s.power ? INK : BG;
+  const panel = path("M120 210l31-49h249l36 49v91H120z", { fill: display, stroke: INK, sw: 2 })
+    + path("M120 212h316m-288-21h72m-69 7h41m201-25 16 24", { stroke: s.power ? MID : RING })
+    + sText(276, 190, s.power ? "Tone on" : "Power off", { size: 16, fill: s.power ? INV : INK })
+    + sRect(158, 234, 212, 41, { rx: 1, fill: s.power ? INV : SOFT, stroke: RING })
+    + Array.from({ length: 14 }, (_, i) => sLine(173 + i * 14, 235, 173 + i * 14, 275, { stroke: INK, sw: 0.9 })).join("")
+    + [0, 1, 3, 4, 5, 7, 8, 10, 11, 12].map((i) => sRect(170 + i * 14, 234, 7, 24, { rx: 0, fill: INK })).join("")
+    + sCircle(396, 253, 12, { stroke: s.power ? INV : INK })
+    + sLine(395, 251, 400, 245, { stroke: s.power ? INV : INK });
+  const conduit = path("M424 102h45v60h-49", { stroke: MID })
+    + sRect(417, 151, 37, 21, { fill: BG, stroke: INK, rx: 1 })
+    + path(s.power ? "M422 162h27" : "M422 162l16-6m6 6h5", { stroke: INK, sw: 1.8 });
+  return { markup: `<g data-power="${s.power}" data-heard="${s.noticed}" data-actual="${s.actual}">` + slab + radio + conduit + panel
+    + sText(285, 76, `${s.actual} listening`, { size: 17 })
+    + sText(278, 326, `Hub counts ${s.noticed}`, { size: 15 }) + "</g>", label: s.report };
+}
+
+function relayMotion(s) {
+  if (s.last.kind === "click" || s.last.kind === "join") return { ms: 520, draw: (p) => p < 0.55
+    ? packet([469, 126], [435, 161], p / 0.55)
+    : pulse(435, 161, 17, (p - 0.55) / 0.45) };
+  return { ms: 390, draw: (p) => pulse(s.actual ? 422 : 435, s.actual ? 69 : 161, 14, p, MID) };
+}
+
+exports.default = simulation({
+  slug: "first-listener", title: "First listener", use: "bend", list: "out:first-listener",
+  line: "A basement synthesizer makes no sound until somebody upstairs decides to listen.",
+  view: listenerView, draw: drawListener, motion: relayMotion,
+  rule: () => `// The hub counts radios; the synth trusts only its own clock.
+async listen(radio) {
+  this.radios.add(radio);
+  await this.synth.stayOnUntil(Date.now() + LEASE); // a radio that is still there renews
+}
+async leave(radio) {
+  this.radios.delete(radio);
+  if (this.radios.size === 0) await this.synth.off();
+}
+// on the synth, without asking the hub:
+if (Date.now() >= onUntil) powerOff();`,
+  audio(s, speaker) {
+    if (!s.power) speaker.silence();
+    else if (s.last.kind === "click") {
+      speaker.silence();
+      speaker.tone(1380, 0, 0.07, 0.025, 0.008, "sine");
+      speaker.tone(110, 0.075, null, 0.037, 0.42);
+    }
+  },
+  thumb: () => thumbSvg('<rect x="5" y="12" width="34" height="23" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+    + '<polyline points="8,18 14,18 17,14 21,21 25,17 35,17" fill="none" stroke="var(--blue)" stroke-width="1.7"/>'
+    + path("M9 24h26v7H9zm5 0v7m5-7v7m5-7v7m5-7v7", { stroke: "currentColor" })),
+});
+
+exports.relayStep = relayStep;
+exports.listenerView = listenerView;
+});
+__define("./apps/load/loud-roof.js", function(exports, __require) {
+const {  replay  } = __require("./apps/session/session.js");
+const {  press  } = __require("./apps/view-simulation.js");
+const {  handoff, placement  } = __require("./apps/load/handoff.js");
+const {  sCircle, sRect, sText, thumbSvg  } = __require("./draw.js");
+const {  BG, BLUE, INK, INV, MID, RING, SOFT, SUB, packet, path, pulse  } = __require("./apps/session/session.js");
+const {  simulation  } = __require("./apps/view-simulation.js");
+
+function roofView(events) {
+  const s = replay(events, {
+    ...placement("street", ["first reading"]), phase: "quiet", hot: 0, queue: 0, quietDone: 0, transfers: 0,
+  }, (state, e) => {
+    const s = state;
+    if (e.type === "flood" && s.phase === "quiet") {
+      s.hot = 6;
+      s.queue = 2;
+      s.phase = "waiting";
+      return { kind: "waiting" };
+    }
+    if (e.type === "fence" && s.phase === "waiting") {
+      // Stop accepting new writes, then drain the accepted batch before taking a copy.
+      handoff(s, "close", "annex");
+      for (let n = 0; n < s.hot; n++) s.data.push(`reading ${s.data.length + 1}`);
+      s.hot = 0;
+      s.phase = "sealed";
+      return { kind: "sealed" };
+    }
+    if (e.type === "move" && s.phase === "sealed") {
+      handoff(s, "copy");
+      handoff(s, "publish");
+      s.phase = "apart";
+      s.quietDone += s.queue;
+      s.queue = 0;
+      s.transfers++;
+      return { kind: "apart" };
+    }
+    if (e.type === "write" && s.phase === "apart" && s.writer === "annex") {
+      // An old street address can still reach the current writer via the forwarding note.
+      if (s.forwards.street !== s.writer) return;
+      s.data.push(`reading ${s.data.length + 1}`);
+      return { kind: "forwarded" };
+    }
+    if (e.type === "return" && s.phase === "apart") {
+      handoff(s, "close", "street");
+      s.phase = "returning";
+      return { kind: "returning" };
+    }
+    if (e.type === "return-copy" && s.phase === "returning") {
+      handoff(s, "copy");
+      handoff(s, "publish");
+      s.phase = "quiet";
+      return { kind: "quiet" };
+    }
+  });
+  const reports = {
+    waiting: "Six readings from the loud roof are ahead of two neighbours’ readings on the same object, so the neighbours have to wait.",
+    sealed: "The street object shut the loud roof’s write gate and finished its accepted readings, but the new object cannot write before the copy.",
+    apart: "The readings moved before the annex opened for writes, so the neighbours are clear; an old map may still send readings to the street first.",
+    forwarded: "The old street address forwarded the reading to the annex, because only the annex can write it now.",
+    returning: "The annex shut its write gate so the readings can go back without giving the roof two writers.",
+    quiet: "The street can write again because it received the annex’s readings before reopening.",
+  };
+  const primary = ({
+    quiet: press("Make one roof loud", "flood", false, true),
+    waiting: press("Close and drain old writes", "fence", false, true),
+    sealed: press("Copy to its own object", "move", false, true),
+    apart: press("Send to the old address", "write", false, true),
+    returning: press("Copy back to the street", "return-copy", false, true),
+  })[s.phase];
+  return { ...s, report: reports[s.last?.kind] ?? "Three quiet roofs share one object because none needs a room of its own yet.",
+    controls: [primary, ...(s.phase === "apart" ? [press("Close the annex for a move back", "return")] : [])],
+  };
+}
+
+function house(x, y, loud, type) {
+  const front = type === 1 ? SUB : SOFT;
+  const shell = path("M12 38l54 18v48L12 87z", { fill: front, stroke: INK })
+    + path("M66 56l55-29v46l-55 31z", { fill: SUB, stroke: INK })
+    + path("M4 40L42 11 98 0 128 27 67 62z", { fill: INK })
+    + path("M42 11l25 51m-58-24 57 19 56-31", { stroke: MID })
+    + path("M74 17l24-12 16 15-24 14z", { fill: MID, stroke: INV, sw: 1 })
+    + path("M82 13l16 16m-8-20 16 15m-24 1 24-13", { stroke: INV, sw: 0.9 });
+  const facade =
+    type === 0 ? path("M22 62l12 4v27l-12-5z M44 66l12 4v11l-12-4z", { fill: INK }) :
+    type === 1 ? path("M25 67l24 7v9l-24-7z M81 67l27-14v23L81 90z", { fill: INK }) :
+      path("M22 63l29 9v8l-29-9z M79 62l11-6v10l-11 6zm17-9 12-6v9l-12 7z", { fill: INK });
+  const shadow = path("M66 104l55-31 31 12-50 29z", { fill: SOFT, stroke: RING, sw: 0.7 });
+  const noise = loud ? path("M93 0l-2-15m20 13 8-17m7 25 15-6m-7 21 14 1", { stroke: INK, sw: 2.6 }) : "";
+  return `<g transform="translate(${x} ${y})">${shadow}${shell}${facade}${noise}</g>`;
+}
+
+function drawRoof(s) {
+  const apart = s.phase === "apart";
+  const sealed = s.writer === null;
+  const annex = apart || s.phase === "returning";
+  const sun = sCircle(457, 57, 21, { stroke: MID, fill: BG })
+    + path("M457 28v-8m0 66v8m-29-37h-8m66 0h8m-58-21-6-6m48 48 6 6m-48-6-6 6m48-48 6-6", { stroke: RING });
+  const street = path("M31 246L201 125l315 82-107 65-264 5z", { fill: SUB, stroke: MID })
+    + path("M31 246l114 31 264-5 107-65v18l-105 64-267 5-113-31z", { fill: SOFT, stroke: MID })
+    + path("M38 252l106 31m266-4 99-60m-338 65h44m116-1h43", { stroke: RING })
+    + house(199, 86, s.phase !== "quiet", 1) + house(373, 130, false, 2) + house(46, 155, false, 0);
+  const ducts = path("M112 258v22q0 17 42 23 M440 234v31q0 38-161 38", { stroke: MID })
+    + path(apart ? "M265 189v57q0 40 170 62"
+      : sealed ? "M265 189v58m-7 0h14" : "M265 189v58q0 22-57 53", { stroke: INK });
+  const service = path("M119 321l25-22h137l24 22v31H119z", { fill: INK })
+    + path("M126 321h172m-157 23h146", { stroke: MID })
+    + sText(212, 339, "Street object", { fill: INV, size: 16 })
+    + path("M392 323l21-18h77l21 18v32H392z", { fill: annex ? INK : BG, stroke: INK })
+    + path("M399 323h105", { stroke: annex ? MID : RING })
+    + sText(451, 342, "Annex", { fill: annex ? INV : INK, size: 15 });
+  const queue = s.queue ? sCircle(128, 293, 4, { fill: BLUE }) + sCircle(365, 295, 4, { fill: BLUE }) : "";
+  const readings = Array.from({ length: s.hot }, (_, i) => sRect(167 + 16 * i, 309, 9, 6, { fill: INV, rx: 1 })).join("");
+  return { markup: `<g data-writer="${s.writer ?? "none"}" data-waiting="${s.queue}">` + sun + street + ducts + service + queue + readings
+    + sText(212, 379, s.queue ? "Two neighbours wait" : "Neighbours clear", { size: 15 })
+    + "</g>", label: s.report };
+}
+
+function roofMotion(s) {
+  switch (s.last.kind) {
+    case "waiting": return { ms: 590, draw: (p) => packet([265, 189], [212, 311], p) };
+    case "sealed": return { ms: 430, draw: (p) => pulse(265, 247, 9, p, MID) };
+    case "apart": case "forwarded": return { ms: 620, draw: (p) => packet([302, 328], [397, 328], p) };
+    case "quiet": return { ms: 620, draw: (p) => packet([397, 328], [302, 328], p) };
+    case "returning": return { ms: 430, draw: (p) => pulse(450, 323, 17, p, MID) };
+  }
+}
+
+exports.default = simulation({
+  slug: "loud-roof", title: "The loud roof", use: "use", list: "load:loud-roof",
+  line: "A sunny street has three inverters and one roof with an awful lot to say.",
+  view: roofView, draw: drawRoof, motion: roofMotion, 
+  rule: () => `// One writer at a time: close, copy, open, and only then forward.
+await street.close(roof);                  // refuse new writes, finish accepted ones
+const readings = await street.export(roof);
+await annex.import(roof, readings);
+await annex.open(roof);                    // only now may the annex write
+await street.forward(roof, "annex");       // an old address still arrives`,
+  thumb: () => thumbSvg(path("M4 27l9-10 9 10 8-10 10 10v9H4zm13-15 5-6 6 6", { stroke: "currentColor", sw: 1.7 })
+    + '<polygon points="15,28 22,22 28,28 22,31" fill="currentColor"/><line x1="20" y1="13" x2="24" y2="13" stroke="var(--blue)" stroke-width="2"/>'),
+});
+
+exports.roofView = roofView;
+});
+__define("./apps/load/forwarding-address.js", function(exports, __require) {
+const {  replay  } = __require("./apps/session/session.js");
+const {  press  } = __require("./apps/view-simulation.js");
+const {  handoff, placement  } = __require("./apps/load/handoff.js");
+const {  sCircle, sLine, sRect, sText, thumbSvg  } = __require("./draw.js");
+const {  BLUE, INK, INV, MID, RING, SUB, packet, path, pulse  } = __require("./apps/session/session.js");
+const {  simulation  } = __require("./apps/view-simulation.js");
+
+const addressSeed = () => [2, 3, 4].map((to) => ({ id: `past-${to}`, type: "move", to }));
+
+function route(forwards, start) {
+  const stops = [start];
+  while (Object.hasOwn(forwards, stops.at(-1))) stops.push(forwards[stops.at(-1)]);
+  return stops;
+}
+
+function addressView(events) {
+  const s = replay(events, {
+    ...placement(1, ["ink study"]), diary: [1], from: 1, card: null,
+  }, (s, e) => {
+    if (e.type === "move" && e.to === s.owner + 1) {
+      handoff(s, "close", e.to);
+      handoff(s, "copy");
+      handoff(s, "publish");
+      s.diary.push(e.to);
+      return { kind: "moved" };
+    }
+    if (e.type === "address" && s.diary.includes(e.from)) {
+      s.from = e.from;
+      return { kind: "chosen" };
+    }
+    if (e.type === "send") {
+      s.card = route(s.forwards, s.from);
+      return { kind: "sent" };
+    }
+    if (e.type === "shorten") {
+      const stops = route(s.forwards, s.from);
+      if (stops.length < 3) return;
+      for (const stop of stops.slice(0, -1)) s.forwards[stop] = s.owner;
+      s.card = route(s.forwards, s.from);
+      return { kind: "shortened" };
+    }
+  });
+  const ages = [...new Set([1, Math.max(1, s.owner - 1), s.owner])];
+  const next = ages[(ages.indexOf(s.from) + 1) % ages.length];
+  const hops = s.card ? s.card.length - 1 : 0;
+  const visibleLast = s.last?.index < addressSeed().length && events[s.last.index]?.id?.startsWith("past-") ? "" : s.last?.kind;
+  const reports = {
+    moved: `The artwork moved to No. ${s.owner} only after the old place stopped writing and sent its copy.`,
+    chosen: `The next card is addressed to No. ${s.from}; choosing an address does not change where the artwork lives.`,
+    sent: hops ? `The card reached No. ${s.card.at(-1)} in ${hops} ${hops === 1 ? "hop" : "hops"} ${hops === 1 ? "because the old note points straight there" : "because each old address sent it onward"}.` :
+      "The card arrived with no forwarding stamp because it went straight to the current address.",
+    shortened: "The new card took just one hop because the old notes point straight to the current address, but the diary still has every stop.",
+  };
+  const unopened = s.diary.length === 1 ? "The artwork is still at its first address, and no card has left yet."
+    : `The artwork has already moved ${s.diary.length - 1} times, and the next card still says No. ${s.from}.`;
+  return { ...s, hops, report: reports[visibleLast] ?? unopened,
+    controls: [
+      press("Post the card", "send", false, true),
+      press(`Address it to ${next}`, "address", next === s.from, false, { from: next }),
+      press("Move the artwork again", "move", false, false, { to: s.owner + 1 }),
+      press("Shorten the route and repost", "shorten", route(s.forwards, s.from).length < 3),
+    ],
+  };
+}
+
+function stampLayout(hops) {
+  const cols = Math.max(1, Math.ceil(Math.sqrt(hops * 2.6)));
+  const rows = Math.max(1, Math.ceil(hops / cols));
+  const pitch = Math.min(20, 198 / cols, 65 / rows);
+  return { pitch, at: (i) => [68 + (i % cols) * pitch + pitch / 2, 247 + Math.floor(i / cols) * pitch + pitch / 2] };
+}
+
+function stampField(hops) {
+  const { pitch, at } = stampLayout(hops);
+  return Array.from({ length: hops }, (_, i) => {
+    const [x, y] = at(i);
+    return sCircle(x, y, pitch * 0.39, { stroke: BLUE, sw: Math.min(1.3, pitch / 5) })
+      + sLine(x - pitch * 0.2, y + pitch * 0.14, x + pitch * 0.2, y - pitch * 0.14, { stroke: BLUE, sw: Math.min(1.2, pitch / 5) });
+  }).join("");
+}
+
+function drawAddress(s) {
+  const art = path("M399 71l47-18 59 20v91l-106 1z", { fill: INK, stroke: INK, sw: 2 })
+    + path("M408 78l38-14 48 16v72h-86z", { fill: INV })
+    + path("M415 144c10-8 12-29 22-41s28-10 42 21l8 20z", { fill: INK })
+    + path("M432 144c4-26 15-37 23-26 5 7 6 16 11 26z", { fill: INV })
+    + sCircle(471, 89, 7, { stroke: MID })
+    + sText(451, 188, `Now at ${s.owner}`, { size: 15 });
+  const card = path("M44 174h335v161H44z", { fill: SUB, stroke: INK, sw: 2 })
+    + path("M279 192v124m18-47h61m-61 11h49", { stroke: RING })
+    + path("M327 194h32v29h-32z M334 216l7-12 5 7 5-4 3 9z", { stroke: MID })
+    + sText(72, 210, s.card ? `Card to ${s.card[0]}` : "Unposted card", { anchor: "start", size: 18 })
+    + sText(296, 251, s.card ? `${s.hops} ${s.hops === 1 ? "hop" : "hops"}` : "No stamps", { anchor: "start", size: 14 })
+    + (s.card ? sText(296, 306, `At ${s.card.at(-1)}`, { anchor: "start", size: 14 }) : "")
+    + stampField(s.hops);
+  const notebook = path("M384 229q40-14 70 3 33-16 71-2v107q-37-11-71 5-33-14-70-1z", { fill: SUB, stroke: INK, sw: 1.5 })
+    + path("M454 233v108m-70 5q39-15 70 2 38-15 71-6", { stroke: MID })
+    + sText(454, 221, `Diary: ${s.diary.length} stops`, { size: 14 });
+  const stops = s.diary.map((stop, i) => {
+    const pitch = Math.min(9, 55 / Math.ceil(s.diary.length / 14));
+    const x = 397 + (i % 14) * 8.6 + (i % 14 >= 7 ? 2 : 0), y = 258 + Math.floor(i / 14) * pitch;
+    return `<g data-stop="${stop}">` + sLine(x, y, x + 3.8, y, { stroke: INK, sw: Math.min(1.35, pitch / 4) }) + "</g>";
+  }).join("");
+  return { markup: `<g data-hops="${s.card ? s.hops : "unposted"}" data-owner="${s.owner}">` + art + card + notebook + stops
+    + sText(212, 149, `Next card to ${s.from}`, { size: 16 }) + "</g>", label: s.report };
+}
+
+function addressMotion(s) {
+  switch (s.last.kind) {
+    case "moved": return { ms: 590, draw: (p) => packet([455, 270], [449, 142], p) };
+    case "chosen": return { ms: 400, draw: (p) => packet([211, 157], [72, 179], p) };
+    case "sent": case "shortened": {
+      if (!s.hops) return { ms: 490, draw: (p) => packet([374, 194], [447, 167], p) };
+      const { at } = stampLayout(s.hops);
+      return { ms: 680, draw(p) {
+        const n = Math.min(s.hops - 1, Math.floor(p * s.hops));
+        return pulse(...at(n), 6, p * s.hops - n);
+      } };
+    }
+  }
+}
+
+exports.default = simulation({
+  slug: "forwarding-address", title: "Forwarding addresses", use: "bend", list: "load:forwarding-address",
+  line: "A small artwork moves house more often than its correspondents update their address books.",
+  seed: addressSeed, view: addressView, draw: drawAddress, motion: addressMotion,
+  rule: () => route.toString() + "\n\n// After delivery, shorten notes without editing the diary:\nfor (const stop of stops.slice(0, -1)) forwards[stop] = owner;",
+  thumb: () => thumbSvg('<rect x="4" y="12" width="36" height="23" rx="1" transform="rotate(-13 22 22)" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+    + '<circle cx="13" cy="24" r="4" fill="none" stroke="var(--blue)" stroke-width="1.5"/>'
+    + path("M24 19l10-2m-9 7 10-2m-21 7 4-6", { stroke: "currentColor" })),
+});
+
+exports.route = route;
+exports.addressView = addressView;
+exports.addressSeed = addressSeed;
+});
+__define("./apps/tenants/sound-cartridges.js", function(exports, __require) {
+const {  replay  } = __require("./apps/session/session.js");
+const {  press  } = __require("./apps/view-simulation.js");
+const {  dispatch  } = __require("./apps/tenants/dispatch.js");
+const {  sCircle, sLine, sRect, sText, thumbSvg  } = __require("./draw.js");
+const {  BG, INK, INV, MID, RED, RING, SOFT, SUB, packet, path, pulse  } = __require("./apps/session/session.js");
+const {  simulation  } = __require("./apps/view-simulation.js");
+
+const makers = [
+  { name: "Venn", allowance: 3, pitch: 164.81, program: ["note", "note"] },
+  { name: "Oru", allowance: 2, pitch: 246.94, program: ["work", "work", "work", "note"] },
+  { name: "Silt", allowance: 4, pitch: 220, program: ["work", "note"] },
+];
+
+function cartridgeView(events) {
+  const s = replay(events, { faulty: true, run: null }, (s, e) => {
+    if (e.type === "play") {
+      s.run = makers.map(({ pitch, program, allowance }, i) => {
+        const code = i === 1 && !s.faulty ? ["note"] : program;
+        const readOwn = () => ({ pitch });
+        return dispatch(code, allowance, readOwn);
+      });
+      return { kind: "play" };
+    }
+    if (e.type === "swap") {
+      s.faulty = !s.faulty;
+      s.run = null;
+      return { kind: "swap" };
+    }
+  });
+  const stopped = Boolean(s.run?.[1].stopped);
+  let report = "The pocket synth has three cartridges, each with a separate settings handle and a small allowance.";
+  if (s.last?.kind === "swap") report = s.faulty
+    ? "Oru’s faulty cartridge is back in the slot, waiting for another turn."
+    : "Oru’s spare is in the slot with the same allowance and only its own settings handle.";
+  if (s.last?.kind === "play") report = stopped
+    ? "Oru went over its allowance and the host played on; the cartridges cannot read each other’s settings because they lack the handles, not because of the allowance."
+    : "All three played within their allowances, but each still had only its own settings handle.";
+  return { ...s, stopped, makers: makers.map((m) => ({ ...m, program: [...m.program] })), report, controls: [press("Play the cartridges", "play", false, true),
+    press(s.faulty ? "Fit Oru’s spare" : "Put the faulty cartridge back", "swap")] };
+}
+
+const slots = [[116, 117], [231, 96], [346, 75]];
+function drawCartridges(s) {
+  const shell = path("M85 220l376-69 27 33-5 109-340 83-47-21-26-99z", { fill: MID, stroke: INK, sw: 2 })
+    + path("M85 213l377-70 22 30-7 111-335 79-47-23-23-92z", { fill: INK, stroke: INK, sw: 2 })
+    + path("M83 253l52 24 338-79m-377 145 45 21 329-76", { stroke: MID, sw: 1.5 });
+  const carts = s.makers.map((maker, i) => {
+    const [x, base] = slots[i], rejected = i === 1 && s.stopped, y = base - (rejected ? 38 : 0);
+    const body = [
+      "M0 18l11-12 73-6 13 13v72L0 101z",
+      s.faulty ? "M0 22L17 4l51-4 3 12 10-7 14 9v71L0 101z" : "M0 22L17 4l65-4 13 14v71L0 101z",
+      "M0 24L21 6l60-6 15 13v72L0 101z",
+    ][i];
+    const jack = `<g transform="translate(${x - 5} ${base + 85})">`
+      + path("M0 13l104-17v17L0 30z", { fill: BG, stroke: RING, sw: 1.4 })
+      + path("M10 19l17-3m10-2 17-3m10-2 17-3m10-2 6-1", { stroke: MID, sw: 1.8 }) + "</g>";
+    const contact = path("M10 84l75-13m-67 13v8m13-10v8m13-10v8m13-11v8m13-10v8m13-10v8", { stroke: MID });
+    const mark = i === 0 ? path("M19 26l12-2m-12-3 17-3", { stroke: MID, sw: 1.7 })
+      : i === 2 ? path("M18 29l8-10 8 7 8-10", { stroke: MID, sw: 1.6 })
+        : s.faulty ? path("M67 1l4 14-7 8 12 4", { stroke: rejected ? RED : INK, sw: 2 })
+          : path("M20 24l17-3", { stroke: MID, sw: 1.7 });
+    return jack + `<g transform="translate(${x} ${y})">`
+      + path(body, { fill: i === 2 ? SOFT : SUB, stroke: rejected ? RED : INK, sw: 1.8 })
+      + contact + mark + sText(47, 49, maker.name, { size: 17 }) + sText(47, 67, `${maker.allowance} ops`, { size: 13 })
+      + "</g>"
+      + (rejected ? path(`M${x + 82} ${base + 75}l14 12m-1-15-13 18`, { stroke: RED, sw: 2.2 }) : "");
+  }).join("");
+  const scope = s.run ? path(s.stopped ? "M10 17h12l8-10 11 21 9-11h13m11 0h6l7-7 8 13 8-6h10"
+    : "M10 17h12l8-10 11 21 9-11h11l8-9 9 18 8-9 8-7 8 13 7-6h4", { stroke: INK, sw: 1.8 })
+    : sLine(10, 17, 114, 17, { stroke: RING });
+  const screen = '<g transform="translate(144 228) rotate(-13)">'
+    + sRect(0, 0, 124, 34, { rx: 4, fill: BG, stroke: MID }) + scope + "</g>";
+  const keys = '<g transform="translate(143 287) rotate(-13)">'
+    + Array.from({ length: 11 }, (_, i) => sRect(22 * i, 0, 21, 54, { rx: 1, fill: INV })).join("")
+    + [0, 1, 3, 4, 5, 7, 8, 10].map((i) => sRect(16 + 22 * i, 0, 11, 32, { fill: INK, rx: 0 })).join("") + "</g>";
+  const grille = sCircle(422, 242, 36, { stroke: MID })
+    + path("M398 236l41-9m-45 18 53-12m-50 21 51-12m-43 19 39-9", { stroke: INV, sw: 1.7 })
+    + sCircle(445, 279, 3, { fill: s.run ? INV : MID });
+  return { markup: `<g data-ejected="${s.stopped}" data-voices="${s.run?.filter((x) => !x.stopped).length ?? 0}">`
+    + shell + carts + screen + grille + keys + "</g>", label: s.report };
+}
+
+function cartridgeMotion(s) {
+  if (s.last.kind === "swap") return { ms: 460, draw: (p) => packet([278, 156], [278, 191], p) };
+  if (s.last.kind === "play") return { ms: 690, draw(p) {
+    const i = Math.min(2, Math.floor(p * 3)), t = p * 3 - i;
+    const [x, y] = slots[i];
+    return i === 1 && s.stopped ? pulse(x + 81, y + 79, 10, t, RED) : packet([x + 46, y + 107], [422, 242], t);
+  } };
+}
+
+exports.default = simulation({
+  slug: "sound-cartridges", title: "Other people's cartridges", use: "use", list: "tenants:sound-cartridges",
+  line: "A pocket synth plays three makers’ cartridges, including one with a cracked corner.",
+  view: cartridgeView, draw: drawCartridges, motion: cartridgeMotion, rule: () => dispatch.toString(),
+  audio(s, speaker) {
+    speaker.silence();
+    if (s.last.kind !== "play") return;
+    for (const [i, take] of s.run.entries()) {
+      for (const [j, pitch] of take.notes.entries()) {
+        speaker.tone(pitch, i * 0.21 + j * 0.095, 0.21, 0.047, 0.022, i === 2 ? "sine" : "triangle");
+      }
+    }
+  },
+  thumb: () => thumbSvg('<g transform="rotate(-23 22 22)"><path d="M11 8h20l5 5v23H8V11z M12 29h20" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+    + '<rect x="14" y="13" width="16" height="9" fill="currentColor"/><path d="M15 31v4m5-4v4m5-4v4m5-4v4" stroke="var(--blue)" stroke-width="1.5"/></g>'),
+});
+
+exports.cartridgeView = cartridgeView;
+});
+__define("./apps/tenants/exquisite-corpse.js", function(exports, __require) {
+const {  replay  } = __require("./apps/session/session.js");
+const {  press  } = __require("./apps/view-simulation.js");
+const {  inside  } = __require("./apps/tenants/dispatch.js");
+const {  sCircle, sLine, sRect, sText, thumbSvg  } = __require("./draw.js");
+const {  BG, BLUE, INK, INV, MID, RED, RING, SOFT, SUB, packet, path, pulse  } = __require("./apps/session/session.js");
+const {  simulation  } = __require("./apps/view-simulation.js");
+
+const W = 220, H = 74;
+const artists = ["Fenn", "Tovi", "Neri", "Voss"];
+const spares = ["Fenn’s spare", "Tovi’s spare", "Neri’s spare", "Voss’s spare"];
+const opening = [97, 123];
+
+// Each dispatch gets a copy of the preceding seam, and nothing else from the poster.
+function strip(index, edge, alternate = false, rogue = false) {
+  const [a, b] = edge;
+  const jitter = alternate ? 14 : 0;
+  const c = [64, 58, 83, 87][index] + Math.round((a - 65) * 0.3) + jitter;
+  const d = [159, 169, 141, 146][index] + Math.round((b - 150) * 0.3) - jitter;
+  const corners = [
+    [[a - 18, 19], [a - 27, 38], [a - 10, 58], [b + 10, 58], [b + 27, 38], [b + 18, 19]],
+    [[a - 29, 13], [a - 35, 38], [a - 17, 58], [b + 17, 58], [b + 35, 38], [b + 29, 13]],
+    [[a + 9, 23], [a + 19, 41], [a + 3, 60], [b - 3, 60], [b - 20, 42], [b - 13, 23]],
+    [[a - 14, 24], [a - 6, 43], [a - 29, 65], [b + 29, 65], [b + 9, 43], [b + 15, 24]],
+  ][index];
+  const [p, q, r, u, v, w] = corners;
+  const points = [[a, 0], rogue ? [-18, 18] : p, q, r, [c, H], [d, H], u, v, w, [b, 0]];
+  return { points, edge: [c, d], index, alternate };
+}
+
+function revise(prior, variants, start, rogue = false) {
+  const result = prior.slice(0, start);
+  for (let i = start; i < artists.length; i++) {
+    const edge = [...(i === 0 ? opening : result[i - 1].edge)];
+    const proposed = strip(i, edge, variants[i], rogue && i === start);
+    if (!inside(proposed.points, W, H)) return null;
+    result.push(proposed);
+  }
+  return result;
+}
+
+function corpseView(events) {
+  const s = replay(events, { strips: [], variants: [false, false, false, false], selected: 1 }, (s, e) => {
+    if (e.type === "unroll" && !s.strips.length) {
+      s.strips = revise([], s.variants, 0);
+      return { kind: "unroll" };
+    }
+    if (!s.strips.length) return;
+    if (e.type === "choose") {
+      s.selected = (s.selected + 1) % artists.length;
+      return { kind: "choose" };
+    }
+    if (e.type === "swap" || e.type === "rogue") {
+      const variants = [...s.variants];
+      variants[s.selected] = !variants[s.selected];
+      const candidate = revise(s.strips, variants, s.selected, e.type === "rogue");
+      if (!candidate) return { kind: "refused" };
+      s.strips = candidate;
+      s.variants = variants;
+      return { kind: "swapped" };
+    }
+  });
+  const maker = s.variants[s.selected] ? spares[s.selected] : artists[s.selected];
+  const reports = {
+    unroll: "Four guests drew one figure because each got just the lower edge of the strip above, not the whole poster.",
+    choose: `Strip ${s.selected + 1} is selected, so the next invitation starts with ${maker}’s place.`,
+    swapped: s.selected === 3 ? "The bottom strip changed and the rest stayed, because none of the earlier artists sees below its own strip." :
+      `Strip ${s.selected + 1} changed along with everything below it, because each artist receives only the seam above.`,
+    refused: "The host refused a strip that broke its frame, so the last accepted poster is still intact.",
+  };
+  return { ...s, maker, report: reports[s.last?.kind] ?? "The poster is still rolled because the four guests have not been asked to draw.",
+    controls: s.strips.length ? [press(`Swap the artist on strip ${s.selected + 1}`, "swap", false, true),
+      press("Select the next strip", "choose"), press("Invite a rule-breaker", "rogue")] :
+      [press("Unroll the poster", "unroll", false, true)],
+  };
+}
+
+function printStrip(p, index) {
+  const [[a], , , , [c], [d], , , , [b]] = p.points;
+  const rim = [INK, MID, INK, INK][index], lift = p.alternate ? 8 : 0;
+  const at = (u, t) => (a * (1 - u) + b * u) * (1 - t) + (c * (1 - u) + d * u) * t;
+  let marks;
+  if (index === 0) { // cut-paper eyes in a dark head
+    marks = sCircle(at(0.26, 0.47), 32 + lift, 8, { fill: INV })
+      + sCircle(at(0.73, 0.47), 32 - lift, 5, { fill: INV })
+      + path(`M${at(0.35, 0.72)} 51q13 10 28-4`, { stroke: INV, sw: 1.6 });
+  } else if (index === 1) { // woodcut across the jacket
+    marks = Array.from({ length: 10 }, (_, i) => {
+      const x = at(i / 10, 0.52);
+      return path(`M${x - 3} 52l${p.alternate ? 16 : 9} -25`, { stroke: INV, sw: 1.1 + (i % 3) * 0.5 });
+    }).join("");
+  } else if (index === 2) { // two quick sweeps of the pen
+    marks = path(`M${at(0.23, 0.2)} 14q-7 33 ${at(0.17, 0.9) - at(0.23, 0.2)} 51
+      M${at(0.79, 0.2)} 12q9 31 ${at(0.76, 0.9) - at(0.79, 0.2)} 53`,
+    { stroke: INK, sw: p.alternate ? 2 : 3.2 })
+      + path(`M${at(0.44, 0.14)} 10q8 20 -3 40m11-28 4 25`, { stroke: MID, sw: 1.4 });
+  } else { // heel blocks and pin-pricked soles
+    marks = path(`M${at(0.35, 0.25)} 14l-2 34m${at(0.73, 0.25) - at(0.35, 0.25)} -34 3 34`, { stroke: INV, sw: 3 })
+      + [0.09, 0.19, 0.27, 0.35, 0.65, 0.74, 0.84, 0.93].map((u, i) =>
+        sCircle(at(u, 0.8), 63 - (i % 2) * 3, p.alternate ? 1.35 : 2, { fill: INV })).join("");
+  }
+  const coords = p.points.map((xy) => xy.join(" ")).join(" ");
+  return `<svg x="169" y="${53 + H * index}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="hidden" data-strip="${index}">`
+    + sRect(0, 0, W, H, { rx: 0, fill: index % 2 ? SOFT : SUB })
+    + `<polygon points="${coords}" fill="${index === 2 ? BG : rim}" stroke="${rim}" stroke-width="1.6"/>`
+    + marks + sLine(0, 0, W, 0, { stroke: RING }) + "</svg>";
+}
+
+function drawCorpse(s) {
+  if (!s.strips.length) {
+    const rolled = path("M160 184l230-43 16 70-225 59z", { fill: SUB, stroke: INK, sw: 2 })
+      + path("M178 256l221-58m-230 43 225-54m-218 47 217-57", { stroke: RING })
+      + '<ellipse cx="176" cy="226" rx="27" ry="45" transform="rotate(-17 176 226)" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>'
+      + path("M180 255c-28-7-31-59-11-55 16 5 20 33 12 39-9 6-14-14-11-22", { stroke: MID })
+      + path("M274 163l22 79m-17-80 22 78", { stroke: INK, sw: 1.4 });
+    return { markup: rolled, label: s.report };
+  }
+  const refused = s.last?.kind === "refused";
+  const y = 53 + H * s.selected;
+  const poster = sRect(161, 41, 236, 320, { fill: BG, stroke: INK, rx: 0 })
+    + sLine(154, 43, 404, 43, { stroke: INK, sw: 4 })
+    + sLine(154, 359, 404, 359, { stroke: INK, sw: 4 })
+    + s.strips.map(printStrip).join("");
+  const selected = path(`M403 ${y + 5}h7v64h-7`, { stroke: refused ? RED : MID, sw: 2 })
+    + (refused ? path(`M431 ${y + 30}l12 12m0-12-12 12`, { stroke: RED, sw: 2.2 }) : "");
+  const names = artists.map((name, i) => sText(145, 53 + H * i + 41,
+    s.variants[i] ? spares[i] : name, { anchor: "end", size: 14, fill: MID })).join("");
+  return { markup: `<g data-refused="${refused}">` + poster + selected + names + "</g>", label: s.report };
+}
+
+function posterMotion(s) {
+  const y = 53 + H * s.selected;
+  if (s.last.kind === "refused") return { ms: 390, draw: (p) => pulse(437, y + 36, 8, p, RED) };
+  if (s.last.kind === "unroll") return { ms: 650, draw(p) {
+    const line = 53 + 296 * p;
+    return sRect(169, line, 220, 349 - line, { fill: SUB, rx: 0 })
+      + sLine(168, line, 390, line, { stroke: INK, sw: 3 });
+  } };
+  if (s.last.kind === "swapped") return { ms: 570, draw: (p) => packet([392, y + 1], [392, 349], p) };
+}
+
+exports.default = simulation({
+  slug: "exquisite-corpse", title: "Exquisite corpse", use: "bend", list: "tenants:exquisite-corpse",
+  line: "Four guests make one figure without being allowed to see the whole sheet.",
+  view: corpseView, draw: drawCorpse, motion: posterMotion,
+  rule: () => inside.toString() + "\n\n// Pass a copy of the preceding seam; reject before replacing the sheet.\nconst proposed = strip(i, [...edge], alternate, rogue);\nif (!inside(proposed.points, 220, 74)) return null;",
+  thumb: () => thumbSvg(path("M10 4h24v36H10z M10 13h24m-24 9h24m-24 9h24", { stroke: "currentColor", sw: 1.4 })
+    + path("M19 6h6l3 5-3 3 6 7-4 3-2 6 5 7H14l6-7-3-6-4-3 6-7-3-3z", { fill: "currentColor" })
+    + '<polyline points="33,15 37,15 37,21 33,21" fill="none" stroke="var(--blue)" stroke-width="1.4"/><circle cx="23" cy="10" r="1" fill="none"/>'),
+});
+
+exports.strip = strip;
+exports.corpseView = corpseView;
 });
 __define("./draw.js", function(exports, __require) {
 // Shared SVG helpers aligned with Study 06's drawing language (opening.js).
@@ -15254,8 +16057,8 @@ function deriveBus(events) {
 }
 
 const muteOption = (ui) => [{
-  label: ui?.muted ? "Sound: muted" : "Sound: on",
-  active: !ui?.muted,
+  label: "Mute",
+  active: Boolean(ui?.muted),
   patch: { muted: !ui?.muted },
 }];
 
@@ -17805,6 +18608,150 @@ exports.ADA_BEAT = ADA_BEAT;
 exports.BEN_BEAT = BEN_BEAT;
 exports.seedBookARest = seedBookARest;
 exports.BOOK_A_REST_RULE = BOOK_A_REST_RULE;
+});
+__define("./apps/view-simulation.js", function(exports, __require) {
+const {  mountSession, seed  } = __require("./apps/session/session.js");
+
+const press = (label, type, disabled = false, primary = false, fields = {}) =>
+  ({ label, disabled, primary, event: () => ({ type, ...fields }) });
+
+const sameMessage = (a, b) => a === b || (a?.id != null && a.id === b?.id);
+
+function simulation({ view, draw, motion = () => undefined, audio, ...app }) {
+  return {
+    seed, ...app, kind: "simulation",
+    controls: (events) => view(events).controls,
+    report: (events, ui) => ui?.lastDuplicateId != null
+      ? "The same message arrived twice, so nothing changed." : view(events).report,
+    options: (ui) => audio
+      ? [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }] : [],
+    ...(audio ? { defaultUi: { muted: false } } : {}),
+    mount(stage, settings) {
+      const art = mountSession(stage, settings, view, draw, motion);
+      if (!audio) return art;
+      const speaker = makeSpeaker(stage.ownerDocument.defaultView);
+      let heard;
+      return {
+        show(events, newest, ui) {
+          art.show(events, newest, ui);
+          const s = view(events);
+          const event = Array.isArray(newest) ? newest.at(-1) : newest;
+          const tail = s.last ? events[s.last.index] : undefined;
+          const changed = !sameMessage(tail, heard);
+          const fresh = event && changed && s.last?.index === events.length - 1 && sameMessage(event, tail);
+          if (ui?.muted || (!fresh && changed)) speaker.silence();
+          else if (fresh && ui?.lastDuplicateId == null) audio(s, speaker);
+          heard = tail;
+        },
+        destroy() { art.destroy(); speaker.destroy(); },
+      };
+    },
+  };
+}
+
+// Each mounted instrument owns its nodes; audio time never advances the model.
+function makeSpeaker(win) {
+  let context, dead = false;
+  const voices = new Set();
+  function detach(voice) {
+    voice.osc.onended = null;
+    voice.osc.disconnect();
+    voice.gain.disconnect();
+    voices.delete(voice);
+  }
+  function silence() {
+    for (const voice of voices) {
+      voice.osc.stop(context.currentTime);
+      detach(voice);
+    }
+  }
+  return {
+    silence,
+    tone(hz, offset, length, level, attack, type = "triangle") {
+      if (dead) return;
+      const Audio = win?.AudioContext || win?.webkitAudioContext;
+      if (!Audio) return;
+      try { context ??= new Audio(); } catch { return; }
+      if (context.state === "suspended") context.resume()?.catch(() => {});
+      const at = context.currentTime + 0.02 + offset;
+      const osc = context.createOscillator(), gain = context.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(hz, at);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(level, at + attack);
+      osc.connect(gain).connect(context.destination);
+      const voice = { osc, gain };
+      voices.add(voice);
+      osc.onended = () => detach(voice);
+      osc.start(at);
+      if (length != null) {
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+        osc.stop(at + length + 0.01);
+      }
+    },
+    destroy() {
+      silence();
+      dead = true;
+      if (context && context.state !== "closed") context.close()?.catch(() => {});
+      context = null;
+    },
+  };
+}
+
+exports.simulation = simulation;
+exports.press = press;
+});
+__define("./apps/load/handoff.js", function(exports, __require) {
+// The fence, copy and publication are distinct steps; a stale route is not permission to write.
+function handoff(s, action, to) {
+  if (action === "close" && s.writer === s.owner && to !== s.owner) {
+    s.writer = null;
+    s.move = { from: s.owner, to, copy: null };
+    return true;
+  }
+  if (action === "copy" && s.move && s.move.copy === null) {
+    s.move.copy = [...s.data];
+    return true;
+  }
+  if (action === "publish" && s.move?.copy != null) {
+    s.forwards[s.move.from] = s.move.to;
+    delete s.forwards[s.move.to];
+    s.owner = s.move.to;
+    s.data = s.move.copy;
+    s.writer = s.owner;
+    s.move = null;
+    return true;
+  }
+  return false;
+}
+
+function placement(owner, data) {
+  return { owner, writer: owner, data: [...data], forwards: {}, move: null };
+}
+
+exports.handoff = handoff;
+exports.placement = placement;
+});
+__define("./apps/tenants/dispatch.js", function(exports, __require) {
+// Trusted fixture interpreter, not a sandbox for running submitted JavaScript.
+// The cartridge receives one settings accessor, not the table or a name lookup.
+function dispatch(program, allowance, readOwn) {
+  const notes = [];
+  for (const [i, op] of program.entries()) {
+    if (i >= allowance) return { stopped: true, notes: [] };
+    if (op === "note") notes.push(readOwn().pitch);
+  }
+  return { stopped: false, notes };
+}
+
+function inside(points, width, height) {
+  return Array.isArray(points) && points.length >= 2 && points.every(([x, y]) =>
+    Number.isFinite(x) && Number.isFinite(y) && x >= 2 && x <= width - 2 && y >= 0 && y <= height
+  );
+}
+
+exports.dispatch = dispatch;
+exports.inside = inside;
 });
 __define("./apps/ws/voices.js", function(exports, __require) {
 // One local speaker. The looping buffer has its own audio clock and needs no JS tick.
