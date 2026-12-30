@@ -327,7 +327,8 @@ export function initOpening({ section, replayBtn, statusEl, isReducedMotion, isG
 
   function tick(now) {
     frame = 0;
-    elapsed = Math.min(DURATION, elapsed + Math.min(50, now - last) / PACE);
+    // A frame can carry a time from just before run() read the clock.
+    elapsed = Math.min(DURATION, elapsed + Math.max(0, Math.min(50, now - last)) / PACE);
     last = now;
     draw();
     say(beat().say);
