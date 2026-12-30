@@ -1,6 +1,8 @@
+> **Archived.** This is the earlier lab, kept runnable. The current page is [index.html](../index.html) in the repository root. Run the commands below inside `archive/`, after `npm ci` in the root.
+
 # Durable Objects Lab
 
-**Current build brief · [The Shallows → short explanation → illustrated catalogue](docs/mission-05/README.md)** · [Agent prompt](docs/mission-05/T3.md) · [HTML studies](docs/mission-05/studies/) · [Legacy version](https://review.durable-objects-03.pages.dev/)
+**Mission 05 build brief · [The Shallows → short explanation → illustrated catalogue](../docs/mission-05/README.md)** · [Agent prompt](../docs/mission-05/T3.md) · [HTML studies](../docs/mission-05/studies/) · [Legacy version](https://review.durable-objects-03.pages.dev/)
 
 The local entry now opens a [ten-level reading path](docs/review/levels.md) using the existing experiments. With no external counter installed, start with the [memory simulation](http://127.0.0.1:4173/lab.html#memory) or [level 4](http://127.0.0.1:4173/#level-04). The optional counter for levels 1–3 needs separate local setup.
 
@@ -21,6 +23,6 @@ Run `npm start` with Node 22+ in this directory. Open [the story](http://127.0.0
 
 Follow the buttons in order or try them freely. Use **Keep this radio** for continuity from radio through memory and coordination to the offline speaker. Direct navigation, reset and reload return to prepared states. Everything in the lab is simulated.
 
-Run `npm test` for domain and original checks. For browser checks run `npm ci`, `npx playwright install chromium --only-shell`, then `npm run test:browser`.
+Run `npm run test:domain` for domain and original checks. For browser checks run `npx playwright install chromium --only-shell` once, then `npm test` for everything.
 
 [Original offline prototype](prototype/index.html) · [Origin](GENESIS.md) · [Concept](CONCEPT.md) · [Route](docs/LEARNING-ROUTE.md) · [Engineering](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Next steps](PLAN.md) · [Handoff](docs/HANDOFF.md)

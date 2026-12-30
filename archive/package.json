@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "npm run test:domain && npm run test:browser && npm run test:living && npm run test:story && npm run test:learn",
+    "test:domain": "node --test tests/domain.test.js && node prototype/test.mjs",
+    "test:browser": "node tests/browser.js",
+    "test:living": "node tests/living.js",
+    "test:story": "node tests/story.js",
+    "test:learn": "node tests/learn.js"
+  }
+}

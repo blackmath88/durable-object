@@ -24,7 +24,7 @@ Use the visual language of [The missing reply](https://review.durable-objects-03
 
 ## 03 · The Durable Objects catalogue, drawn
 
-Use this exact heading. Show the actual [catalogue](../../design/catalogue/index.html) in the reading flow. Lead with its **Build a counter** example. Opening it reveals the existing animation, linked code beats and link to Cloudflare's original. Preserve all 19 examples from the current snapshot and their groups. Let the visitor return to the card they opened. Credit Cloudflare as the source of the examples and identify the illustrations as independent. End here.
+Use this exact heading. Show the actual [catalogue](../../archive/design/catalogue/index.html) in the reading flow. Lead with its **Build a counter** example. Opening it reveals the existing animation, linked code beats and link to Cloudflare's original. Preserve all 19 examples from the current snapshot and their groups. Let the visitor return to the card they opened. Credit Cloudflare as the source of the examples and identify the illustrations as independent. End here.
 
 ## Reference order
 
@@ -34,7 +34,7 @@ Use this exact heading. Show the actual [catalogue](../../design/catalogue/index
 | [Monolith-Studies.html](studies/Monolith-Studies.html) | Earlier three-way comparison |
 | [Monolith.html](studies/Monolith.html) | First motion and typography sketch |
 | [opening.html](opening.html) | Historical proof of concept, superseded |
-| [story.html](../../story.html#mission) and [design notes](../../design/README.md) | Diagram shapes, spacing, pacing, interaction and semantics |
+| [story.html](../../archive/story.html#mission) and [design notes](../../archive/design/README.md) | Diagram shapes, spacing, pacing, interaction and semantics |
 | [Legacy](https://review.durable-objects-03.pages.dev/) | Keep this deployment and every old route accessible |
 
 Treat the study files as immutable. Make refinements in a fresh implementation. Leave the legacy site intact and give it a quiet **Legacy version** link in the new footer.

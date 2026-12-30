@@ -1,6 +1,6 @@
 # History you can operate
 
-[Historical notes and sources](HISTORY.md) · [Earlier experiment designs](EXPERIMENTS.md) · [Roadmap](../../PLAN.md)
+[Historical notes and sources](HISTORY.md) · [Earlier experiment designs](EXPERIMENTS.md) · [Roadmap](../../archive/PLAN.md)
 
 **Start with an everyday question.** If I turn off the computer, is it still the same radio? Keep the circle anchored. Change one responsibility at a time. Reveal the historical name after the learner has tried it. These are proposed extensions to the single-stage story. The replay check at the end exercises existing engine behaviour only.
 

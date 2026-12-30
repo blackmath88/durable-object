@@ -1,6 +1,6 @@
 # When an object becomes the application
 
-27 December 2026 · [First field guide](FIELD-GUIDE.md) · [Experiments and evaluation](APPLICATION-EXPERIMENTS.md) · [Lab roadmap](../../PLAN.md)
+27 December 2026 · [First field guide](FIELD-GUIDE.md) · [Experiments and evaluation](APPLICATION-EXPERIMENTS.md) · [Lab roadmap](../../archive/PLAN.md)
 
 One Git repository, one auction and one rehearsal can each have a stable address. To decide whether that address is a good boundary, ask a more precise question. **Which decision must remain correct if every other part of the product is delayed?**
 

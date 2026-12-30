@@ -2,18 +2,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test tests/domain.test.js && node prototype/test.mjs",
-    "test:browser": "node tests/browser.js",
-    "test:living": "node tests/living.js",
-    "test:story": "node tests/story.js",
-    "test:learn": "node tests/learn.js",
+    "build": "node preview/study07/build.mjs && cp preview/study07/dist/Durable-Objects-07-Gallery.html index.html",
+    "test": "npm --prefix preview/study07 test && cmp preview/study07/dist/Durable-Objects-07-Gallery.html index.html",
     "build:shallows": "node preview/shallows/build.mjs",
     "test:shallows": "node preview/shallows/build.mjs && node tests/shallows.js",
     "test:interruptions": "node tests/interruptions.js",
     "test:figures": "node tests/figures.js && node labs/machine/prove.mjs && node labs/database/tests/proof.mjs && node labs/docs-figures/check.mjs",
     "test:parity": "node tests/parity.js . --controls",
-    "test:drift": "node tests/drift.js"
+    "test:drift": "node tests/drift.js",
+    "archive": "npm --prefix archive start",
+    "test:archive": "npm --prefix archive test"
   },
   "devDependencies": {
     "miniflare": "4.20260730.0",
