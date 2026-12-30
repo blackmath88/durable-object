@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { createEventStore } from "../../events.js";
 import { installGallery } from "../../gallery.js";
-import workshop, { deriveWorkshop, workshopView } from "./workshop.js";
-import camera, { deriveRelayCamera, relayCameraView } from "./relay-camera.js";
+import workshop, { deriveWorkshop, drawWorkshop, workshopView } from "./workshop.js";
+import camera, { deriveRelayCamera, drawRelayCamera, relayCameraView } from "./relay-camera.js";
 
 function play(app, store = createEventStore()) {
   const events = () => store.get(app.list, app.seed);
@@ -377,4 +377,54 @@ test("the gallery keeps the same phone ledger, keyboard controls, receipt and fi
     Object.assign(globalThis, prev);
     window.close();
   }
+});
+
+test("letters drawn on a shape stay on that shape, even in a wide typeface", () => {
+  const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+  // 0.56 em per letter, the same estimate test.mjs uses; wider than Noto Sans Bold here.
+  const texts = (markup) => [...markup.matchAll(/<text\b[^>]*>[^<]*<\/text>/g)].map(([tag]) => {
+    const size = Number(attr(tag, "font-size"));
+    const words = tag.replace(/<[^>]*>/g, "");
+    const w = words.length * size * 0.56;
+    const x = Number(attr(tag, "x"));
+    const left = attr(tag, "text-anchor") === "start" ? x : x - w / 2;
+    return { words, left, right: left + w, y: Number(attr(tag, "y")), size };
+  });
+  const frame = { type: "do", job: 0, device: "device-0-0" };
+  const release = { type: "do", job: 1, device: "device-1-0" };
+  const develop = { type: "do", job: 2, device: "device-2-0" };
+  for (const events of [[], [frame], [frame, release], [frame, release, release], [frame, release, develop], [frame, release, develop, release]]) {
+    const view = camera.report(events);
+    const all = texts(drawRelayCamera(relayCameraView(events)).markup);
+    const caption = all.find((t) => t.y === 281);
+    const half = Math.sqrt(145 ** 2 - (285 - 164) ** 2);
+    assert.ok(caption.left >= 280 - half && caption.right <= 280 + half, `${caption.words} leaves the disc`);
+    const refused = all.find((t) => t.words === "Shutter refused");
+    assert.equal(Boolean(refused), /stays shut/.test(view));
+    if (refused) assert.ok(refused.left > 425 && refused.right < 560, "the refusal stands beside the disc");
+  }
+  let events = [{ id: "p", type: "phone" }];
+  for (let i = 0; i < 4; i++) {
+    const markup = drawWorkshop(workshopView(events)).markup;
+    const rows = texts(markup.slice(markup.indexOf("data-phone-list"))).slice(0, 4);
+    assert.equal(rows.length, 4);
+    for (const row of rows) assert.ok(row.left >= 11 && row.right <= 145, `${row.words} leaves the phone`);
+    events = [...events, workshop.controls(events)[0].event()];
+  }
+});
+
+test("a machine can be lost again while an old receipt is still out", () => {
+  let events = [];
+  const press = (label) => { events = [...events, workshop.controls(events).find((c) => c.label === label && !c.disabled).event()]; };
+  press("Lose the machine"); press("Let it work on");
+  const labels = workshop.controls(events).map((c) => c.label);
+  assert.ok(labels.includes("Send the lost machine’s receipt") && labels.includes("Lose the machine"));
+  assert.ok(labels.length <= 5);
+  press("Lose the machine");
+  assert.equal(workshopView(events).machine, 3);
+});
+
+test("the finished photograph says where the large file lives", () => {
+  const events = [0, 1, 2].map((job) => ({ type: "do", job, device: `device-${job}-0` }));
+  assert.match(camera.report(events), /object storage.*reference/);
 });

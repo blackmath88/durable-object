@@ -75,9 +75,9 @@ export function workshopView(events) {
       s.laptop
         ? { label: "Close the laptop", event: () => ({ type: "laptop" }) }
         : { label: "Open the phone", disabled: s.phone, event: () => ({ type: "phone" }) },
-      canSendLate
-        ? { label: "Send the lost machine’s receipt", event: () => ({ ...s.abandoned }) }
-        : { label: "Lose the machine", disabled: done, event: () => ({ type: "lose", step, machine: s.machine }) },
+      ...(canSendLate ? [{ label: "Send the lost machine’s receipt", event: () => ({ ...s.abandoned }) }] : []),
+      ...(!done || !canSendLate
+        ? [{ label: "Lose the machine", disabled: done, event: () => ({ type: "lose", step, machine: s.machine }) }] : []),
       ...(!done ? [retry] : []),
     ],
   };
@@ -104,10 +104,10 @@ export function drawWorkshop(s) {
   }).join("");
   const label = (x, y, text) => sText(x, y, text, { size: 14, fill: MID });
   const phone = s.phone
-    ? sRect(12, 187, 138, 116, { rx: 12, fill: INK })
-      + sRect(18, 198, 126, 91, { rx: 4, fill: INV })
-      + sLine(74, 295, 87, 295, { stroke: INV, sw: 1.5 })
-      + `<g data-phone-list="">${writeRows(28, 217, 20, 13)}</g>`
+    ? sRect(6, 187, 144, 116, { rx: 12, fill: INK })
+      + sRect(11, 198, 134, 91, { rx: 4, fill: INV })
+      + sLine(72, 295, 85, 295, { stroke: INV, sw: 1.5 })
+      + `<g data-phone-list="">${writeRows(17, 217, 20, 13)}</g>`
     : deviceMark("phone", 81, 244, false);
   const connections = (s.laptop ? path("M101 117C131 117 143 129 174 141", { stroke: RING }) : "")
     + (s.phone ? path("M150 245C164 245 170 230 181 222", { stroke: RING }) : "")

@@ -7,7 +7,7 @@ const JOBS = Object.freeze([
   { task: "Developing", action: "Develop the photo", past: "developed the photo", original: "Old laptop", spare: "Spare notebook", icon: "laptop", spareIcon: "laptop" },
 ]);
 
-const PHASES = Object.freeze(["Empty frame", "Shot framed", "Exposed, not yet visible", "Photograph developed"]);
+const PHASES = Object.freeze(["Empty frame", "Shot framed", "Exposed, unseen", "Print developed"]);
 
 function device(job, generation) {
   const j = JOBS[job];
@@ -65,7 +65,7 @@ export function relayCameraView(events) {
     const why = [
       "the session can keep the composition without the device",
       "the frame was ready, leaving an exposed image you cannot see yet",
-      "the session still had the exposure",
+      "the session still had the exposure. The large print goes to object storage; the session keeps only a reference",
     ];
     report = `${name} ${JOBS[last.job].past} because ${why[last.job]}.`;
   }
@@ -167,14 +167,14 @@ export function drawRelayCamera(s) {
     + sText(280, 55, "session:shot", { size: 18, fill: INV, weight: 600 })
     + `<g data-picture="${s.next}">${picture(s.next)}</g>`
     + sText(280, 281, s.phase, { size: 16, fill: INV, weight: 550 })
-    + (s.last?.kind === "refuse" ? sText(441, 264, "Shutter refused", { size: 14, fill: RED }) : "")
+    + (s.last?.kind === "refuse" ? sText(490, 168, "Shutter refused", { size: 14, fill: RED }) : "")
     + devices;
   return { markup, label: `${desc[s.next]} ${s.report}` };
 }
 
 function cameraMotion(s) {
   const { kind, job } = s.last;
-  if (kind === "refuse") return { ms: 390, draw: (p) => pulse(417, 260, 3, p, RED) };
+  if (kind === "refuse") return { ms: 390, draw: (p) => pulse(positions[1], 337, 15, p, RED) };
   const source = [positions[job], 324];
   const dock = [dockAt[job], dockY[job]];
   if (kind === "takeover") return { ms: 430, draw: (p) => packet(dock, source, p) };
