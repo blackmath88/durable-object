@@ -1,0 +1,584 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What if it is saved?</title><style>:root{color-scheme:light dark;background:light-dark(#fff,#0d0d0d);color:light-dark(#0d0d0d,#fff);font:16px/1.45 Arial,Helvetica,sans-serif}body{margin:0}main{box-sizing:border-box;max-width:530px;padding:24px clamp(14px,4vw,20px) 40px;margin:auto}h1{font-size:clamp(24px,5vw,32px);line-height:1.13;letter-spacing:-.025em;margin:0 0 16px}</style></head><body><main><h1>What if it is saved?</h1><div id="database"><section class="db-figure" aria-label="What if it is saved?">
+    <style>
+.db-figure{
+  color-scheme:light dark;
+  --paper:light-dark(#fff,#0d0d0d);--sub:light-dark(#f9f9f9,#161616);
+  --ink:light-dark(#0d0d0d,#fff);--mid:light-dark(#5d5d5d,#afafaf);
+  --ring:light-dark(#909090,#777);--soft:light-dark(#ededed,#282828);
+  --blue:light-dark(#006fcc,#339cff);--onblue:light-dark(#fff,#0a1420);
+  --red:light-dark(#b52420,#ff6764);
+  color:var(--ink);background:var(--paper);font:16px/1.45 ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;
+  max-inline-size:490px;margin:0 auto;text-align:start;
+}
+.db-figure *,.db-figure *::before,.db-figure *::after{box-sizing:border-box}
+:where(html[data-theme=light]) .db-figure{color-scheme:light}
+:where(html[data-theme=dark]) .db-figure{color-scheme:dark}
+.db-figure [hidden]{display:none!important}
+.db-figure :focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.db-figure p{margin:0}
+.db-figure .db-stage{position:relative;padding:14px 0 0}
+.db-figure .db-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline-start:25%}
+.db-figure .db-lane{display:grid;justify-items:center;grid-template-rows:auto auto 10px auto;min-width:0}
+.db-figure .db-circle{inline-size:88px;block-size:88px;border:1.75px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;background:var(--paper);z-index:1;font:600 25px/1 ui-monospace, SFMono-Regular, Menlo, monospace}
+.db-figure .db-circle[data-awake=true]{background:var(--ink);color:var(--paper)}
+.db-figure .db-circle[data-empty=true]{border-color:var(--ring)}
+.db-figure .db-circle[data-empty=true] span{inline-size:14px;border-block-start:1px solid var(--ring)}
+.db-figure .db-name{margin-top:7px;font:500 13px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace}
+.db-figure .db-foot{inline-size:1px;background:var(--ring);margin-top:3px}
+.db-figure .db-store{position:relative;display:grid;place-items:center;
+  inline-size:82px;block-size:46px;color:var(--ink);background:var(--sub);
+  border:1px solid var(--ring);border-radius:6px;padding:0;margin:0}
+.db-figure button.db-store{cursor:pointer}
+.db-figure .db-store::before{content:"";position:absolute;inset:6px 0 auto;border-top:1px solid var(--ring)}
+.db-figure .db-store:hover:is(button){border-color:var(--blue)}
+.db-figure .db-store:is(button)::after{content:"";position:absolute;left:calc(50% - 6px);top:3px;width:12px;border-top:1px solid var(--ink)}
+.db-figure .db-store[aria-expanded=true]::before{inset:2px 0 auto;transform:rotate(-9deg);transform-origin:left center;border-color:var(--blue);border-width:2px}
+.db-figure .db-store[aria-expanded=true]::after{top:-3px;transform:rotate(-9deg);border-color:var(--blue)}
+.db-figure .db-saved{display:grid;place-items:center;inline-size:32px;block-size:23px;margin-top:6px;
+  border-radius:4px;background:var(--blue);color:var(--onblue);font:600 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace}
+.db-figure .db-saved:empty{border:1px dashed var(--ring);background:transparent}
+.db-figure .db-person{position:absolute;top:51px;left:8%;inline-size:14px;block-size:14px;border-radius:50%;background:var(--ink)}
+.db-figure .db-wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--blue)}
+.db-figure .db-wire path{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.db-figure .db-wire path:first-child{stroke:var(--ring)}
+.db-figure .db-label{min-block-size:25px;padding-top:6px;text-align:center;color:var(--mid);font:500 13px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace}
+.db-figure .db-stage[data-scene=killed] .db-label{color:var(--red)}
+.db-figure .db-stage[data-scene=killed] .db-circle{border-color:var(--red)}
+.db-figure .db-caption{margin-top:13px;font-size:16px;line-height:1.4;text-wrap:pretty}
+.db-figure .db-still{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;gap:12px}
+.db-figure .db-still::after{position:absolute;content:"→";font:16px/1 ui-monospace, SFMono-Regular, Menlo, monospace;color:var(--mid);left:50%;top:57px;transform:translateX(-50%)}
+.db-figure .db-still .db-lanes{margin-inline:0;gap:4px}
+.db-figure .db-still .db-stage{display:flex;flex-direction:column;padding:0}
+.db-figure .db-still .db-circle{inline-size:clamp(43px,13vw,68px);block-size:clamp(43px,13vw,68px);font-size:20px}
+.db-figure .db-still .db-store{inline-size:min(100%,61px);block-size:38px}
+.db-figure .db-still .db-saved{inline-size:26px;block-size:20px}
+.db-figure .db-still .db-label{order:-1;padding:0 0 6px}
+.db-figure .db-control{display:flex;align-items:center;gap:13px;margin-top:12px}
+.db-figure .db-play{min-width:88px;min-height:44px;border:0;border-radius:99px;background:var(--soft);color:var(--ink);
+  font-family:inherit;font-weight:500;font-size:15px;line-height:1;cursor:pointer;padding:0 12px}
+.db-figure .db-play:hover{box-shadow:inset 0 0 0 1px var(--ring)}
+.db-figure .db-time{appearance:none;accent-color:var(--blue);background:transparent;width:100%;height:44px;min-width:0;margin:0;cursor:pointer}
+.db-figure .db-time::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--blue) var(--progress,0%),var(--ring) var(--progress,0%))}
+.db-figure .db-time::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--blue);margin-top:-5px}
+.db-figure .db-time::-moz-range-track{height:2px;background:var(--ring)}
+.db-figure .db-time::-moz-range-progress{height:2px;background:var(--blue)}
+.db-figure .db-time::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--blue)}
+.db-figure .db-source,.db-figure .db-details,.db-figure .db-lid p{font-size:13px;line-height:1.45;color:var(--mid)}
+.db-figure .db-source{margin-top:8px}
+.db-figure .db-details{margin-top:12px}
+.db-figure .db-details summary{cursor:pointer;width:max-content;padding:6px 0;color:var(--ink)}
+.db-figure .db-details p,.db-figure .db-details pre{margin:8px 0}
+.db-figure code,.db-figure pre{font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.db-figure .db-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.db-figure .db-lid{position:relative;margin:0 0 4px;padding-top:10px}
+.db-figure .db-lid::before{content:"";position:absolute;inset:-26px auto 100% var(--join,50%);border-left:1px solid var(--blue);pointer-events:none}
+.db-figure[data-lid-open] .db-view:not(:has(.db-still)) .db-label{text-align:start}
+.db-figure .db-view:has(.db-still) + .db-lid{margin-top:8px}
+.db-figure .db-view:has(.db-still) + .db-lid::before{top:-8px}
+.db-figure .db-lid table{border-collapse:collapse;width:100%;table-layout:fixed;font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace}
+.db-figure .db-lid caption{text-align:start;color:var(--ink);font-weight:600}
+.db-figure .db-lid th,.db-figure .db-lid td{padding:5px 3px;text-align:start;border-bottom:1px solid var(--ring);overflow-wrap:anywhere}
+.db-figure .db-lid th:first-child{width:24%}
+.db-figure .db-lid th:last-child{width:20%}
+.db-figure .db-lid th{font-weight:500;color:var(--mid)}
+.db-figure .db-lid td:nth-child(2){color:var(--blue)}
+.db-figure .db-lid p{margin-top:7px}
+@media(max-width:350px){
+  .db-figure .db-circle{inline-size:76px;block-size:76px}
+  .db-figure .db-person{top:45px}
+}
+</style><div class="db-still" aria-hidden="true"><div class="db-stage" data-scene="twice" aria-hidden="true">
+    
+    <div class="db-lanes"><div class="db-lane" data-object="alice">
+    <div class="db-circle" aria-hidden="true" data-empty="false" data-awake="true"><span>2</span></div>
+    <span class="db-name" aria-hidden="true">alice</span><span class="db-foot" aria-hidden="true"></span>
+    <div class="db-store" aria-hidden="true"><span class="db-saved" aria-hidden="true">2</span></div>
+  </div><div class="db-lane" data-object="bob">
+    <div class="db-circle" aria-hidden="true" data-empty="false" data-awake="false"><span>1</span></div>
+    <span class="db-name" aria-hidden="true">bob</span><span class="db-foot" aria-hidden="true"></span>
+    <div class="db-store" aria-hidden="true"><span class="db-saved" aria-hidden="true">1</span></div>
+  </div></div>
+    <div class="db-label" aria-hidden="true">Before</div>
+  </div><div class="db-stage" data-scene="again" aria-hidden="true">
+    
+    <div class="db-lanes"><div class="db-lane" data-object="alice">
+    <div class="db-circle" aria-hidden="true" data-empty="false" data-awake="true"><span>1</span></div>
+    <span class="db-name" aria-hidden="true">alice</span><span class="db-foot" aria-hidden="true"></span>
+    <div class="db-store" aria-hidden="true"><span class="db-saved" aria-hidden="true">3</span></div>
+  </div><div class="db-lane" data-object="bob">
+    <div class="db-circle" aria-hidden="true" data-empty="false" data-awake="false"><span>1</span></div>
+    <span class="db-name" aria-hidden="true">bob</span><span class="db-foot" aria-hidden="true"></span>
+    <div class="db-store" aria-hidden="true"><span class="db-saved" aria-hidden="true">1</span></div>
+  </div></div>
+    <div class="db-label" aria-hidden="true">After quiet</div>
+  </div></div><p class="db-caption" aria-hidden="true">Alice’s temporary number restarts at 1 after the quiet (no crash) and again after the kill, while her saved number goes on to 3 and then 4.</p><p class="db-sr">Before the quiet, alice had 2 temporary and 2 saved. Alice’s temporary number restarts at 1 after the quiet (no crash) and again after the kill, while her saved number goes on to 3 and then 4. Bob last answered 1 in memory and 1 saved, and was not asked again.</p>
+    <p class="db-source">One workerd recording · 2026-12-30 · idle timing may vary.</p><details class="db-details"><summary>Details</summary>
+    <p>These are object-local SQLite databases, accessed by the Counter code via <code>this.ctx.storage.kv</code>. This is not Workers KV.</p>
+    <p>Recorded at <code>2026-12-30T10:39:04.740Z</code> on darwin / arm64 (kernel 27.2.0, Node v25.8.2). Package <code>1.20261227.1</code>; <code>workerd 2026-12-27 · v8 16.1.169.4</code>. One workerd process on one computer, its databases on local disk. &quot;warmup&quot; is the name used to see that it started.</p>
+    <p>The trace logs a 12-second wait, not the instant of eviction. A different instance ID on alice’s next answer shows her old instance was no longer there; there is no process stop until the later SIGKILL. The first loss of memory is drawn just before the next request, not timed. Bob’s number before the kill is his last answer, not evidence that his memory survived the quiet.</p>
+    <p>The file lids show the end-of-run rows read from disk, not a reconstruction of disk bytes at the playhead. The hashed filenames were matched to the final saved replies by their unique counts.</p>
+    <p>alice: <code>46474a029cba4eee052dd57728c93865453a9d17cba6a659abc3d132b450bd1f.sqlite</code><br>bob: <code>68e747fe768270818843d0d1f4428519d25f3e14f5dab6a834d35dbf4bd3b53a.sqlite</code></p>
+    <p>The start-up check asked <code>/warmup</code> both before the first timed request and after the restart; the remaining file, <code>452be75f22fb7642dead70d9dde96139b5bcb4db0b4d9e039857b6e57d5655e6.sqlite</code>, holds <code>count</code>, bytes <code>ff 0f 49 04</code>, decoded as 2.</p>
+    <p>Recorded table definition: <code>CREATE TABLE _cf_KV ( key TEXT PRIMARY KEY, value BLOB ) WITHOUT ROWID</code></p>
+    <pre aria-label="Recorded Counter code"><code>import { DurableObject } from &quot;cloudflare:workers&quot;;
+export class Counter extends DurableObject {
+  field = 0;
+  born = crypto.randomUUID().slice(0, 4);
+  increment() {
+    const { kv } = this.ctx.storage;
+    const saved = (kv.get(&quot;count&quot;) ?? 0) + 1;
+    kv.put(&quot;count&quot;, saved);
+    return { saved, field: ++this.field, instance: this.born };
+  }
+}
+export default {
+  async fetch(request, env, ctx) {
+    const path = new URL(request.url).pathname;
+    return Response.json({ path, ...(await ctx.exports.Counter.getByName(path).increment()) });
+  },
+};</code></pre>
+    <pre aria-label="Recorded events"><code>0 ms  ask alice
+3 ms  answer alice  1  1  6ad8
+3 ms  ask alice
+4 ms  answer alice  2  2  6ad8
+4 ms  ask bob
+6 ms  answer bob  1  1  aa18
+12008 ms  idle 12
+12008 ms  ask alice
+12167 ms  answer alice  3  1  a591
+12167 ms  signal SIGKILL
+12169 ms  exit null  SIGKILL
+12353 ms  started 
+12353 ms  ask alice
+12355 ms  answer alice  4  1  73ed
+12355 ms  signal SIGTERM
+12363 ms  exit 0  null</code></pre>
+  </details></section></div></main><script>
+(() => {
+  "use strict";
+  // The build inlines this drawing into the dependency-free browser module.
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const names = ["alice", "bob"];
+const none = { field: null, saved: null, instance: null };
+const gone = (o) => ({ ...o, field: null, instance: null });
+const stage = (key, alice, bob, label, sentence, ask = null, awake = null) =>
+  ({key, alice, bob, label, sentence, ask, awake});
+
+function story(trace) {
+  const [a1, a2, b1, a3, a4] = trace.moments.filter((m) => m.kind === "answer");
+  const {seconds} = trace.moments.find((m) => m.kind === "idle");
+  const stopped = (o) => o.field === null ? o : gone(o);
+  return {
+    firstAsk: stage("first-ask", none, none, "", "Someone asks alice to add one.", "alice"),
+    first: stage("first", a1, none, "", `alice answers with ${a1.field} in memory and ${a1.saved} in her store.`, null, "alice"),
+    secondAsk: stage("second-ask", a1, none, "", "The same person asks alice again.", "alice"),
+    second: stage("second", a2, none, "", `Both of alice’s numbers go up to ${a2.saved}.`, null, "alice"),
+    bobAsk: stage("bob-ask", a2, none, "", "Now the person asks bob to add one.", "bob"),
+    twice: stage("twice", a2, b1, "", `Asked twice, alice has ${a2.saved} in her store; asked once, bob has ${b1.saved} in his own.`, null, "bob"),
+    quiet: stage("quiet", a2, b1, "Quiet", "Nobody asks for anything, and the process keeps running."),
+    empty: stage("empty", gone(a2), b1, "No crash", `After ${seconds} quiet seconds with no crash, alice’s temporary number is gone and her saved number is still ${a2.saved}.`),
+    wakeAsk: stage("wake-ask", gone(a2), b1, "Still no crash", "The person asks alice again without restarting workerd.", "alice"),
+    again: stage("again", a3, b1, "", `A new alice starts at ${a3.field} in memory and counts on to ${a3.saved} in the same store.`, null, "alice"),
+    killed: stage("killed", stopped(a3), gone(b1), "Process killed", "This time workerd is killed, and the temporary number is gone just as it was after the quiet."),
+    restartAsk: stage("restart-ask", gone(a3), gone(b1), "Restarted", "The person asks alice again after workerd restarts.", "alice"),
+    final: stage("final", a4, gone(b1), "After the kill", `After the kill and restart, alice is back at ${a4.field} in memory and up to ${a4.saved} in the same store.`, null, "alice"),
+  };
+}
+
+const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const css = `
+.db-figure{
+  color-scheme:light dark;
+  --paper:light-dark(#fff,#0d0d0d);--sub:light-dark(#f9f9f9,#161616);
+  --ink:light-dark(#0d0d0d,#fff);--mid:light-dark(#5d5d5d,#afafaf);
+  --ring:light-dark(#909090,#777);--soft:light-dark(#ededed,#282828);
+  --blue:light-dark(#006fcc,#339cff);--onblue:light-dark(#fff,#0a1420);
+  --red:light-dark(#b52420,#ff6764);
+  color:var(--ink);background:var(--paper);font:16px/1.45 ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;
+  max-inline-size:490px;margin:0 auto;text-align:start;
+}
+.db-figure *,.db-figure *::before,.db-figure *::after{box-sizing:border-box}
+:where(html[data-theme=light]) .db-figure{color-scheme:light}
+:where(html[data-theme=dark]) .db-figure{color-scheme:dark}
+.db-figure [hidden]{display:none!important}
+.db-figure :focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.db-figure p{margin:0}
+.db-figure .db-stage{position:relative;padding:14px 0 0}
+.db-figure .db-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline-start:25%}
+.db-figure .db-lane{display:grid;justify-items:center;grid-template-rows:auto auto 10px auto;min-width:0}
+.db-figure .db-circle{inline-size:88px;block-size:88px;border:1.75px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;background:var(--paper);z-index:1;font:600 25px/1 ${mono}}
+.db-figure .db-circle[data-awake=true]{background:var(--ink);color:var(--paper)}
+.db-figure .db-circle[data-empty=true]{border-color:var(--ring)}
+.db-figure .db-circle[data-empty=true] span{inline-size:14px;border-block-start:1px solid var(--ring)}
+.db-figure .db-name{margin-top:7px;font:500 13px/1.25 ${mono}}
+.db-figure .db-foot{inline-size:1px;background:var(--ring);margin-top:3px}
+.db-figure .db-store{position:relative;display:grid;place-items:center;
+  inline-size:82px;block-size:46px;color:var(--ink);background:var(--sub);
+  border:1px solid var(--ring);border-radius:6px;padding:0;margin:0}
+.db-figure button.db-store{cursor:pointer}
+.db-figure .db-store::before{content:"";position:absolute;inset:6px 0 auto;border-top:1px solid var(--ring)}
+.db-figure .db-store:hover:is(button){border-color:var(--blue)}
+.db-figure .db-store:is(button)::after{content:"";position:absolute;left:calc(50% - 6px);top:3px;width:12px;border-top:1px solid var(--ink)}
+.db-figure .db-store[aria-expanded=true]::before{inset:2px 0 auto;transform:rotate(-9deg);transform-origin:left center;border-color:var(--blue);border-width:2px}
+.db-figure .db-store[aria-expanded=true]::after{top:-3px;transform:rotate(-9deg);border-color:var(--blue)}
+.db-figure .db-saved{display:grid;place-items:center;inline-size:32px;block-size:23px;margin-top:6px;
+  border-radius:4px;background:var(--blue);color:var(--onblue);font:600 15px/1 ${mono}}
+.db-figure .db-saved:empty{border:1px dashed var(--ring);background:transparent}
+.db-figure .db-person{position:absolute;top:51px;left:8%;inline-size:14px;block-size:14px;border-radius:50%;background:var(--ink)}
+.db-figure .db-wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--blue)}
+.db-figure .db-wire path{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.db-figure .db-wire path:first-child{stroke:var(--ring)}
+.db-figure .db-label{min-block-size:25px;padding-top:6px;text-align:center;color:var(--mid);font:500 13px/1.35 ${mono}}
+.db-figure .db-stage[data-scene=killed] .db-label{color:var(--red)}
+.db-figure .db-stage[data-scene=killed] .db-circle{border-color:var(--red)}
+.db-figure .db-caption{margin-top:13px;font-size:16px;line-height:1.4;text-wrap:pretty}
+.db-figure .db-still{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;gap:12px}
+.db-figure .db-still::after{position:absolute;content:"→";font:16px/1 ${mono};color:var(--mid);left:50%;top:57px;transform:translateX(-50%)}
+.db-figure .db-still .db-lanes{margin-inline:0;gap:4px}
+.db-figure .db-still .db-stage{display:flex;flex-direction:column;padding:0}
+.db-figure .db-still .db-circle{inline-size:clamp(43px,13vw,68px);block-size:clamp(43px,13vw,68px);font-size:20px}
+.db-figure .db-still .db-store{inline-size:min(100%,61px);block-size:38px}
+.db-figure .db-still .db-saved{inline-size:26px;block-size:20px}
+.db-figure .db-still .db-label{order:-1;padding:0 0 6px}
+.db-figure .db-control{display:flex;align-items:center;gap:13px;margin-top:12px}
+.db-figure .db-play{min-width:88px;min-height:44px;border:0;border-radius:99px;background:var(--soft);color:var(--ink);
+  font-family:inherit;font-weight:500;font-size:15px;line-height:1;cursor:pointer;padding:0 12px}
+.db-figure .db-play:hover{box-shadow:inset 0 0 0 1px var(--ring)}
+.db-figure .db-time{appearance:none;accent-color:var(--blue);background:transparent;width:100%;height:44px;min-width:0;margin:0;cursor:pointer}
+.db-figure .db-time::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--blue) var(--progress,0%),var(--ring) var(--progress,0%))}
+.db-figure .db-time::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--blue);margin-top:-5px}
+.db-figure .db-time::-moz-range-track{height:2px;background:var(--ring)}
+.db-figure .db-time::-moz-range-progress{height:2px;background:var(--blue)}
+.db-figure .db-time::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--blue)}
+.db-figure .db-source,.db-figure .db-details,.db-figure .db-lid p{font-size:13px;line-height:1.45;color:var(--mid)}
+.db-figure .db-source{margin-top:8px}
+.db-figure .db-details{margin-top:12px}
+.db-figure .db-details summary{cursor:pointer;width:max-content;padding:6px 0;color:var(--ink)}
+.db-figure .db-details p,.db-figure .db-details pre{margin:8px 0}
+.db-figure code,.db-figure pre{font:13px/1.5 ${mono};overflow-wrap:anywhere;white-space:pre-wrap}
+.db-figure .db-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.db-figure .db-lid{position:relative;margin:0 0 4px;padding-top:10px}
+.db-figure .db-lid::before{content:"";position:absolute;inset:-26px auto 100% var(--join,50%);border-left:1px solid var(--blue);pointer-events:none}
+.db-figure[data-lid-open] .db-view:not(:has(.db-still)) .db-label{text-align:start}
+.db-figure .db-view:has(.db-still) + .db-lid{margin-top:8px}
+.db-figure .db-view:has(.db-still) + .db-lid::before{top:-8px}
+.db-figure .db-lid table{border-collapse:collapse;width:100%;table-layout:fixed;font:13px/1.5 ${mono}}
+.db-figure .db-lid caption{text-align:start;color:var(--ink);font-weight:600}
+.db-figure .db-lid th,.db-figure .db-lid td{padding:5px 3px;text-align:start;border-bottom:1px solid var(--ring);overflow-wrap:anywhere}
+.db-figure .db-lid th:first-child{width:24%}
+.db-figure .db-lid th:last-child{width:20%}
+.db-figure .db-lid th{font-weight:500;color:var(--mid)}
+.db-figure .db-lid td:nth-child(2){color:var(--blue)}
+.db-figure .db-lid p{margin-top:7px}
+@media(max-width:350px){
+  .db-figure .db-circle{inline-size:76px;block-size:76px}
+  .db-figure .db-person{top:45px}
+}
+`;
+
+const blank = (v) => v ?? "";
+function lane(name, o, awake, interactive = false) {
+  const tag = interactive ? "button" : "div";
+  return `<div class="db-lane" data-object="${name}">
+    <div class="db-circle" aria-hidden="true" data-empty="${o.field === null}" data-awake="${awake}"><span>${blank(o.field)}</span></div>
+    <span class="db-name" aria-hidden="true">${name}</span><span class="db-foot" aria-hidden="true"></span>
+    <${tag} class="db-store"${interactive ? ` type="button" aria-expanded="false" aria-label="Open ${name}’s recorded store"` : ' aria-hidden="true"'}><span class="db-saved" aria-hidden="true">${blank(o.saved)}</span></${tag}>
+  </div>`;
+}
+
+function frame(s, { interactive = false, still = false } = {}) {
+  return `<div class="db-stage" data-scene="${s.key}"${interactive ? "" : ' aria-hidden="true"'}>
+    ${still ? "" : '<span aria-hidden="true" class="db-person"></span><svg class="db-wire" aria-hidden="true"></svg>'}
+    <div class="db-lanes">${names.map((n) => lane(n, s[n], s.awake === n, interactive)).join("")}</div>
+    <div class="db-label" aria-hidden="true">${esc(s.label)}</div>
+  </div>`;
+}
+
+function comparison(s, interactive = false) {
+  return `<div class="db-still"${interactive ? "" : ' aria-hidden="true"'}>${frame({...s.twice, label:"Before", awake:"alice"}, {still:true})}${frame({...s.again, label:"After quiet", awake:"alice"}, {still:true, interactive})}</div>`;
+}
+
+function stillCard(s) {
+  const counts = names.map((n) => `${n}: ${s[n].field ?? "no number shown"} in memory, ${s[n].saved} saved.`).join(" ");
+  return `${frame(s)}<p class="db-caption">${esc(s.sentence)}</p><p class="db-sr">${esc(counts)}</p>`;
+}
+
+const REC = {"trace":{"schema":1,"kind":"recorded","experiment":"memory","recordedAt":"2026-12-30T10:39:04.740Z","platform":{"os":"darwin","arch":"arm64","kernel":"27.2.0","node":"v25.8.2"},"workerd":{"package":"1.20261227.1","version":"workerd 2026-12-27\nv8 16.1.169.4"},"setting":"One workerd process on one computer, its databases on local disk. \"warmup\" is the name used to see that it started.","moments":[{"tMs":0,"kind":"ask","name":"alice"},{"tMs":3,"kind":"answer","name":"alice","saved":1,"field":1,"instance":"6ad8"},{"tMs":3,"kind":"ask","name":"alice"},{"tMs":4,"kind":"answer","name":"alice","saved":2,"field":2,"instance":"6ad8"},{"tMs":4,"kind":"ask","name":"bob"},{"tMs":6,"kind":"answer","name":"bob","saved":1,"field":1,"instance":"aa18"},{"tMs":12008,"kind":"idle","seconds":12},{"tMs":12008,"kind":"ask","name":"alice"},{"tMs":12167,"kind":"answer","name":"alice","saved":3,"field":1,"instance":"a591"},{"tMs":12167,"kind":"signal","signal":"SIGKILL"},{"tMs":12169,"kind":"exit","code":null,"signal":"SIGKILL"},{"tMs":12353,"kind":"started"},{"tMs":12353,"kind":"ask","name":"alice"},{"tMs":12355,"kind":"answer","name":"alice","saved":4,"field":1,"instance":"73ed"},{"tMs":12355,"kind":"signal","signal":"SIGTERM"},{"tMs":12363,"kind":"exit","code":0,"signal":null}],"files":[{"file":"452be75f22fb7642dead70d9dde96139b5bcb4db0b4d9e039857b6e57d5655e6.sqlite","schema":["CREATE TABLE _cf_KV ( key TEXT PRIMARY KEY, value BLOB ) WITHOUT ROWID"],"rows":[{"key":"count","hex":"ff0f4904","value":2}]},{"file":"46474a029cba4eee052dd57728c93865453a9d17cba6a659abc3d132b450bd1f.sqlite","schema":["CREATE TABLE _cf_KV ( key TEXT PRIMARY KEY, value BLOB ) WITHOUT ROWID"],"rows":[{"key":"count","hex":"ff0f4908","value":4}]},{"file":"68e747fe768270818843d0d1f4428519d25f3e14f5dab6a834d35dbf4bd3b53a.sqlite","schema":["CREATE TABLE _cf_KV ( key TEXT PRIMARY KEY, value BLOB ) WITHOUT ROWID"],"rows":[{"key":"count","hex":"ff0f4902","value":1}]}]},"files":{"alice":{"file":"46474a029cba4eee052dd57728c93865453a9d17cba6a659abc3d132b450bd1f.sqlite","table":"_cf_KV","sql":"CREATE TABLE _cf_KV ( key TEXT PRIMARY KEY, value BLOB ) WITHOUT ROWID","key":"count","hex":"ff0f4908","value":4},"bob":{"file":"68e747fe768270818843d0d1f4428519d25f3e14f5dab6a834d35dbf4bd3b53a.sqlite","table":"_cf_KV","sql":"CREATE TABLE _cf_KV ( key TEXT PRIMARY KEY, value BLOB ) WITHOUT ROWID","key":"count","hex":"ff0f4902","value":1},"warmup":{"file":"452be75f22fb7642dead70d9dde96139b5bcb4db0b4d9e039857b6e57d5655e6.sqlite","table":"_cf_KV","sql":"CREATE TABLE _cf_KV ( key TEXT PRIMARY KEY, value BLOB ) WITHOUT ROWID","key":"count","hex":"ff0f4904","value":2}},"code":"import { DurableObject } from \"cloudflare:workers\";\nexport class Counter extends DurableObject {\n  field = 0;\n  born = crypto.randomUUID().slice(0, 4);\n  increment() {\n    const { kv } = this.ctx.storage;\n    const saved = (kv.get(\"count\") ?? 0) + 1;\n    kv.put(\"count\", saved);\n    return { saved, field: ++this.field, instance: this.born };\n  }\n}\nexport default {\n  async fetch(request, env, ctx) {\n    const path = new URL(request.url).pathname;\n    return Response.json({ path, ...(await ctx.exports.Counter.getByName(path).increment()) });\n  },\n};\n"};
+const DURATION = 14800;
+const beats = [
+  [0,"firstAsk"], [430,"first"], [870,"secondAsk"], [1300,"second"],
+  [1640,"bobAsk"], [2120,"twice"], [2880,"quiet"], [7750,"empty"],
+  [9230,"wakeAsk"], [9680,"again"], [11250,"killed"],
+  [12650,"restartAsk"], [13100,"final"],
+];
+const s = story(REC.trace);
+const idle = REC.trace.moments.find((m) => m.kind === "idle");
+const sourceLine = `One workerd recording · ${REC.trace.recordedAt.slice(0,10)} · idle timing may vary.`;
+const initial = {...s.twice, key:"before", awake:null, sentence:"The circle holds a temporary number, and the blue number is saved in each object’s own store."};
+const stillSentence = `Alice’s temporary number restarts at ${s.again.alice.field} after the quiet (no crash) and again after the kill, while her saved number goes on to ${s.again.alice.saved} and then ${s.final.alice.saved}.`;
+const stillStatus = `Before the quiet, alice had ${s.twice.alice.field} temporary and ${s.twice.alice.saved} saved. ${stillSentence} Bob last answered ${s.twice.bob.field} in memory and ${s.twice.bob.saved} saved, and was not asked again.`;
+const phaseAt = (t) => beats.findLast(([at]) => t >= at);
+let sequence = 0;
+
+function details() {
+  const {trace, code, files} = REC;
+  const [a,b,w] = ["alice","bob","warmup"].map((n) => files[n]);
+  return `<details class="db-details"><summary>Details</summary>
+    <p>These are object-local SQLite databases, accessed by the Counter code via <code>this.ctx.storage.kv</code>. This is not Workers KV.</p>
+    <p>Recorded at <code>${esc(trace.recordedAt)}</code> on ${esc(trace.platform.os)} / ${esc(trace.platform.arch)} (kernel ${esc(trace.platform.kernel)}, Node ${esc(trace.platform.node)}). Package <code>${esc(trace.workerd.package)}</code>; <code>${esc(trace.workerd.version.replace("\n", " · "))}</code>. ${esc(trace.setting)}</p>
+    <p>The trace logs a ${idle.seconds}-second wait, not the instant of eviction. A different instance ID on alice’s next answer shows her old instance was no longer there; there is no process stop until the later SIGKILL. The first loss of memory is drawn just before the next request, not timed. Bob’s number before the kill is his last answer, not evidence that his memory survived the quiet.</p>
+    <p>The file lids show the end-of-run rows read from disk, not a reconstruction of disk bytes at the playhead. The hashed filenames were matched to the final saved replies by their unique counts.</p>
+    <p>alice: <code>${esc(a.file)}</code><br>bob: <code>${esc(b.file)}</code></p>
+    <p>The start-up check asked <code>/warmup</code> both before the first timed request and after the restart; the remaining file, <code>${esc(w.file)}</code>, holds <code>${esc(w.key)}</code>, bytes <code>${w.hex.match(/../g).join(" ")}</code>, decoded as ${w.value}.</p>
+    <p>Recorded table definition: <code>${esc(a.sql)}</code></p>
+    <pre aria-label="Recorded Counter code"><code>${esc(code.trimEnd())}</code></pre>
+    <pre aria-label="Recorded events"><code>${esc(trace.moments.map(({tMs,kind,...extra}) => `${tMs} ms  ${kind} ${Object.values(extra).map((v) => v ?? "null").join("  ")}`).join("\n"))}</code></pre>
+  </details>`;
+}
+
+function fallback() {
+  return `<section class="db-figure" aria-label="What if it is saved?">
+    <style>${css}</style>${comparison(s)}<p class="db-caption" aria-hidden="true">${esc(stillSentence)}</p><p class="db-sr">${esc(stillStatus)}</p>
+    <p class="db-source">${sourceLine}</p>${details()}</section>`;
+}
+
+function report(scene) {
+  let description = scene.sentence;
+  if (scene.key === "before") description += ` Alice: ${scene.alice.field} temporary, ${scene.alice.saved} saved. Bob: ${scene.bob.field} temporary, ${scene.bob.saved} saved.`;
+  if (scene.key === "empty" || scene.key === "killed") description += ` Alice’s store still holds ${scene.alice.saved}.`;
+  return description;
+}
+
+function drawRequest(svg, stageEl, ask, progress) {
+  if (!ask) {
+    if (svg.firstChild) svg.replaceChildren();
+    svg.removeAttribute("data-path");
+    return;
+  }
+  const svgRect = svg.getBoundingClientRect();
+  const person = stageEl.querySelector(".db-person").getBoundingClientRect();
+  const circle = stageEl.querySelector(`[data-object=${ask}] .db-circle`).getBoundingClientRect();
+  const x = person.right - svgRect.left + 5;
+  const y = (person.top + person.bottom)/2 - svgRect.top;
+  const bx = (circle.left + circle.right)/2 - svgRect.left;
+  const ay = (circle.top + circle.bottom)/2 - svgRect.top;
+  const ax = circle.left - svgRect.left - 4;
+  // The farther request goes above alice rather than passing through her.
+  const path = ask === "bob"
+    ? `M ${x} ${y - 6} C ${x + 25} 2 ${bx - 95} 3 ${bx} 5 L ${bx} 11`
+    : `M ${x} ${y} Q ${(x + ax)/2} ${ay - 22} ${ax} ${ay}`;
+  const head = ask === "bob"
+    ? `M ${bx - 4} 7 L ${bx} 11 L ${bx + 4} 7`
+    : `M ${ax-6} ${ay-5} L ${ax} ${ay} L ${ax-7} ${ay+1}`;
+  if (!svg.firstChild || svg.dataset.path !== path) {
+    svg.dataset.path = path;
+    svg.innerHTML = `<path d="${path}"/><path d="${head}"/><circle r="4" fill="currentColor"/>`;
+  }
+  const wire = svg.firstElementChild;
+  const p = wire.getPointAtLength(wire.getTotalLength() * Math.min(1, Math.max(0, progress)));
+  svg.lastElementChild.setAttribute("cx", p.x);
+  svg.lastElementChild.setAttribute("cy", p.y);
+}
+
+function mount(host, { reducedMotion, onStatus } = {}) {
+  const doc = host.ownerDocument;
+  const win = doc.defaultView;
+  const media = reducedMotion === undefined ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const lidId = `db-recorded-row-${++sequence}`;
+  const root = doc.createElement("section");
+  root.className = "db-figure";
+  root.setAttribute("aria-label", "What if it is saved?");
+  root.innerHTML = `<style>${css}</style><div class="db-view"></div>
+    <div id="${lidId}" class="db-lid" hidden></div>
+    <p class="db-caption" aria-hidden="true"></p><p class="db-sr" role="status" aria-atomic="true"></p>
+    <div class="db-control"><button type="button" class="db-play">Play</button>
+    <input class="db-time" aria-label="Playback position" type="range" min="0" max="${DURATION}" step="1" value="0"></div>
+    <p class="db-source">${sourceLine}</p>${details()}`;
+  const $ = (q) => root.querySelector(q);
+  const view = $(".db-view"), lid = $(".db-lid"), caption = $(".db-caption"), live = $("[role=status]");
+  const playButton = $(".db-play"), slider = $(".db-time"), controls = $(".db-control");
+  const abort = new win.AbortController();
+  const opts = {signal:abort.signal};
+  let still = Boolean(reducedMotion ?? media?.matches);
+  let playing = false, untouched = true, elapsed = 0, raf = 0, anchor = 0, dead = false;
+  let open = null, lastView = null, lastSentence = null, lastScene = null;
+  host.append(root);
+
+  function alignLid() {
+    if (!open) return;
+    const r = lid.getBoundingClientRect(), b = buttonFor(open).getBoundingClientRect();
+    lid.style.setProperty("--join", `${b.left + b.width / 2 - r.left}px`);
+  }
+  function buttonFor(name) { return view.querySelector(`[data-object=${name}] button.db-store`); }
+  function closeLid(refocus = false) {
+    if (!open) return;
+    const b = buttonFor(open);
+    open = null;
+    root.removeAttribute("data-lid-open");
+    lid.hidden = true;
+    lid.replaceChildren();
+    b?.setAttribute("aria-expanded", "false");
+    if (refocus) b?.focus();
+  }
+  function openLid(name) {
+    if (open === name) { closeLid(true); return; }
+    pause();
+    closeLid();
+    open = name;
+    root.setAttribute("data-lid-open", "");
+    const r = REC.files[name];
+    lid.innerHTML = `<table><caption>${esc(r.table)} · ${name}’s recorded file</caption>
+      <thead><tr><th scope="col">Key</th><th scope="col">Bytes</th><th scope="col">Value</th></tr></thead>
+      <tbody><tr><td>${esc(r.key)}</td><td>${r.hex.match(/../g).join(" ")}</td><td>${r.value}</td></tr></tbody></table>
+      <p>We match the file to ${name} because only its row holds ${name}’s last saved answer, ${r.value}.</p>`;
+    lid.hidden = false;
+    const button = buttonFor(name);
+    button.setAttribute("aria-expanded", "true");
+    alignLid();
+  }
+
+  function current() {
+    return still ? s.again : untouched ? initial : s[phaseAt(elapsed)[1]];
+  }
+  function paintGeometry() {
+    if (still || dead) return;
+    const scene = current(), stageEl = view.firstElementChild;
+    if (!stageEl) return;
+    const [at] = phaseAt(elapsed);
+    drawRequest(stageEl.querySelector("svg"), stageEl, scene.ask, (elapsed - at) / 380);
+    alignLid();
+  }
+  function render() {
+    const scene = current(), mode = still ? "still" : "stage";
+    controls.hidden = still;
+    playButton.textContent = playing ? "Pause" : !untouched && elapsed > 0 && elapsed < DURATION ? "Resume" : "Play";
+    slider.value = Math.floor(elapsed);
+    slider.style.setProperty("--progress", `${100*elapsed/DURATION}%`);
+    if (mode !== lastView) {
+      closeLid();
+      view.innerHTML = still ? comparison(s, true) : frame(scene, {interactive:true});
+      for (const n of names) {
+        const button = buttonFor(n);
+        button.setAttribute("aria-controls", lidId);
+      }
+      lastView = mode;
+      lastScene = null;
+    }
+    if (scene !== lastScene) {
+      if (!still) {
+        const stageEl = view.firstElementChild;
+        stageEl.dataset.scene = scene.key;
+        stageEl.querySelector(".db-label").textContent = scene.label;
+        for (const n of names) {
+          const b = buttonFor(n), c = b.closest(".db-lane").querySelector(".db-circle");
+          c.dataset.awake = scene.awake === n;
+          c.dataset.empty = scene[n].field === null;
+          c.firstElementChild.textContent = blank(scene[n].field);
+          b.firstElementChild.textContent = blank(scene[n].saved);
+          b.setAttribute("aria-label", `Open ${n}’s recorded store${scene[n].saved === null ? "" : `, currently showing ${scene[n].saved} saved`}`);
+        }
+      }
+      caption.textContent = still ? stillSentence : scene.sentence;
+      slider.setAttribute("aria-valuetext", scene.sentence);
+      lastScene = scene;
+    }
+    paintGeometry();
+    const sentence = still ? stillStatus : report(scene);
+    if (lastSentence !== sentence) {
+      lastSentence = sentence;
+      live.textContent = sentence;
+      onStatus?.(sentence);
+    }
+  }
+  function cancel() {
+    playing = false;
+    if (raf) win.cancelAnimationFrame(raf);
+    raf = 0;
+  }
+  function tick(now) {
+    raf = 0;
+    if (!playing || dead) return;
+    elapsed = Math.max(elapsed, Math.min(DURATION, now - anchor));
+    if (elapsed === DURATION) playing = false;
+    render();
+    if (playing && !dead && !raf) raf = win.requestAnimationFrame(tick);
+  }
+  function play() {
+    if (dead || playing) return;
+    if (still) { showFinal(); return; }
+    closeLid();
+    if (untouched || elapsed === DURATION) elapsed = 0;
+    untouched = false;
+    playing = true;
+    anchor = win.performance.now() - elapsed;
+    render();
+    if (playing && !dead) raf = win.requestAnimationFrame(tick);
+  }
+  function pause() { if (!dead && playing) { cancel(); render(); } }
+  function showFinal() {
+    if (dead) return;
+    cancel();
+    untouched = false;
+    elapsed = DURATION;
+    render();
+  }
+  function destroy() {
+    if (dead) return;
+    dead = true;
+    cancel();
+    abort.abort();
+    observer.disconnect();
+    root.remove();
+  }
+  function getState() {
+    const scene = current();
+    return {scene:still ? "still" : scene.key, playing, elapsed:Math.floor(elapsed), duration:DURATION,
+      reducedMotion:still, open, destroyed:dead, alice:{...scene.alice}, bob:{...scene.bob}};
+  }
+
+  root.addEventListener("click", (event) => {
+    const button = event.target.closest("button.db-store");
+    if (button && view.contains(button)) openLid(button.closest("[data-object]").dataset.object);
+  }, opts);
+  root.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeLid(true);
+    }
+  }, opts);
+  playButton.addEventListener("click", () => playing ? pause() : play(), opts);
+  function seek(t) {
+    cancel();
+    closeLid();
+    untouched = false;
+    elapsed = Math.max(0, Math.min(DURATION,t));
+    render();
+  }
+  slider.addEventListener("input", () => seek(slider.valueAsNumber), opts);
+  slider.addEventListener("keydown", (event) => {
+    const direction = {ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    seek(elapsed + direction*500);
+  }, opts);
+  media?.addEventListener("change", (event) => {
+    still = event.matches;
+    showFinal();
+  }, opts);
+  const observer = new win.ResizeObserver(() => {
+    if (!dead) { paintGeometry(); alignLid(); }
+  });
+  observer.observe(view);
+  render();
+  return {play, pause, showFinal, destroy, getState};
+}
+
+  const host = document.getElementById("database");
+  const still = host.firstElementChild;
+  mount(host);
+  still.remove();
+})();
+</script></body></html>

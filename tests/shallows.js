@@ -285,7 +285,11 @@ await check("Replay and examples still play while the cover is paused", {}, asyn
   await dialog(page).locator("[aria-current=step]", { hasText: "Increment" }).waitFor({ timeout: 15000 });
 });
 
-for (const [id, slug, ask] of [["seat", "waiting", "What if it waits in between?"]]) {
+for (const [id, slug, ask] of [
+  ["counter", "machine", "What if the machine disappears?"],
+  ["memory", "database", "What if it is saved?"],
+  ["seat", "waiting", "What if it waits in between?"],
+]) {
   await check(`#${id} leads to "${ask}" and back, step by step`, {}, async (page) => {
     await card(page, id).click();
     await dialog(page).getByRole("button", { name: ask }).click();
@@ -306,7 +310,7 @@ for (const [id, slug, ask] of [["seat", "waiting", "What if it waits in between?
     await page.goto(url + `#${id}/${slug}`);
     await page.reload();
     await dialog(page).getByRole("heading", { name: ask }).waitFor();
-    await page.locator(".door-figure svg").first().waitFor();
+    await page.locator(".door-figure > *").first().waitFor();
     const shot = await page.screenshot();
     await page.waitForTimeout(600);
     assert.ok(shot.equals(await page.screenshot()), "something moves");

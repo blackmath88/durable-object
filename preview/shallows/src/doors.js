@@ -54,8 +54,7 @@ export function initDoors({ catalogue, isReducedMotion }) {
         status.textContent = text;
       },
     });
-    if (isReducedMotion()) figure.showFinal();
-    else figure.play();
+    if (!isReducedMotion()) figure.play(); // otherwise it opens as a still that tells the whole story
   }
 
   function hide() {

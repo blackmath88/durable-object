@@ -41,7 +41,7 @@
   <text x="74" y="34" text-anchor="middle" class="t-small d-soft">leader · epoch 1</text>
 
   <text x="240" y="19" text-anchor="middle" class="t-mono d-ink">BUCKET</text>
-  <text x="240" y="34" text-anchor="middle" class="t-small d-soft">leader.json · log/</text>
+  <text x="240" y="34" text-anchor="middle" class="t-small d-soft">leader.json · log/ · snapshot/</text>
 
   <text x="406" y="19" text-anchor="middle" class="t-mono d-ink">INSTANCE c</text>
   <text x="406" y="34" text-anchor="middle" class="t-small d-soft">takes over · epoch 2</text>
@@ -96,7 +96,7 @@
     <!-- Bucket epoch 2 state box -->
     <rect x="160" y="264" width="160" height="72" class="fill d-tint" />
     <rect x="160" y="264" width="160" height="72" class="line d-ink" />
-    <text x="170" y="282" class="t-mono d-ink">leader: c, epoch 2</text>
+    <text x="170" y="282" class="t-mono d-ink">claimed: c, epoch 2</text>
     <line x1="160" y1="290" x2="320" y2="290" class="line d-faint" />
     <text x="170" y="307" class="t-mono d-ink">commits 1, 2, 3</text>
     <text x="170" y="325" class="t-mono d-ink">snapshot</text>

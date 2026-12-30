@@ -1,4 +1,5 @@
-// Do the three figures still say what was recorded? node check.mjs
+// Do the numbers and words in the three figures match the recordings? node check.mjs
+// It can't judge arrows, alt text or whether the behaviour is general.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -37,13 +38,16 @@ inOrder('cluster-takeover.svg', [
   `INSTANCE ${before.node}`, `leader · epoch ${before.epoch}`, `INSTANCE ${after.node}`, `takes over · epoch ${after.epoch}`,
   `leader: ${before.node}, epoch ${before.epoch}`, ...of(early, 'savesCommit').map((_, i) => `commit ${i + 1}`),
   `answers ${a1}`, `${a2}`, `${a3}`, 'SIGKILL', `about 20 s, until the lease of ${before.node} expires`,
-  `leader: ${after.node}, epoch ${after.epoch}`, 'commits 1, 2, 3', `answers ${again}`, `then ${a4}, ${a5}`,
+  `claimed: ${after.node}, epoch ${after.epoch}`, 'commits 1, 2, 3', `answers ${again}`, `then ${a4}, ${a5}`,
 ]);
 
-const memory = trace('memory');
-const saved = memory.moments.filter((m) => m.kind === 'answer').map((m) => [m.name, m.saved]);
-assert.deepEqual(saved.slice(0, 4), [['alice', 1], ['alice', 2], ['bob', 1], ['alice', 3]]);
-assert(memory.files.length > 2 && memory.files.every((f) => f.rows.length === 1), 'one file per name');
+const names = trace('names');
+const told = names.moments.map((m) => (m.kind === 'answer' ? `${m.name} ${m.count}` : m.kind));
+assert.deepEqual(told, ['started', 'alice 1', 'alice 2', 'bob 1', 'exit', 'files', 'started', 'alice 3', 'exit', 'files']);
+const [first, second] = names.moments.filter((m) => m.kind === 'files').map((m) => m.files);
+assert.deepEqual(first.map((f) => f.file), second.map((f) => f.file), 'the same two files after the restart');
+const values = (files) => files.map((f) => f.rows[0].value).sort();
+assert.deepEqual([values(first), values(second)], [[1, 2], [1, 3]]);
 inOrder('counter-names.svg', ['1. GET /alice', '1', '2. GET /alice', '2', '3. GET /bob', '1', '5. GET /alice', '3', '_cf_KV: count = 3', '_cf_KV: count = 1']);
 
 for (const run of trace('turns').runs) {

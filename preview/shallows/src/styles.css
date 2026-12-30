@@ -409,18 +409,23 @@ code, .mono {
   gap: 24px clamp(24px, 6vw, 72px);
 }
 
-.door-figure h3 {
+.fig-pair h3 {
   font-size: 15px;
   font-weight: 500;
   color: var(--mid);
   margin-bottom: 10px;
 }
 
-.door-figure svg {
+.fig-pair svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
+}
+
+.door-figure .db-figure {
+  max-width: 560px;
+  margin-inline: 0;
 }
 
 .fig-say {

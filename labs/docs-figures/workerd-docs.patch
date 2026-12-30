@@ -1,6 +1,6 @@
 diff --git a/site/docs-site/content/docs/cluster-takeover.svg b/site/docs-site/content/docs/cluster-takeover.svg
 new file mode 100644
-index 0000000..8e0caa7
+index 0000000..35b5b39
 --- /dev/null
 +++ b/site/docs-site/content/docs/cluster-takeover.svg
 @@ -0,0 +1,133 @@
@@ -47,7 +47,7 @@ index 0000000..8e0caa7
 +  <text x="74" y="34" text-anchor="middle" class="t-small d-soft">leader · epoch 1</text>
 +
 +  <text x="240" y="19" text-anchor="middle" class="t-mono d-ink">BUCKET</text>
-+  <text x="240" y="34" text-anchor="middle" class="t-small d-soft">leader.json · log/</text>
++  <text x="240" y="34" text-anchor="middle" class="t-small d-soft">leader.json · log/ · snapshot/</text>
 +
 +  <text x="406" y="19" text-anchor="middle" class="t-mono d-ink">INSTANCE c</text>
 +  <text x="406" y="34" text-anchor="middle" class="t-small d-soft">takes over · epoch 2</text>
@@ -102,7 +102,7 @@ index 0000000..8e0caa7
 +    <!-- Bucket epoch 2 state box -->
 +    <rect x="160" y="264" width="160" height="72" class="fill d-tint" />
 +    <rect x="160" y="264" width="160" height="72" class="line d-ink" />
-+    <text x="170" y="282" class="t-mono d-ink">leader: c, epoch 2</text>
++    <text x="170" y="282" class="t-mono d-ink">claimed: c, epoch 2</text>
 +    <line x1="160" y1="290" x2="320" y2="290" class="line d-faint" />
 +    <text x="170" y="307" class="t-mono d-ink">commits 1, 2, 3</text>
 +    <text x="170" y="325" class="t-mono d-ink">snapshot</text>
@@ -138,10 +138,19 @@ index 0000000..8e0caa7
 +
 +</svg>
 diff --git a/site/docs-site/content/docs/cluster.md b/site/docs-site/content/docs/cluster.md
-index 23e7493..291540f 100644
+index 23e7493..2ab95cb 100644
 --- a/site/docs-site/content/docs/cluster.md
 +++ b/site/docs-site/content/docs/cluster.md
-@@ -145,6 +145,8 @@ claims it on another instance, which restores it from the bucket with every
+@@ -138,13 +138,15 @@ or cancel each body that you do not use (`await res.body?.cancel()`).
+ 
+ When an instance crashes, its objects are unavailable until its
+ [lease](guarantees.md#the-lease) expires, about 20 seconds. Requests for
+-these objects fail during this time: each one waits some seconds, and
+-then workerd closes the connection without a response. Then the next
++these objects fail during this time, some at once and others after some
++seconds, and workerd closes the connection without a response. Then the next
+ request for each object
+ claims it on another instance, which restores it from the bucket with every
  acknowledged write. The other instances also fire the
  [alarms](guarantees.md#alarms) of the failed instance.
  
@@ -283,7 +292,7 @@ index 0000000..44efd04
 +  </g>
 +</svg>
 diff --git a/site/docs-site/content/docs/services/durable-objects.md b/site/docs-site/content/docs/services/durable-objects.md
-index 3274fb2..c778503 100644
+index 3274fb2..74ffb3a 100644
 --- a/site/docs-site/content/docs/services/durable-objects.md
 +++ b/site/docs-site/content/docs/services/durable-objects.md
 @@ -20,6 +20,17 @@ workerd serve ./counter
@@ -304,6 +313,18 @@ index 3274fb2..c778503 100644
  ## Class declarations
  
  In `cloudflare.config.json`, `worker.exports` declares each Durable Object
+@@ -46,8 +57,9 @@ these entries delete `Old` and rename `Room` to `Chat`.
+ - A new entry creates the class. It must set `storage` to `sqlite` or
+   `legacy-kv`.
+ - `"state": "deleted"` removes the class. Its objects stay on disk.
+-- `"state": "renamed"` with `renamedTo` moves the objects to the new
+-  class. The new class needs its own entry.
++- `"state": "renamed"` with `renamedTo` lets the new class use the
++  storage of the old one while the entry is present, so keep it. The new
++  class needs its own entry.
+ 
+ `ctx.exports.Counter` is available from compatibility date `2025-11-17`.
+ To expose the class as `env.COUNTER`, add this entry to `worker.env`.
 diff --git a/site/docs-site/content/docs/services/one-object-two-requests.svg b/site/docs-site/content/docs/services/one-object-two-requests.svg
 new file mode 100644
 index 0000000..2da0009
