@@ -5907,12 +5907,24 @@ const sleepingCity = __require("./apps/hib/sleeping-city.js").default;
 const saveFile = __require("./apps/hib/save-file.js").default;
 const workshop = __require("./apps/session/workshop.js").default;
 const relayCamera = __require("./apps/session/relay-camera.js").default;
+const eggPrice = __require("./apps/kv/egg-price.js").default;
+const printTheDelay = __require("./apps/kv/print-the-delay.js").default;
+const eveningMode = __require("./apps/control/evening-mode.js").default;
+const missingNote = __require("./apps/control/missing-note.js").default;
+const fortyWindows = __require("./apps/meta/forty-windows.js").default;
+const dubTheFilm = __require("./apps/meta/dub-the-film.js").default;
+const firstBrokenPage = __require("./apps/stream/first-broken-page.js").default;
+const infinitePostcard = __require("./apps/stream/infinite-postcard.js").default;
 
 const SIMULATIONS = {
   counter: [nightclub, turntable, gpuHour, camera],
   ws: [nightBus, patchCables],
   hib: [sleepingCity, saveFile],
   session: [workshop, relayCamera],
+  kv: [eggPrice, printTheDelay],
+  control: [eveningMode, missingNote],
+  meta: [fortyWindows, dubTheFilm],
+  stream: [firstBrokenPage, infinitePostcard],
 };
 
 function firstSentence(text) {
@@ -8933,6 +8945,811 @@ exports.deriveRelayCamera = deriveRelayCamera;
 exports.relayCameraView = relayCameraView;
 exports.drawRelayCamera = drawRelayCamera;
 });
+__define("./apps/kv/egg-price.js", function(exports, __require) {
+const {  sCircle, sLine, sRect, sText  } = __require("./draw.js");
+const {  BG, INK, INV, MID, RED, RING, SOFT, flight, path, press, reduce, ripple, simulation  } = __require("./apps/simulation.js");
+const {  deliver  } = __require("./apps/kv/kv.js");
+
+const first = Object.freeze({ edition: 1, price: 4 });
+const sides = ["West", "East"];
+const nextPrice = (price) => price === 8 ? 4 : price + 1;
+const publish = (posted, farm, ok) => ok ? farm : posted;
+
+function deriveEggPrice(events) {
+  return reduce(events, { farm: first, posted: first, copies: [first, first], receipts: [null, null], triedEast: first, failed: false }, (s, type, e) => {
+    if (type === "set" && s.farm === s.posted) {
+      s.farm = { edition: s.farm.edition + 1, price: nextPrice(s.farm.price) };
+      return {};
+    }
+    if (type === "publish" && s.farm !== s.posted) {
+      // Scripted: every second edition fails once, and the resend goes through.
+      const ok = s.failed || s.farm.edition % 2 === 1;
+      s.posted = publish(s.posted, s.farm, ok);
+      s.failed = !ok;
+      return { ok };
+    }
+    if (type === "read" && (e.reader === 0 || e.reader === 1)) {
+      const reader = e.reader;
+      // East's first read of a new edition still sees yesterday's copy.
+      if (reader === 0 || s.triedEast === s.posted) s.copies = deliver(s.copies, reader, s.posted);
+      if (reader === 1) s.triedEast = s.posted;
+      s.receipts = deliver(s.receipts, reader, s.copies[reader]);
+      return { reader };
+    }
+  });
+}
+
+function describe(s) {
+  const a = s.last;
+  if (!a) return "The farm lets fridges quote the board as seen, because a shop can have an old copy.";
+  if (a.kind === "set") return `The farm set the price to €${s.farm.price}, but the board stays on edition ${s.posted.edition} until publication.`;
+  if (a.kind === "publish") return a.ok
+    ? `The resend posted edition ${s.posted.edition}, but a fridge can still read an old copy.`
+    : `The publish failed, so the board stays on edition ${s.posted.edition} until the farm sends it again.`;
+  const r = s.receipts[a.reader], other = s.receipts[1 - a.reader];
+  return `${sides[a.reader]} stamped €${r.price}, edition ${r.edition}, from its copy${other ? `; ${sides[1 - a.reader]}’s receipt says €${other.price}, edition ${other.edition}` : ""}, and an old price is allowed here.`;
+}
+
+function fridge(x, side, receipt) {
+  const eggs = (y, shifts) => shifts.map((cx) =>
+    `<ellipse cx="${cx}" cy="${y}" rx="7.5" ry="11" fill="${BG}" stroke="${MID}" stroke-width="1"/>`).join("")
+    + path(`M20 ${y + 3}h82l-7 12H27z`, { fill: MID });
+  return `<g transform="translate(${x} 86)" data-receipt="${receipt?.edition ?? ""}">`
+    + path("M0 16Q0 0 16 0h110q18 0 18 16v206l-10 10H0z", { fill: INK })
+    + path("M145 15l12 14v184l-12 9z", { fill: MID })
+    + sRect(10, 30, 122, 143, { fill: SOFT, rx: 4 })
+    + eggs(68, [33, 51, 69, 87]) + eggs(115, [37, 56, 76])
+    + path("M21 88h95m-95 48h95m-94 18h42m50-94v54", { stroke: MID, sw: 1.5 })
+    + path("M17 188h107", { stroke: RING, sw: 1 })
+    + sText(65, 20, side, { size: 15, fill: INV })
+    + (receipt ? '<g transform="translate(22 188) rotate(-5 54 38)">'
+      + path("M0 0h108v77l-9-5-9 5-9-5-9 5-9-5-9 5-9-5-9 5-9-5-9 5-9-5-9 5z", { fill: BG, stroke: INK })
+      + path("M15 17h75m-75 38h75m-75 8h53", { stroke: RING, sw: 1, })
+      + sText(54, 42, `€${receipt.price} · ed. ${receipt.edition}`, { size: 14, weight: 650 }) + "</g>" : "")
+    + "</g>";
+}
+
+function draw(s) {
+  const markup = path("M22 310h512M31 333h172m302 0h26M33 357h494", { stroke: RING })
+    + path("M46 300V159h139v141z", { fill: SOFT, stroke: INK, sw: 1.6 })
+    + path("M30 156l34-48h104l29 48v18H30z", { fill: INK })
+    + [46, 74, 102, 130, 158].map((x) => sLine(x, 154, x + 23, 114, { stroke: INV, sw: 1, opacity: .46 })).join("")
+    + sText(114, 167, `Farm €${s.farm.price}`, { size: 14, fill: INV, weight: 600 })
+    + path("M57 190h115l-5 82H64z", { fill: BG, stroke: INK, sw: 2 })
+    + path("M69 256l-12 41m103-41 14 41", { stroke: INK, sw: 3 })
+    + sCircle(115, 205, 2.6, { fill: s.failed ? RED : MID })
+    + sText(115, 236, `€${s.posted.price} · ed. ${s.posted.edition}`, { size: 16, weight: 650 })
+    + fridge(207, "West", s.receipts[0]) + fridge(379, "East", s.receipts[1]);
+  return { markup, label: `A farm stand and its price board beside two glass-door egg fridges. ${s.report}` };
+}
+
+exports.default = simulation({
+  example: "kv", slug: "egg-price", title: "The price as of the board", use: "use",
+  line: "Two fridges on the same road can sell the same eggs at different prices.",
+  derive: deriveEggPrice, describe, draw,
+  motion(s) {
+    if (s.last.kind === "set") return ripple(114, 161, 17);
+    if (s.last.kind === "publish") return s.last.ok ? flight([114, 173], [115, 224]) : flight([114, 173], [115, 204], RED);
+    return flight([166, 230], s.last.reader ? [451, 282] : [279, 282]);
+  },
+  buttons: (s) => [
+    ...(s.farm === s.posted
+      ? [press(`Set price to €${nextPrice(s.farm.price)}`, "set"), press("Publish price", "publish", true)]
+      : [press(s.failed ? "Send price again" : "Publish price", "publish"), press("Set another price", "set", true)]),
+    ...sides.map((side, reader) => press(`Read ${side} fridge`, "read", false, { reader })),
+  ],
+  rule: () => `// Set farm price first; publishing is a separate operation.
+if (ok) posted = farm; // a failed write leaves the old edition
+return posted; // a fridge stamps the edition its own read returns`,
+  thumb: '<path d="M4 24h36l-6 10H10z" fill="currentColor"/><ellipse cx="13" cy="19" rx="5" ry="7" fill="currentColor"/><ellipse cx="24" cy="18" rx="5" ry="8" fill="currentColor"/><ellipse cx="34" cy="20" rx="4" ry="6" fill="var(--blue)"/>',
+});
+
+exports.deriveEggPrice = deriveEggPrice;
+});
+__define("./apps/kv/print-the-delay.js", function(exports, __require) {
+const {  sCircle, sRect, sText  } = __require("./draw.js");
+const {  BG, BLUE, INK, MID, RING, SOFT, path, press, reduce, ripple, simulation  } = __require("./apps/simulation.js");
+const {  deliver  } = __require("./apps/kv/kv.js");
+
+const time = (edition) => `18:${String((edition * 7) % 60).padStart(2, "0")}`;
+const differs = (s) => time(s.copies[0]) !== time(s.copies[1]);
+
+function derivePrintDelay(events) {
+  return reduce(events, { edition: 0, copies: [0, 0], frozen: false }, (s, type) => {
+    if (type === "change" && !s.frozen) { s.edition++; return {}; }
+    if (type === "deliver" && !s.frozen && s.copies.some((c) => c !== s.edition)) {
+      const reader = s.copies[0] !== s.edition ? 0 : 1;
+      s.copies = deliver(s.copies, reader, s.edition);
+      return { reader };
+    }
+    if (type === "freeze" && !s.frozen && differs(s)) { s.frozen = true; return {}; }
+    if (type === "thaw" && s.frozen) { s.frozen = false; return {}; }
+  });
+}
+
+function describe(s) {
+  const [a, b] = s.copies.map(time);
+  if (s.frozen) return `The print holds ${a} against ${b} because you froze the mismatch; this delay is simulated, not measured.`;
+  if (s.last?.kind === "change") return `The departure moved to ${time(s.edition)}, but the two readers still see ${a} and ${b} because neither got the new edition.`;
+  if (s.last?.kind === "deliver") return `Reader ${s.last.reader + 1} caught up, so the print ${a === b ? `registers at ${a}` : `shimmers between ${a} and ${b}`}; the delay is simulated.`;
+  if (s.last?.kind === "thaw") return "The print can change again because you released the freeze.";
+  return "The timetable prints cleanly because both readers have the same edition.";
+}
+
+function draw(s) {
+  const [a, b] = s.copies.map(time), mismatch = a !== b;
+  const lines = "M0 0v12m4-12v12m4-12v12";
+  const markup = `<defs><pattern id="delay-slant-a" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(39)"><path d="${lines}" stroke="${INK}" stroke-width="1.25"/></pattern><pattern id="delay-slant-b" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(47)"><path d="${lines}" stroke="${MID}" stroke-width="1.1"/></pattern></defs>`
+    + path("M112 48l343 9-5 268-343-9z", { fill: SOFT, stroke: RING })
+    + path("M97 56h350v272H97z", { fill: BG, stroke: INK })
+    + sCircle(112, 71, 2.8, { fill: MID }) + sCircle(432, 71, 2.8, { fill: MID })
+    + sText(272, 105, "Last departures", { size: 23, weight: 620 })
+    + path("M126 121h292m-292 57h292m-292 72h292m-292 53h292", { stroke: RING })
+    + sText(149, 154, "Master copy", { size: 16, anchor: "start" }) + sText(363, 154, time(s.edition), { size: 16 })
+    + sText(149, 221, "Last ferry", { size: 17, anchor: "start" })
+    + `<path data-mismatch="${mismatch}" d="M279 189h126v48H279z" fill="url(#delay-slant-a)"/>`
+    + (mismatch ? '<path d="M279 189h126v48H279z" fill="url(#delay-slant-b)"/>' : "")
+    + sRect(284, 203, 116, 23, { fill: BG, rx: 0 })
+    + sText(342, 220, mismatch ? `${a} / ${b}` : a, { size: 15, weight: 650 })
+    + sText(272, 283, s.frozen ? "Held · simulated delay" : "Simulated delay", { size: 14, fill: MID })
+    + (s.frozen ? path("M89 183h19m-19 0v57h19m329-57h19v57h-19", { stroke: INK, sw: 4 }) : "");
+  return { markup, label: `Overprinted ferry timetable showing ${a} and ${b}. ${s.report}` };
+}
+
+exports.default = simulation({
+  example: "kv", slug: "print-the-delay", title: "Print the delay", use: "bend",
+  line: "The last ferry leaves once; the ink can't quite agree when.",
+  derive: derivePrintDelay, describe, draw,
+  motion(s) {
+    if (s.last.kind === "deliver") return {
+      ms: 430, draw: (p) => path(`M${279 + 126 * p} 190v46`, { stroke: BLUE, sw: 1.5 }),
+    };
+    if (s.last.kind === "change") return ripple(363, 148, 18);
+  },
+  buttons(s) {
+    if (s.frozen) return [press("Release the print", "thaw")];
+    const lag = s.copies.findIndex((c) => c !== s.edition);
+    const catchUp = press(`Catch up reader ${lag + 1}`, "deliver");
+    if (differs(s)) return [press("Freeze the mismatch", "freeze"), catchUp, press("Move the departure", "change")];
+    if (lag !== -1) return [catchUp, press("Move the departure", "change")];
+    return [press("Move the departure", "change")];
+  },
+  rule: () => `// copies and published contain the printed departure times.
+copies[reader] = published;
+return copies[0] !== copies[1]; // overprint only the differing entry`,
+  thumb: '<polygon points="9,4 36,8 34,40 6,36" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="11,27 18,16 22,30 28,17 33,25" fill="none" stroke="var(--blue)" stroke-width="2"/>',
+});
+
+exports.derivePrintDelay = derivePrintDelay;
+});
+__define("./apps/control/evening-mode.js", function(exports, __require) {
+const {  sCircle, sText  } = __require("./draw.js");
+const {  BG, BLUE, INK, INV, MID, RED, RING, SOFT, flight, packet, path, press, reduce, ripple, simulation  } = __require("./apps/simulation.js");
+const {  lagging, receive  } = __require("./apps/control/control.js");
+
+const target = 1;
+const limit = (version) => version % 2 ? 12 : 20;
+const policy = (version) => version % 2 ? "Evening" : "Daylight";
+const decideUnlock = (online, reported) => !online ? "offline" : reported ? "refused" : "unlocked";
+
+function deriveEvening(events) {
+  return reduce(events, { version: 0, copies: [0, 0, 0, 0], riding: true, online: true, reported: false, checks: 0 }, (s, type) => {
+    if (type === "publish") {
+      s.copies = receive(s.copies, 0, ++s.version);
+      return {};
+    }
+    if (type === "refresh") {
+      const reader = s.copies.findIndex((v, i) => v !== s.version && (i !== target || s.online));
+      if (reader < 0) return;
+      s.copies = receive(s.copies, reader, s.version);
+      return { reader };
+    }
+    if (type === "report") { s.reported = !s.reported; return {}; }
+    if (type === "link") { s.online = !s.online; return {}; }
+    if (type === "park" && s.riding) { s.riding = false; return {}; }
+    if (type === "unlock" && !s.riding) {
+      const result = decideUnlock(s.online, s.reported);
+      if (s.online) s.checks++;
+      s.riding = result === "unlocked";
+      return { result };
+    }
+  });
+}
+
+function describe(s) {
+  switch (s.last?.kind) {
+    case "publish": return `The office published ${policy(s.version).toLowerCase()} limits once, so the lead bike rides at ${limit(s.version)} km/h while other copies can stay old.`;
+    case "refresh": return `Bike ${s.last.reader + 1} now uses ${limit(s.version)} km/h and ${s.version % 2 ? "dim" : "full"} lights because it read the published copy.`;
+    case "report": return s.reported
+      ? `The office marked bike 2 stolen, but ${s.riding ? "it keeps riding" : "it stays parked"} because the flag is checked directly only at the next connected unlock.`
+      : "Bike 2’s report was cleared at the office, but the bike will only check at an unlock.";
+    case "link": return s.online
+      ? "Bike 2 can reach the office again, but it does not ask about theft until an unlock."
+      : "Bike 2 uses its own 8 km/h limit and steady light because it is offline, and it cannot unlock there.";
+    case "park": return "Bike 2 is parked, so the next unlock can test the office flag.";
+    case "unlock": return {
+      offline: "Bike 2 stayed locked because it is offline and could not ask the office.",
+      refused: "Bike 2 stayed locked because the office says it is reported stolen, even if its riding rule is old.",
+      unlocked: "Bike 2 unlocked because the connected check found no theft report; the ride itself still uses its local rule.",
+    }[s.last.result];
+    default: return "All four bikes ride on the daylight copy because that is the last rule they read.";
+  }
+}
+
+function buttons(s) {
+  const publish = press(`Publish ${policy(s.version + 1).toLowerCase()} rule`, "publish");
+  const report = press(s.reported ? "Clear bike 2’s report" : "Report bike 2 stolen", "report");
+  const ride = press(s.riding ? "Park bike 2" : "Try to unlock bike 2", s.riding ? "park" : "unlock");
+  const link = press(s.online ? "Cut bike 2’s connection" : "Reconnect bike 2", "link");
+  const refresh = press("Refresh one riding copy", "refresh");
+  const canRefresh = lagging(s.copies.map((v, i) => i === target && !s.online ? s.version : v), s.version) >= 0;
+  if (!s.last) return [publish, report, ride, link];
+  if (s.last.kind === "publish" && !s.reported) return [report, ride, canRefresh ? refresh : publish, link];
+  if (s.reported || !s.online || !s.riding) return [ride, link, report, canRefresh && s.last.kind !== "refresh" ? refresh : publish];
+  return [publish, report, ride, canRefresh ? refresh : link];
+}
+
+const bikes = [[121, 260, 1.18], [333, 294, 1.40], [260, 177, .86], [421, 211, .98]];
+
+function bicycle(s, i) {
+  const [x, y, scale] = bikes[i];
+  const offline = i === target && !s.online;
+  const parked = i === target && !s.riding;
+  const denied = parked && s.last?.kind === "unlock";
+  const dim = offline || s.copies[i] % 2 !== 0;
+  const speed = offline ? 8 : limit(s.copies[i]);
+  const metal = parked ? MID : INK;
+  const beam = parked ? "" : path(dim ? "M30-33l33-6v15z" : "M30-33l54-15v32z", { fill: SOFT, stroke: RING, sw: .6 });
+  const wheel = (cx) => sCircle(cx, 0, 17, { fill: BG, stroke: metal, sw: 2 })
+    + path(`M${cx - 15} 0h30m-15-15v30`, { stroke: RING, sw: .75 })
+    + sCircle(cx, 0, 2.4, { fill: metal });
+  const rider = parked ? "" : path("M-12-29q1-18 17-28l8 13 14 7-3 5-18-5-8-7-4 14 14 10-7 21h-7l5-18z", { fill: INK })
+    + sCircle(10, -63, 7, { fill: INK });
+  const lock = parked ? path("M45-17h11v10H45z M47-17v-4a3.5 3.5 0 0 1 7 0v4", { stroke: denied ? RED : MID, sw: 1.5 }) : "";
+  const caption = parked ? (offline ? `${i + 1} · offline` : `${i + 1} · locked`) : `${i + 1} · ${speed} km/h`;
+  return `<g transform="translate(${x} ${y}) scale(${scale})" data-bike="${i + 1}" data-speed="${speed}" data-parked="${parked}">`
+    + beam + wheel(-29) + wheel(35) + path("M-29 0l17-28L0 0h-29m17-28h37L0 0m35 0L23-36h13M-18-30h12", { stroke: metal, sw: 2.7 })
+    + rider + lock + "</g>" + sText(x, y + 32, caption, { size: 13, fill: denied ? RED : MID });
+}
+
+function draw(s) {
+  const markup = path("M30 283q138 29 234-46t264-44M40 315q126 27 230-34t252-62M36 363q136 17 258-30t231-36", { stroke: RING })
+    + path("M51 187V94l19-16h82l12 16v93z M48 94l22-21h82l16 21z", { fill: INK })
+    + path("M62 145h36v42H62z M111 145h39v28h-39z", { fill: SOFT })
+    + path("M87 145v42m46-42v28", { stroke: INK })
+    + sText(107, 125, `${policy(s.version)} rule`, { size: 14, fill: INV })
+    + (s.reported ? path("M120 159h20m-10-10v20", { stroke: INK, sw: 2 }) : "")
+    + path("M186 145h34v27h-34z M203 172v37", { fill: BG, stroke: MID, sw: 1.35 })
+    + path("M192 153h22m-22 5h16m-16 5h19", { stroke: MID, sw: 1 })
+    + [2, 3, 0, 1].map((i) => bicycle(s, i)).join("");
+  return { markup, label: `Four bicycles pass the office with different local light and speed settings. ${s.report}` };
+}
+
+exports.default = simulation({
+  example: "control", slug: "evening-mode", title: "Evening mode", use: "use",
+  line: "A stolen bike can finish a ride but not start the next one.",
+  derive: deriveEvening, describe, draw, buttons,
+  motion(s) {
+    if (s.last.kind === "publish") {
+      return { ms: 518, draw: (p) => p < .43
+        ? packet([155, 130], [203, 158], p / .43)
+        : packet([203, 158], [121, 229], (p - .43) / .57) };
+    }
+    if (s.last.kind === "refresh") {
+      const [x, y] = bikes[s.last.reader];
+      return flight([203, 158], [x, y - 31]);
+    }
+    if (s.last.kind === "unlock") {
+      if (s.last.result === "offline") return ripple(404, 272, 9, RED);
+      return flight([149, 150], [386, 253], s.last.result === "refused" ? RED : BLUE);
+    }
+    if (s.last.kind === "report") return ripple(131, 158, 9);
+  },
+  thumb: '<circle cx="10" cy="30" r="7" fill="none" stroke="currentColor"/><circle cx="33" cy="30" r="7" fill="none" stroke="currentColor"/><path d="M10 30l7-12 5 12zm7-12h11l-6 12 11 0-5-16h6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M29 15l11-3v6z" fill="var(--blue)"/>',
+  rule: () => `// Rides use a cached rule or the bike’s offline limits.
+if (!online) return "offline";  // do not unlock
+return reported ? "refused" : "unlocked"; // office answer at unlock only`,
+});
+
+exports.deriveEvening = deriveEvening;
+});
+__define("./apps/control/missing-note.js", function(exports, __require) {
+const {  sCircle, sRect, sText  } = __require("./draw.js");
+const {  BG, INK, INV, MID, RING, SOFT, flight, path, press, reduce, ripple, simulation  } = __require("./apps/simulation.js");
+const {  lagging, receive  } = __require("./apps/control/control.js");
+const {  bandAudio, scoreNotes  } = __require("./apps/control/band-audio.js");
+
+const phrase = Object.freeze([55, 59, 76, 62]);
+const struck = 2;
+const hasNote = (version, beat) => version % 2 === 0 || beat !== struck;
+
+function deriveMissingNote(events) {
+  return reduce(events, { version: 0, copies: [0, 0, 0, 0] }, (s, type) => {
+    if (type === "edit" && lagging(s.copies, s.version) < 0) {
+      s.copies = receive(s.copies, 0, ++s.version);
+      return { reader: 0 };
+    }
+    if (type === "pass") {
+      const reader = lagging(s.copies, s.version);
+      if (reader < 0) return;
+      s.copies = receive(s.copies, reader, s.version);
+      return { reader };
+    }
+    if (type === "play") return {};
+  });
+}
+
+function describe(s) {
+  const sounding = s.copies.filter((v) => hasNote(v, struck)).length;
+  const sound = sounding === 1 ? "sounds" : "sound";
+  if (!s.last) return "All four players sound the high note because it is in every copy of the score.";
+  if (s.last.kind === "edit") return s.version % 2
+    ? "The first player leaves a hole on beat three because it got the crossed-out score; the other three still have the note."
+    : "The first player puts the high note back because it got the restored score; the other three still leave a hole.";
+  if (s.last.kind === "pass") return `Player ${s.last.reader + 1} got edition ${s.version + 1}, and ${sounding} of four still ${sound} beat three because copies change one at a time here.`;
+  return `${sounding} of four ${sound} the high note on beat three because each plays the edition on its stand.`;
+}
+
+const players = [
+  // Each object is cut from a different silhouette, at roughly the scale of its score.
+  ["M3 42q-10-9 2-17 8-5 12 1l17-20 4 3-16 21q6 9-5 15Q9 50 3 42z", "M4 41 36 8m-29 22 17 2"],
+  ["M0 22h23l15-9v20l-15-8h-4v8h9v4H13V25H0z", "M11 22v-6m6 6v-8m6 8v-6"],
+  ["M5 43l-4-3L26 5l5 4-18 28 1 5-5 6z", "M8 39 28 10m-9 15h4m-9 7h4"],
+  ["M1 22l37-7 6 15-38 9z M8 35v11h3V35m25-6v12h3V29", "M8 23l4 14m2-16 4 14m2-15 4 13m2-14 4 13m2-14 4 13"],
+];
+const perches = [[57, 187], [181, 227], [306, 218], [432, 166]];
+
+function score(x, y, v, index) {
+  const [body, detail] = players[index];
+  const active = hasNote(v, struck);
+  const staff = [13, 19, 25].map((dy) => path(`M4 ${dy}h86`, { stroke: RING, sw: .8 })).join("");
+  const notes = [14, 33, 54, 75].map((cx, i) => {
+    const cy = [24, 21, 10, 19][i];
+    if (i === struck && !active) return path(`M${cx - 6} 6l12 10m0-10-12 10`, { stroke: MID, sw: 2.2 });
+    return sCircle(cx, cy, i === struck ? 5 : 3.4, { fill: INK })
+      + path(`M${cx + 3} ${cy}v${i === struck ? 16 : -9}`, { stroke: INK });
+  }).join("");
+  return `<g transform="translate(${x} ${y})" data-player="${index + 1}" data-high="${active}" data-edition="${v + 1}">`
+    + path("M7 56h78l-8 9H14z M46 61v65m0-3-19 10m19-10 19 10", { stroke: INK, sw: 2 })
+    + path("M0 0h93v55H0z", { fill: BG, stroke: INK })
+    + staff + notes + sText(47, 45, `Edition ${v + 1}`, { size: 13 })
+    + `<g transform="translate(24 76)">` + path(body, { fill: INK }) + path(detail, { stroke: INV, sw: .8 }) + "</g></g>";
+}
+
+function draw(s) {
+  const crossed = s.version % 2;
+  const stand = path("M206 64l151-13 13 78-152 13z", { fill: INK })
+    + path("M218 72l128-11 10 54-130 11z", { fill: SOFT })
+    + path("M238 95l93-8m-91 18 93-8", { stroke: RING })
+    + sCircle(282, 89, 11, { fill: crossed ? SOFT : INK, stroke: INK, sw: 2 })
+    + path("M291 89V68", { stroke: INK, sw: 3 })
+    + (crossed ? path("M266 105l31-31m-30 2 34 29", { stroke: INK, sw: 4 }) : "")
+    + path("M286 136v31m0-4-23 13m23-13 23 13", { stroke: INK, sw: 2 });
+  const markup = stand + path("M31 328q238 64 503-8M58 350q220 56 449-4", { stroke: RING })
+    + perches.map(([x, y], i) => score(x, y, s.copies[i], i)).join("");
+  return { markup, label: `Four instruments with separate scores; the conductor’s high note is ${crossed ? "struck out" : "in the score"}. ${s.report}` };
+}
+
+exports.default = simulation({
+  example: "control", slug: "missing-note", title: "Conduct by taking notes away", use: "bend",
+  line: "The loudest instruction in this score is an empty beat.",
+  derive: deriveMissingNote, describe, draw,
+  audio: (window) => bandAudio(window, (s) => scoreNotes(s.copies, phrase, struck, hasNote)),
+  motion(s) {
+    if (s.last.kind === "edit" || s.last.kind === "pass") {
+      const [x, y] = perches[s.last.reader];
+      return flight([282, 106], [x + 54, y + 10]);
+    }
+    return ripple(282, 90, 12);
+  },
+  thumb: '<path d="M7 29q0-5 8-7l6-1V6l13-2v5l-9 2v15q0 8-9 10-9 2-9-7z" fill="currentColor"/><line x1="5" y1="39" x2="39" y2="12" stroke="var(--blue)" stroke-width="3"/>',
+  buttons(s) {
+    return [
+      lagging(s.copies, s.version) < 0
+        ? press(s.version % 2 ? "Put back the high note" : "Cross out the high note", "edit")
+        : press("Pass the score to one player", "pass"),
+      press("Hear that loop again", "play"),
+    ];
+  },
+  rule: () => `// On this beat, each player consults only its own score.
+return version % 2 === 0 || beat !== 2;`,
+});
+
+exports.deriveMissingNote = deriveMissingNote;
+exports.phrase = phrase;
+exports.struck = struck;
+exports.hasNote = hasNote;
+});
+__define("./apps/meta/forty-windows.js", function(exports, __require) {
+const {  sRect  } = __require("./draw.js");
+const {  BG, BLUE, INK, MID, RED, RING, SOFT, SUB, flight, path, press, reduce, ripple, simulation  } = __require("./apps/simulation.js");
+const {  callHandle, initHandle  } = __require("./apps/meta/meta.js");
+
+const pair = [13, 26];
+const enroll = (assigned, claimed) => claimed === assigned ? initHandle(claimed) : null;
+const change = (a, i, v) => a.map((old, j) => i === j ? v : old);
+
+function deriveWindows(events) {
+  const places = Array.from({ length: 40 }, (_, i) => i);
+  return reduce(events, { places, handles: places.map(initHandle), readings: places.map((i) => (i * 3 + Math.floor(i / 8)) % 5), phone: pair[0] }, (s, type, e) => {
+    const phone = s.phone, assigned = s.places[phone];
+    if (type === "swap") {
+      const [a, b] = pair;
+      s.places = change(change(s.places, a, s.places[b]), b, s.places[a]);
+      s.handles = change(change(s.handles, a, null), b, null);
+      return { window: s.places[phone] };
+    }
+    if (type === "restart" && s.handles[phone]) {
+      s.handles = change(s.handles, phone, null);
+      return { window: assigned };
+    }
+    if (type === "other") {
+      s.phone = phone === pair[0] ? pair[1] : pair[0];
+      return { window: s.places[s.phone] };
+    }
+    if (type === "enroll" && !s.handles[phone]) {
+      const handle = enroll(assigned, e.claimed);
+      if (handle) s.handles = change(s.handles, phone, handle);
+      return { ok: Boolean(handle), window: assigned };
+    }
+    if (type === "read" && Number.isInteger(e.shade) && e.shade >= 0 && e.shade < 5) {
+      return callHandle(s.handles[phone], e.shade, (window, shade) => {
+        s.readings = change(s.readings, window, shade);
+        return { window, ok: true };
+      }) ?? { window: assigned, ok: false };
+    }
+  });
+}
+
+function describe(s) {
+  const a = s.last;
+  if (!a) return "The house accepts a shade from each phone because each already has a handle for its window.";
+  if (a.kind === "swap") return "The two moved phones lost their old handles, so neither can change a shade until enrolled in its new window.";
+  if (a.kind === "restart") return `Window ${a.window + 1} keeps its last shade, but its phone lost the handle on restart.`;
+  if (a.kind === "other") return `Window ${a.window + 1} is in focus because you selected the other phone.`;
+  if (a.kind === "enroll") return a.ok
+    ? `Window ${a.window + 1} has a new handle because the enrolment matched; it is not saved with the phone’s reading.`
+    : `The wrong window was refused before any handle or shade changed, because the phone is assigned to window ${a.window + 1}.`;
+  return a.ok
+    ? `Window ${a.window + 1} changed shade because the handle supplied the window and the phone sent only a reading.`
+    : `Window ${a.window + 1} kept its shade because a reading without an enrolled handle does not count.`;
+}
+
+function windowPosition(i) { return [78 + (i % 8) * 52, 94 + Math.floor(i / 8) * 48]; }
+
+function draw(s) {
+  const focused = s.places[s.phone];
+  const missing = new Set(s.places.filter((_, phone) => !s.handles[phone]));
+  const refused = s.last?.ok === false;
+  const shades = s.readings.map((reading, i) => {
+    const [x, y] = windowPosition(i);
+    const depth = 3 + reading * 3.5;
+    return `<g transform="translate(${x} ${y})" data-window="${i + 1}" data-shade="${reading}" data-handle="${!missing.has(i)}">`
+      + path("M0 29V10a16 10 0 0 1 32 0v19z", { fill: BG, stroke: i === focused && refused ? RED : INK, sw: i === focused ? 2.8 : 1 })
+      + sRect(4, 10, 24, depth, { rx: 0, fill: [SOFT, RING, MID, MID, INK][reading] })
+      + path("M-3 31h38", { stroke: INK, sw: i === focused ? 2.8 : 1.1 })
+      + (missing.has(i) ? path("M7 5h18", { stroke: i === focused && refused ? RED : MID, sw: 1.2, }) : "")
+      + "</g>";
+  }).join("");
+  const masonry = [87, 135, 183, 231, 279, 331].map((y) => path(`M64 ${y}h433`, { stroke: RING, sw: .8 })).join("");
+  const markup = path("M57 355V83h445v272z", { fill: SUB, stroke: INK, sw: 2 })
+    + path("M45 83l30-31h412l29 31z M90 52V39h31v13m316 0V39h26v13", { fill: INK })
+    + path("M53 88h455M44 357h471M63 345h434", { stroke: INK, sw: 2 })
+    + masonry + shades
+    + path("M254 354v-13a26 12 0 0 1 52 0v13z", { fill: INK })
+    + path("M280 332v21", { stroke: SOFT });
+  return { markup, label: `A five-storey facade with forty window shades. Window ${focused + 1} is selected. ${s.report}` };
+}
+
+exports.default = simulation({
+  example: "meta", slug: "forty-windows", title: "Forty windows", use: "use",
+  line: "The house keeps its shades when the phones forget where they are.",
+  derive: deriveWindows, describe, draw,
+  motion(s) {
+    const [x, y] = windowPosition(s.last.window);
+    if (s.last.ok === false) return ripple(x + 16, y + 14, 12, RED);
+    if (s.last.kind === "read" || s.last.kind === "enroll") return flight([x + 16, y + 31], [x + 16, y + 11], BLUE);
+    if (s.last.kind === "restart" || s.last.kind === "swap") return ripple(x + 16, y + 14, 15);
+  },
+  thumb: '<path d="M3 14 8 7h28l5 7z" fill="currentColor"/><rect x="6" y="15" width="32" height="23" fill="none" stroke="currentColor"/><g fill="currentColor"><rect x="11" y="19" width="4" height="5"/><rect x="20" y="19" width="4" height="5"/><rect x="29" y="19" width="4" height="5"/><rect x="11" y="28" width="4" height="5"/><rect x="29" y="28" width="4" height="5"/></g><rect x="20" y="28" width="4" height="5" fill="var(--blue)"/>',
+  buttons(s) {
+    const assigned = s.places[s.phone];
+    const read = press("Send a shade reading", "read", false, { shade: (s.readings[assigned] + 1) % 5 });
+    const swap = press("Swap the two phones", "swap");
+    const restart = press("Restart this phone", "restart");
+    const other = press("Select the other phone", "other");
+    const right = press("Enrol in the right window", "enroll", false, { claimed: assigned });
+    const wrong = press("Try the wrong window", "enroll", false, { claimed: s.places[s.phone === pair[0] ? pair[1] : pair[0]] });
+    if (!s.handles[s.phone]) {
+      if (s.last.kind === "swap" || s.last.kind === "restart") return [read, wrong, right, other];
+      return [s.last.kind === "read" ? wrong : right, ...(s.last.kind === "read" ? [right] : [wrong]), read, other];
+    }
+    return !s.last ? [swap, restart, read, other] : [read, restart, swap, other];
+  },
+  rule: () => `// Enrol first; reject the wrong window before issuing a handle.
+if (claimed !== assigned) return null;
+return { context: claimed }; // call the handle with a shade, not a window`,
+});
+
+exports.deriveWindows = deriveWindows;
+exports.windowPosition = windowPosition;
+});
+__define("./apps/meta/dub-the-film.js", function(exports, __require) {
+const {  sCircle, sRect, sText  } = __require("./draw.js");
+const {  BG, INK, INV, MID, RING, SOFT, flight, path, press, reduce, simulation  } = __require("./apps/simulation.js");
+const {  callHandle, initHandle  } = __require("./apps/meta/meta.js");
+
+const dictionary = [
+  ["Is this my mark?", "Wait for the bell.", "The bag is a prop.", "Try looking surprised.", "Nobody saw that.", "Same time tomorrow?"],
+  ["Is this my alibi?", "That bell is the alarm.", "The bag is the point.", "Try looking employed.", "The camera saw that.", "Different country tomorrow."],
+];
+const names = ["Rehearsal", "Heist"];
+const caption = (handle, cue) => callHandle(handle, cue, (dialect, number) => dictionary[dialect][number]);
+
+function deriveDub(events) {
+  return reduce(events, { cue: -1, handles: [initHandle(0), initHandle(1)] }, (s, type, e) => {
+    if (type === "next") { s.cue = (s.cue + 1) % 6; return {}; }
+    if (type === "swap" && (e.handle === 0 || e.handle === 1)) {
+      s.handles = s.handles.map((h, i) => i === e.handle ? initHandle(1 - h.context) : h);
+      return { handle: e.handle };
+    }
+  });
+}
+
+function describe(s) {
+  if (!s.last) return "The two projectors are ready because each handle has its own subtitle dictionary.";
+  if (s.last.kind === "swap") return `Handle ${s.last.handle + 1} now uses the ${names[s.handles[s.last.handle].context].toLowerCase()} dictionary because you replaced its context; the film and cue did not change.`;
+  const [a, b] = s.handles.map((h) => caption(h, s.cue));
+  return `Cue ${s.cue + 1} reads “${a}” and “${b}” because each handle looks it up in its own dictionary.`;
+}
+
+// A single shot list goes through both projectors, with the same blocking and props.
+const marks = [
+  [52, 133, 0, "M54 133l25 9m15-9-24 8"], [73, 133, 0, "M145 42h19m-15-6h11"],
+  [88, 135, 1, "M111 111h26l7 23h-39z M115 112q0-12 9-12t9 12"],
+  [112, 134, 1, "M139 84l10-7m-6 15 13-1"],
+  [133, 130, 1, "M41 32h19v10H41z M60 34l11-6v15l-11-3z"],
+  [155, 124, 1, "M185 60v64m0-63-31 16v48h31"],
+];
+
+function shot(cue) {
+  const [x, ground, carrying, detail] = marks[cue];
+  return sRect(8, 24, 222, 141, { fill: SOFT, rx: 0 })
+    + path("M8 135l68-35h91l63 28v37H8z", { fill: RING })
+    + path("M166 115V52h32v66z", { fill: MID })
+    + path("M171 111V60h20v51z", { fill: SOFT })
+    + path("M31 25v70l23-21V25zm167 0v59l31 19V25z", { fill: MID })
+    + path("M16 150l63-33h100l40 21", { stroke: MID })
+    + path(detail, { stroke: INK, sw: 1.8 })
+    + sCircle(x, ground - 54, 7, { fill: INK })
+    + path(`M${x - 6} ${ground - 46}h12l5 23-5 3 6 19h-7l-6-16-5 16h-7l6-21-5-3z`, { fill: INK })
+    + (carrying ? path(`M${x + 9} ${ground - 29}l6 8h13l2 15h-17l2-15`, { fill: INK, stroke: INK }) : "");
+}
+
+function frame(s, index) {
+  const x = index ? 289 : 33, handle = s.handles[index];
+  const captionLine = s.cue < 0 ? "" : caption(handle, s.cue);
+  const holes = Array.from({ length: 10 }, (_, i) =>
+    sRect(8 + i * 22, 8, 11, 6, { fill: BG, rx: 1 }) + sRect(8 + i * 22, 212, 11, 6, { fill: BG, rx: 1 })).join("");
+  return `<g transform="translate(${x} 77)" data-frame="${s.cue + 1}" data-dictionary="${handle.context}">`
+    + sRect(0, 0, 238, 226, { fill: INK, rx: 2 })
+    + holes
+    + (s.cue < 0 ? sRect(8, 24, 222, 141, { fill: BG, rx: 0 }) + path("M111 94h16m-8-8v16", { stroke: RING }) : shot(s.cue))
+    + sText(119, 190, captionLine || "Waiting for a cue", { size: 14, fill: INV, weight: 600 })
+    + sText(119, 250, s.cue < 0 ? names[handle.context] : `${names[handle.context]} · cue ${s.cue + 1}`, { size: 14 })
+    + "</g>";
+}
+
+function draw(s) {
+  const reading = s.cue < 0 ? "" : s.handles.map((h) => caption(h, s.cue)).join(" / ");
+  return { markup: frame(s, 0) + frame(s, 1), label: `Two prints of the same film frame. ${reading} ${s.report}` };
+}
+
+exports.default = simulation({
+  example: "meta", slug: "dub-the-film", title: "Dub the same film twice", use: "bend",
+  line: "In one screening the bag is a prop; in the other it is the point.",
+  derive: deriveDub, describe, draw,
+  motion(s) {
+    if (s.last.kind === "swap") {
+      const x = s.last.handle ? 408 : 152;
+      return flight([x, 313], [x, 239]);
+    }
+    return { ms: 320, draw(p) {
+      const y = 100 + 114 * p;
+      return path(`M42 ${y}h220m36 0h220`, { stroke: RING, sw: 1.4 });
+    } };
+  },
+  thumb: '<g transform="rotate(-12 22 22)"><rect x="5" y="12" width="34" height="22" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 18h34M5 28h34m-22-10v10m10-10v10m-15-16v6m8-6v6m8-6v6m7-6v6M12 28v6m8-6v6m8-6v6m7-6v6" stroke="currentColor"/><polygon points="19,19 24,22.5 19,26" fill="var(--blue)"/></g>',
+  buttons: () => [press("Play next cue", "next"), press("Swap the left dictionary", "swap", false, { handle: 0 }), press("Swap the right dictionary", "swap", false, { handle: 1 })],
+  rule: () => `// ctx.id.name is enough for the object’s own name, when available.
+// One object name cannot tell two handles which dictionary to use.
+return dictionary[handle.context][cue];`,
+});
+
+exports.deriveDub = deriveDub;
+});
+__define("./apps/stream/first-broken-page.js", function(exports, __require) {
+const {  sCircle, sRect, sText  } = __require("./draw.js");
+const {  BG, INK, INV, MID, RED, RING, SOFT, flight, path, press, reduce, ripple, simulation  } = __require("./apps/simulation.js");
+const {  beyond  } = __require("./apps/stream/stream.js");
+
+const start = (run) => ({ run, delivered: 0, produced: 1 + run % 2, fault: 2 + run % 2, stopped: null });
+const stopAfter = (page, fault) => page === fault;
+
+function derivePress(events) {
+  return reduce(events, start(0), (s, type) => {
+    if (type === "restart" && s.stopped) { Object.assign(s, start(s.run + 1)); return {}; }
+    if (s.stopped) return;
+    if (type === "cancel") { s.stopped = "early"; return {}; }
+    if (type === "read") {
+      s.delivered++;
+      s.produced += s.delivered % 2 ? 2 : 1;
+      if (stopAfter(s.delivered, s.fault)) s.stopped = "broken";
+      return {};
+    }
+  });
+}
+
+function describe(s) {
+  const surplus = beyond(s.produced, s.delivered);
+  const sheets = `${surplus} ${surplus === 1 ? "sheet was" : "sheets were"} already past the rollers`;
+  if (s.stopped === "early") return `The reader cancelled early, but ${sheets}; cancellation cannot unprint them.`;
+  if (s.stopped === "broken") return `The reader cancelled at broken page ${s.delivered}, but ${sheets}; that count belongs to this run.`;
+  if (s.last?.kind === "read") return `Page ${s.delivered} passed, so the reader can ask for another while ${surplus} ${surplus === 1 ? "sheet waits" : "sheets wait"} past the rollers.`;
+  return `The reader is waiting for page 1 while ${surplus} ${surplus === 1 ? "sheet waits" : "sheets wait"} past the rollers.`;
+}
+
+const lines = "M0 0h44m-44 7h52m-52 7h40";
+
+function draw(s) {
+  const surplus = beyond(s.produced, s.delivered);
+  const pile = Array.from({ length: surplus }, (_, j) => {
+    const x = 251 + j * 16, y = 206 + j * 15;
+    return `<g data-surplus-sheet="" transform="translate(${x} ${y})">`
+      + path("M0 0h94l27 21H27z", { fill: BG, stroke: INK })
+      + path("M22 6h45m-38 5h49m-42 5h44", { stroke: RING, sw: 1 }) + "</g>";
+  }).join("");
+  const broken = s.stopped === "broken";
+  const sheet = !s.delivered ? "" : path("M392 80h104l17 16v98H392z", { fill: BG, stroke: broken ? RED : MID, sw: 1.6 })
+    + path("M496 80v16h17", { stroke: broken ? RED : MID })
+    + sText(451, 110, `Page ${s.delivered}`, { size: 16 })
+    + `<g transform="translate(417 130)">` + path(lines, { stroke: RING }) + "</g>"
+    + (broken ? path("M425 125l39 34m-36 0 35-33", { stroke: RED, sw: 3 }) : path("M444 164l6 6 13-14", { stroke: INK, sw: 2 }));
+  const arm = path("M49 288h183l42 19H60z M67 307v41h22v-41m146 0v41h21v-41", { fill: INK })
+    + path("M78 287V124l34-29h91l24 30v162h-41V135h-70v152z", { fill: INK })
+    + path("M106 204h120l43 20H142z", { fill: SOFT, stroke: MID })
+    + path("M100 149h98q17 0 17 17t-17 17h-98z M100 189h98q16 0 16 15t-16 15h-98z", { fill: MID, stroke: INK, sw: 2 })
+    + [166, 204].map((y) => sCircle(100, y, 16, { fill: SOFT, stroke: INK, sw: 2 })
+      + sCircle(100, y, 5, { fill: INK })).join("")
+    + path("M84 166H65l-17-20h-8", { stroke: INK, sw: 4 })
+    + sCircle(38, 146, 6, { fill: INK })
+    + sText(151, 119, s.stopped ? "Press stopped" : "Proof press", { size: 14, fill: INV });
+  return {
+    markup: path("M254 218h139l50 69H306z M321 288v41m109-41v41", { fill: SOFT, stroke: MID, sw: 2 })
+      + arm + pile + sheet + sRect(274, 326, 202, 27, { fill: SOFT, rx: 0 })
+      + sText(375, 344, `${surplus} past the rollers`, { size: 15 }),
+    label: `A proof press and its output tray. ${s.report}`,
+  };
+}
+
+exports.default = simulation({
+  example: "stream", slug: "first-broken-page", title: "The first broken page", use: "use",
+  line: "A stopped press still has warm paper in its tray.",
+  derive: derivePress, describe, draw,
+  motion(s) {
+    if (s.stopped) return flight([388, 181], [220, 203], s.stopped === "broken" ? RED : undefined);
+    if (s.last.kind === "read") return flight([217, 204], [391, 177]);
+    return ripple(100, 166, 14);
+  },
+  thumb: '<path d="M5 35h34M10 33V11h23v21M10 11l4-6h14l5 6" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="22" cy="17" rx="8" ry="3" fill="currentColor"/><ellipse cx="22" cy="24" rx="8" ry="3" fill="currentColor"/><path d="M25 25h10l6 7H30z" fill="var(--blue)"/>',
+  buttons: (s) => s.stopped
+    ? [press("Start another proof", "restart")]
+    : [press(s.delivered ? "Read the next page" : "Read the first page", "read"), press("Stop reading early", "cancel")],
+  rule: () => `// Cancel at the first fault or when the reader stops early.
+if (early || page === fault) return produced - page; // already past the rollers
+return null; // read another page`,
+});
+
+exports.derivePress = derivePress;
+});
+__define("./apps/stream/infinite-postcard.js", function(exports, __require) {
+const {  sCircle, sText  } = __require("./draw.js");
+const {  BG, INK, INV, MID, RING, SOFT, path, press, reduce, ripple, simulation  } = __require("./apps/simulation.js");
+const {  beyond  } = __require("./apps/stream/stream.js");
+
+const letter = ("Dear whoever waters the basil, I left the window open a finger’s width. " +
+  "The rain knows which side of the sill it belongs on. The cat has a different theory. " +
+  "Please leave the chipped cup where it is. It catches the light at four, " +
+  "and for a minute the room looks as though someone has just put down " +
+  "something they meant to tell you. I thought I would write it here.").split(" ");
+const words = (a, b) => Array.from({ length: b - a }, (_, i) => letter[(a + i) % letter.length]);
+const start = () => ({ delivered: 0, produced: 0, torn: false });
+
+function derivePostcard(events) {
+  return reduce(events, start(), (s, type, e) => {
+    if (type === "restart" && s.torn) { Object.assign(s, start()); return {}; }
+    if (s.torn) return;
+    if (type === "print" && (e.count === 1 || e.count === 6)) {
+      s.delivered += e.count;
+      s.produced = s.delivered + 2 + s.delivered % 3;
+      return {};
+    }
+    if (type === "tear" && s.delivered > 0) { s.torn = true; return {}; }
+  });
+}
+
+const fullStop = (word) => word.replace(/[.,!?;:]$/, "") + ".";
+
+function describe(s) {
+  if (s.torn) {
+    const tail = words(Math.max(0, s.delivered - 3), s.delivered);
+    tail[tail.length - 1] = fullStop(tail.at(-1));
+    const count = beyond(s.produced, s.delivered);
+    return `You made “${tail.join(" ")}” the ending by tearing the paper; the ${count} already composed words are not part of it.`;
+  }
+  if (s.delivered) return `The printer has reached “${words(s.delivered - 1, s.delivered)[0]}” with no ending planned, so you can tear here or let it go on.`;
+  return "The paper is blank because you have not asked the printer for the first words.";
+}
+
+function wrap(input) {
+  const rows = [];
+  for (const word of input) {
+    if (rows.length === 0 || (rows.at(-1) + " " + word).length > 32) rows.push(word);
+    else rows[rows.length - 1] += " " + word;
+  }
+  return rows.slice(-4);
+}
+
+function draw(s) {
+  const visible = words(Math.max(0, s.delivered - 30), s.delivered);
+  if (s.torn) visible[visible.length - 1] = fullStop(visible.at(-1));
+  const rows = wrap(visible);
+  const surplus = s.torn ? words(s.delivered, s.produced).join(" ") : "";
+  const tear = "l-13 5-15-7-13 7-14-6-13 7-16-6-17 5-15-5-13 6-16-4-16 6-16-8-17 5-15-5-13 7-16-6-15 5-15-6-15 8-15-6-16 4";
+  const paper = s.torn
+    ? `M116 132h328v157${tear}z`
+    : "M116 132h328v172q0 54 45 45c-69 19-194 19-326 9q-47-4-47-54z";
+  const fragment = s.torn
+    ? path(`M444 310${tear}v27c102 22 235 24 328 0z`, { fill: SOFT, stroke: RING }) : "";
+  const markup = '<g transform="rotate(-7 280 210)">'
+    + path("M101 132q-25-3-25-29V79q0-24 27-27h331q26 0 35 21l17 45-25 34H97z", { fill: INK })
+    + path("M100 121h340m5-53v36l14 18m14-7-15 19", { stroke: INV, sw: 1.3 })
+    + sCircle(101, 83, 4, { fill: SOFT })
+    + fragment
+    + path(paper, { fill: BG, stroke: INK, sw: 1.5 })
+    + (s.torn ? "" : path("M444 304q1 51 45 45c-16 5-29 8-56 12q-19-7-27-28z", { fill: SOFT, stroke: RING }))
+    + sText(280, 91, "Postcard printer", { size: 19, fill: INV, weight: 550 })
+    + rows.map((row, i) => sText(139, 173 + i * 29, row, { size: 16, anchor: "start" })).join("")
+    + (surplus ? sText(139, 336, surplus, { size: 14, anchor: "start", fill: MID, opacity: .60 }) : "")
+    + (s.delivered ? "" : path("M140 160v18", { stroke: MID })) + "</g>";
+  return { markup, label: `A ribbon of paper ${s.torn ? `torn after “${visible.at(-1)}”, with “${surplus}” faint beyond the edge` : "emerging from a printer"}. ${s.report}` };
+}
+
+exports.default = simulation({
+  example: "stream", slug: "infinite-postcard", title: "The infinite postcard", use: "bend",
+  line: "The printer has no idea which word you are going to leave it on.",
+  derive: derivePostcard, describe, draw,
+  motion(s) {
+    if (s.last.kind === "tear") return { ms: 340, draw(p) {
+      return '<g transform="rotate(-7 280 210)">' + path(`M${116 + 328 * p} 289v8`, { stroke: MID, sw: 2 }) + "</g>";
+    } };
+    if (s.last.kind === "print") return ripple(87, 106, 4);
+  },
+  thumb: '<path d="M13 5h20v19l-4 3-4-3-4 3-4-3-4 3z M13 5q-7 0-7 7h7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17" y1="13" x2="29" y2="13" stroke="currentColor"/><line x1="17" y1="18" x2="25" y2="18" stroke="currentColor"/><polyline points="13,33 21,32 28,35 33,32" fill="none" stroke="var(--blue)" stroke-width="2"/>',
+  buttons(s) {
+    const more = press(s.delivered ? "Print six more words" : "Print six words", "print", false, { count: 6 });
+    const one = press(s.delivered ? "Print one more word" : "Print one word", "print", false, { count: 1 });
+    if (s.torn) return [press("Feed a new roll", "restart")];
+    return s.delivered ? [press("Tear the paper here", "tear"), one, more] : [more, one];
+  },
+  rule: () => `// Tearing cancels the reader; keep what it already received.
+return { ending: words(0, delivered), surplus: words(delivered, produced) };
+// The exhibit puts a full stop on the cut word, not on surplus text.`,
+});
+
+exports.derivePostcard = derivePostcard;
+exports.words = words;
+});
 __define("./draw.js", function(exports, __require) {
 // Shared SVG helpers aligned with Study 06's drawing language (opening.js).
 // Thumbnails use strictly `currentColor` and `var(--blue)`.
@@ -10051,6 +10868,212 @@ exports.RED = RED;
 exports.path = path;
 exports.sessionDisc = sessionDisc;
 exports.seed = seed;
+});
+__define("./apps/simulation.js", function(exports, __require) {
+const {  thumbSvg  } = __require("./draw.js");
+const {  BG, BLUE, INK, INV, MID, RED, RING, SOFT, SUB, mountSession, packet, path, pulse, replay, seed  } = __require("./apps/session/session.js");
+
+exports.BG = BG;
+exports.BLUE = BLUE;
+exports.INK = INK;
+exports.INV = INV;
+exports.MID = MID;
+exports.RED = RED;
+exports.RING = RING;
+exports.SOFT = SOFT;
+exports.SUB = SUB;
+exports.packet = packet;
+exports.path = path;
+exports.pulse = pulse;
+
+const reduce = (events, initial, apply) => replay(events, { ...initial, last: null }, (s, e) => {
+  const result = apply(s, e.type, e);
+  return result ? { kind: e.type, ...result } : null;
+});
+
+const press = (label, type, disabled = false, details = {}) =>
+  ({ label, disabled, event: () => ({ type, ...details }) });
+
+const flight = (from, to, color = BLUE, ms = 360) => ({ ms, draw: (p) => packet(from, to, p, color) });
+const ripple = (x, y, radius, color = MID) => ({ ms: 310, draw: (p) => pulse(x, y, radius, p, color) });
+
+function simulation({ example, slug, title, line, use, derive, describe, buttons, draw, thumb, rule, motion, audio }) {
+  const list = `${example}:${slug}`;
+  function view(events) {
+    const state = derive(events);
+    return { ...state, report: describe(state) };
+  }
+  return {
+    kind: "simulation", list, seed, slug, title, line, use,
+    view, draw, rule,
+    controls(events) {
+      return buttons(view(events)).map((c, i) => ({
+        ...c, primary: i === 0,
+        event: () => ({ id: `${list}/${events.length + 1}`, ...c.event() }),
+      }));
+    },
+    report(events, ui) {
+      return ui?.lastDuplicateId != null
+        ? "That message arrived twice, so its second copy changed nothing."
+        : view(events).report;
+    },
+    thumb: () => thumbSvg(thumb),
+    ...(audio ? {
+      defaultUi: { muted: false },
+      options: (ui) => [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }],
+    } : {}),
+    mount(stage, settings) {
+      const picture = mountSession(stage, settings, view, draw, motion ?? (() => null));
+      const speaker = audio?.(stage.ownerDocument.defaultView);
+      let destroyed = false;
+      let drawn = false;
+      let sounded = null;
+      return {
+        show(events, newest, ui) {
+          if (destroyed) return;
+          if (ui?.lastDuplicateId != null) {
+            if (!drawn) { picture.show(events, null, ui); drawn = true; }
+            return;
+          }
+          picture.show(events, newest, ui);
+          drawn = true;
+          if (!speaker) return;
+          if (!newest || ui?.muted) speaker.silence();
+          if (!events.length) sounded = null;
+          if (ui?.muted || !newest) return;
+          const tail = events.at(-1), e = Array.isArray(newest) ? newest.at(-1) : newest;
+          if (!tail || !e || (e !== tail && (e.id == null || e.id !== tail.id))) return;
+          const state = view(events);
+          if (state.last?.index !== events.length - 1 || (tail.id ?? tail) === sounded) return;
+          sounded = tail.id ?? tail;
+          speaker.play(state);
+        },
+        destroy() {
+          if (destroyed) return;
+          destroyed = true;
+          speaker?.destroy();
+          picture.destroy();
+        },
+      };
+    },
+  };
+}
+
+exports.simulation = simulation;
+exports.reduce = reduce;
+exports.press = press;
+exports.flight = flight;
+exports.ripple = ripple;
+});
+__define("./apps/kv/kv.js", function(exports, __require) {
+// A delivery event advances a particular reader, not a global clock.
+function deliver(copies, reader, published) {
+  return copies.map((copy, i) => i === reader ? published : copy);
+}
+
+exports.deliver = deliver;
+});
+__define("./apps/control/control.js", function(exports, __require) {
+// Delivery is explicit and reader-specific, even when the office published once.
+function receive(copies, reader, version) {
+  return copies.map((old, i) => i === reader ? version : old);
+}
+
+const lagging = (copies, version) => copies.findIndex((copy) => copy !== version);
+
+exports.receive = receive;
+exports.lagging = lagging;
+});
+__define("./apps/control/band-audio.js", function(exports, __require) {
+// Each press auditions two passes of the same four-beat loop. No JS tick.
+const hz = (pitch) => 440 * 2 ** ((pitch - 69) / 12);
+const colors = ["triangle", "sine", "sine", "triangle"];
+
+function scoreNotes(copies, phrase, struck, hasNote) {
+  const out = [];
+  for (let loop = 0; loop < 2; loop++) {
+    for (const [beat, pitch] of phrase.entries()) {
+      for (const [player, version] of copies.entries()) {
+        if (hasNote(version, beat)) out.push({
+          player, beat, pitch, offset: (loop * phrase.length + beat) * .27 + player * .011,
+          peak: beat === struck ? .034 : .017,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+function bandAudio(window, score) {
+  let audio;
+  const notes = new Set();
+  function disconnect(n) {
+    n.osc.onended = null;
+    n.osc.disconnect();
+    n.gain.disconnect();
+    n.pan?.disconnect();
+    notes.delete(n);
+  }
+  function silence() {
+    for (const n of notes) {
+      disconnect(n);
+      n.osc.stop();
+    }
+  }
+  return {
+    play(state) {
+      silence();
+      const Audio = window?.AudioContext || window?.webkitAudioContext;
+      if (!Audio) return;
+      try { audio ??= new Audio(); } catch { return; }
+      if (audio.state === "suspended") audio.resume()?.catch(() => {});
+      const lead = audio.currentTime + .065;
+      for (const { player, pitch, offset, peak } of score(state)) {
+        const osc = audio.createOscillator(), gain = audio.createGain(), pan = audio.createStereoPanner?.();
+        const at = lead + offset;
+        osc.type = colors[player];
+        osc.frequency.setValueAtTime(hz(pitch), at);
+        gain.gain.setValueAtTime(.0001, at);
+        gain.gain.exponentialRampToValueAtTime(peak, at + .016);
+        gain.gain.exponentialRampToValueAtTime(.0001, at + .16);
+        osc.connect(gain);
+        if (pan) {
+          pan.pan.value = [-.65, -.22, .22, .65][player];
+          gain.connect(pan);
+          pan.connect(audio.destination);
+        } else gain.connect(audio.destination);
+        const n = { osc, gain, pan };
+        notes.add(n);
+        osc.onended = () => disconnect(n);
+        osc.start(at);
+        osc.stop(at + .175);
+      }
+    },
+    silence,
+    destroy() {
+      silence();
+      if (audio && audio.state !== "closed") audio.close()?.catch(() => {});
+      audio = null;
+    },
+  };
+}
+
+exports.scoreNotes = scoreNotes;
+exports.bandAudio = bandAudio;
+});
+__define("./apps/meta/meta.js", function(exports, __require) {
+// This models a disposable RpcTarget, not storage or a persistent object name.
+const initHandle = (context) => Object.freeze({ context });
+const callHandle = (handle, payload, method) => handle ? method(handle.context, payload) : null;
+
+exports.initHandle = initHandle;
+exports.callHandle = callHandle;
+});
+__define("./apps/stream/stream.js", function(exports, __require) {
+// Cancellation leaves only the producer's already-completed work in this fixture.
+const beyond = (produced, delivered) => produced - delivered;
+
+exports.beyond = beyond;
 });
 __define("./apps/ws/voices.js", function(exports, __require) {
 // One local speaker. The looping buffer has its own audio clock and needs no JS tick.
