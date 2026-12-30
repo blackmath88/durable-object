@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cover study: three monoliths</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050505;color:#fafafa}
+body{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+#cover{position:relative;height:100svh;min-height:420px;overflow:hidden}
+canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:28px 5%}
+.mark{font:12px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:14px;background:#050505;padding:8px 10px;margin-left:-10px}
+.mark::before{content:"";width:9px;height:20px;background:#fafafa}
+nav{display:flex;gap:4px}
+button{font:12px/1 ui-monospace,Menlo,monospace;color:#fafafa;background:#050505;border:1px solid #555;min-width:44px;height:44px;cursor:pointer;border-radius:0}
+button:hover{border-color:#fafafa}
+button[aria-pressed=true]{background:#fafafa;color:#050505;border-color:#fafafa}
+button:focus-visible{outline:2px solid #fafafa;outline-offset:3px}
+h1{position:absolute;left:5%;bottom:5%;margin:0;font-size:clamp(40px,min(6.6vw,10.4svh),98px);line-height:.95;letter-spacing:-.055em;font-weight:500}
+@media(max-width:680px){header{padding:18px 20px}h1{left:20px;bottom:28px}.mark{gap:10px;font-size:11px}}
+</style>
+</head>
+<body>
+<section id="cover">
+  <canvas id="c" role="img"></canvas>
+  <header><span class="mark">Durable Objects</span>
+    <nav aria-label="Variation"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></nav>
+  </header>
+  <h1>A thing that<br>remembers.</h1>
+</section>
+<script>
+"use strict";
+const canvas = document.getElementById("c"), g = canvas.getContext("2d", { alpha: false });
+const LABEL = {
+  1: "A black monolith before a huge moon, apes gathered on a lit shore",
+  2: "A black monolith seen from below, sun and crescent moon aligned above it, apes at its foot",
+  3: "Apes seen from behind, looking up at a monolith in front of the moon",
+};
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const mix = (a, b, t) => a + (b - a) * t;
+
+// ---- Grain. One threshold for every object, so nothing in the picture has a different texture.
+const BN = 64;
+const blue = (() => { // void-and-cluster blue noise
+  const n = BN * BN, e = new Float32Array(n), used = new Uint8Array(n), out = new Float32Array(n), k = [];
+  for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) k.push([x, y, Math.exp(-(x * x + y * y) / 4.2)]);
+  let s = 9; for (let i = 0; i < n; i++) e[i] = ((s = (s * 16807) % 2147483647) / 2147483647) * 1e-3;
+  for (let r = 0; r < n; r++) {
+    let b = -1, m = 1e9;
+    for (let i = 0; i < n; i++) if (!used[i] && e[i] < m) { m = e[i]; b = i; }
+    used[b] = 1; out[b] = (r + 0.5) / n;
+    const bx = b % BN, by = (b / BN) | 0;
+    for (const [x, y, v] of k) e[((by + y + BN) % BN) * BN + ((bx + x + BN) % BN)] += v;
+  }
+  return out;
+})();
+const hash = (x, y) => { let n = (x | 0) * 374761393 + (y | 0) * 668265263; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const noise = (x, y) => {
+  const i = Math.floor(x), j = Math.floor(y), u = smooth(0, 1, x - i), v = smooth(0, 1, y - j);
+  return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v);
+};
+const fbm = (x, y) => noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3) * 0.15;
+
+let w, h, cell, px, seed, portrait;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// loose = the scattered grain of the landscape, otherwise the even grain of solid things
+const put = (x, y, tone, loose = 0) => {
+  x |= 0; y |= 0;
+  if (x < 0 || y < 0 || x >= w || y >= h) return;
+  const t = blue[(y % BN) * BN + (x % BN)];
+  px[y * w + x] = tone > (loose ? mix(t, rnd(), loose) : t) ? 1 : 0;
+};
+const set = (x, y, v) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < w && y < h) px[y * w + x] = v; };
+
+// ---- Apes. A skeleton of tapered limbs, melted together, furred at the edge and lit from behind.
+// Units: about 100 to a standing animal, feet at y = 0, facing right. [x, y, r, x, y, r]
+const chain = (...p) => p.slice(1).map((q, i) => [...p[i], ...q]);
+function head(x, y, tilt, s = 1) {
+  const c = Math.cos(tilt), n = Math.sin(tilt), at = (a, b, r) => [x + (a * c - b * n) * s, y + (a * n + b * c) * s, r * s];
+  return { k: 3, fur: 0.35, parts: [
+    [...at(-3, -1, 10.2), ...at(2, -2, 9.4)],     // low, long skull
+    [...at(5.5, -5.2, 4), ...at(8.4, -4.2, 3.3)], // brow
+    [...at(7, -1.5, 4.6), ...at(11.4, 3.4, 4.4)], // bridge of the nose
+    [...at(4, 3, 7.6), ...at(11, 5.6, 5.4)],     // muzzle
+    [...at(1, 7, 6), ...at(9, 9, 4.6)],       // jaw
+  ] };
+}
+const POSE = {
+  walk: [
+    { far: 1, k: 4, parts: chain([-32, -42, 12], [-41, -22, 8], [-56, -8, 4.6], [-46, -3, 3.2]) },
+    { far: 1, k: 4, parts: chain([22, -58, 9], [38, -34, 6.6], [47, -9, 4.4], [51, -4, 4.4]) },
+    { k: 9, parts: [...chain([-35, -43, 13.5], [-12, -51, 16], [15, -62, 17]), ...chain([15, -64, 14], [33, -74, 9])] },
+    head(41, -78, 0.12),
+    { k: 5, parts: chain([-34, -40, 13.5], [-20, -23, 8.6], [-32, -7, 5], [-20, -3, 3.4]) },
+    { k: 5, parts: chain([14, -62, 12], [20, -34, 7.6], [19, -9, 5], [24, -4, 4.8]) },
+  ],
+  sit: [
+    { far: 1, k: 4, parts: chain([-6, -13, 11], [25, -31, 7.6], [31, -7, 4.6], [41, -3, 3.2]) },
+    { k: 9, parts: [...chain([-17, -15, 15], [-14, -36, 17], [-3, -54, 14.5]), ...chain([-1, -56, 12], [7, -66, 9])] },
+    head(12, -72, 0.16),
+    { k: 5, parts: chain([-13, -13, 13], [16, -33, 8.8], [19, -7, 5], [31, -3, 3.5]) },
+    { k: 4.5, parts: chain([-4, -53, 10.5], [8, -34, 6.8], [31, -36, 4.6], [38, -29, 3.4]) },
+  ],
+  gaze: [ // squatting on its knuckles, face lifted
+    { far: 1, k: 4, parts: chain([2, -52, 9], [24, -30, 6.4], [30, -8, 4.4], [35, -4, 4]) },
+    { k: 9, parts: [...chain([-21, -18, 15], [-17, -40, 17], [-4, -60, 15.5]), ...chain([-3, -62, 12], [4, -74, 9])] },
+    head(8, -82, -0.5),
+    { k: 5, parts: chain([-19, -17, 13.5], [8, -30, 8.8], [3, -7, 5], [15, -3, 3.5]) },
+    { k: 5, parts: chain([-6, -58, 11.5], [6, -32, 7.2], [19, -9, 4.8], [25, -4, 4.6]) },
+  ],
+  reach: [ // half upright, one hand out to the stone
+    { far: 1, k: 4, parts: chain([-10, -40, 11], [5, -24, 7.6], [-5, -7, 4.6], [6, -3, 3.3]) },
+    { far: 1, k: 4, parts: chain([10, -70, 9], [22, -48, 6], [35, -31, 4], [41, -28, 3]) },
+    { k: 9, parts: [...chain([-15, -42, 13.5], [-8, -58, 15.5], [5, -75, 15]), ...chain([6, -77, 11], [16, -86, 8.6])] },
+    head(22, -93, -0.34),
+    { k: 5, parts: chain([-15, -40, 13], [-5, -23, 8.6], [-24, -7, 5], [-12, -3, 3.5]) },
+    { k: 4, parts: [...chain([5, -76, 11], [29, -78, 6.8], [54, -95, 4.2], [61, -100, 3.2]), ...chain([59, -99, 2], [68, -103, 1.3]), ...chain([59, -98, 2], [68, -98, 1.3])] },
+  ],
+  back: [ // seen from behind
+    { k: 10, parts: [...chain([0, -18, 26], [0, -42, 25], [0, -56, 17]), ...chain([-21, -50, 14], [0, -58, 12], [21, -50, 14])] },
+    { k: 5, parts: chain([-22, -51, 12.5], [-34, -29, 8.4], [-27, -6, 5.6]) },
+    { k: 5, parts: chain([22, -51, 12.5], [34, -29, 8.4], [27, -6, 5.6]) },
+    { k: 2, fur: 0.45, dim: 0.45, parts: [[0, -83, 11, 0, -76, 12.6], [-13.6, -76, 3.3, -14, -74, 2.9], [13.6, -76, 3.3, 14, -74, 2.9], [0, -70, 13, 0, -60, 17]] },
+  ],
+};
+
+POSE.watch = POSE.gaze.map((l) => (l.fur ? head(7, -79, -0.08, 1.06) : l)); // the same animal, looking straight ahead
+
+function field(parts, k, x, y) {
+  let d = 1e3;
+  for (const [ax, ay, ar, bx, by, br] of parts) {
+    const ux = bx - ax, uy = by - ay, t = clamp(((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1));
+    const e = Math.hypot(x - ax - ux * t, y - ay - uy * t) - mix(ar, br, t), m = clamp(0.5 + (0.5 * (d - e)) / k);
+    d = mix(d, e, m) - k * m * (1 - m);
+  }
+  return d;
+}
+// Light caught in the air behind an animal. Drawn before the slab, so it never spills onto the stone.
+function aura(x, y, size, dir, pose, strength) {
+  const u = 100 / size, R = Math.ceil(size * 0.95), T = Math.ceil(size * 1.3);
+  for (let j = -T; j <= 0; j++) for (let i = -R; i <= R; i++) {
+    let d = 1e3;
+    for (const l of POSE[pose]) d = Math.min(d, field(l.parts, l.k, i * dir * u, j * u));
+    if (d < 26 && rnd() < strength * Math.pow(1 - Math.max(0, d) / 26, 1.5)) set(x + i, y + j, 1);
+  }
+}
+function ape(x, y, size, dir, pose, light, rim = 1, id = 0) {
+  const u = 100 / size, R = Math.ceil(size * 0.95), T = Math.ceil(size * 1.3);
+  for (const layer of POSE[pose]) {
+    const root = layer.k > 8 || layer.fur ? null : layer.parts[0];
+    const amp = 1.5 * (layer.fur ?? 1);
+    const f = (X, Y) => field(layer.parts, layer.k, X, Y) + (noise(X * 0.42 + id * 31, Y * 0.3) - 0.5) * amp * 2 + (noise(X * 1.1, Y * 0.8 + id * 17) - 0.5) * amp;
+    for (let j = -T; j <= 1; j++) for (let i = -R; i <= R; i++) {
+      const X = i * dir * u, Y = j * u, d = f(X, Y);
+      if (d > 0) continue;
+      if (-d / u > 2.6 + size * 0.055) { set(x + i, y + j, 0); continue; }
+      const nx = (field(layer.parts, layer.k, X + 1, Y) - field(layer.parts, layer.k, X - 1, Y)) * dir, ny = field(layer.parts, layer.k, X, Y + 1) - field(layer.parts, layer.k, X, Y - 1);
+      const len = Math.hypot(nx, ny) || 1, lx = light[0] - x - i, ly = light[1] - y - j, ll = Math.hypot(lx, ly) || 1;
+      let facing = clamp((nx * lx + ny * ly) / len / ll);
+      if (layer.fur) facing *= smooth(0.25, -0.35, ny / len); // brow and muzzle catch light from above only
+      // The outermost cell stays black, so the outline holds in front of bright mist.
+      const deep = -d / u; // in cells
+      const band = smooth(0.7, 1.7, deep) * (1 - smooth(1.6, 2.6 + size * 0.055, deep));
+      const hair = 0.7 + 0.5 * noise((X + Y * 0.45) * 0.85, (Y - X * 0.3) * 0.2);
+      put(x + i, y + j, rim * (layer.far ? 0.25 : layer.dim ?? 1.05) * (root ? smooth(root[2] * 0.5, root[2] * 1.7, Math.hypot(X - root[0], Y - root[1])) : 1) * band * Math.pow(facing, 1.35) * hair * smooth(0, -14, Y));
+    }
+  }
+}
+
+// ---- Shared scenery
+const stars = (bottom, density = 345) => {
+  for (let i = 0; i < (w * h) / density; i++) {
+    const x = rnd() * w, y = rnd() * bottom;
+    if (y < 60 / cell + 6) { if (x < w * 0.36 || x > w * 0.7) continue; }
+    set(x, y, 1);
+    if (i % 47 === 0) { set(x - 1, y, 1); set(x + 1, y, 1); set(x, y - 1, 1); set(x, y + 1, 1); }
+  }
+};
+function moon(cx, cy, r, fade = 0.42) {
+  for (let y = -Math.ceil(r); y <= r; y++) for (let x = -Math.ceil(r); x <= r; x++) {
+    if (x * x + y * y > r * r) continue;
+    const sea = smooth(0.5, 0.68, fbm(x / r * 2.1 + 7, y / r * 2.1 + 3)) * 0.2;
+    put(cx + x, cy + y, 1.12 - fade * (y / r + 0.5) - sea, 0.25);
+  }
+}
+function ridges(sea, rise, deep = 1) {
+  for (let z = 0; z < 4; z++) {
+    let n = 0;
+    for (let x = 0; x < w; x++) {
+      const u = x / w, D = Math.abs(u - 0.5) * 2;
+      n = n * 0.86 + rnd() * 2.4 - 1.2;
+      const top = sea - rise * (0.205 - 0.065 * z + (0.15 + 0.052 * z) * D * D + 0.047 * Math.sin(17 * u + 2 * z) + 0.029 * Math.sin(34 * u + z) + 0.014 * Math.sin(77 * u)) * deep + n;
+      for (let y = Math.floor(top); y < sea; y++) {
+        const f = 0.48 + 0.28 * Math.sin(x * 0.2 + y * 0.27 + z) + 0.19 * Math.sin(x * 0.08 + y * 0.12);
+        put(x, y, (0.91 - z * 0.22) * f * Math.exp((-(y - top) / rise) * 10), 0.85);
+      }
+    }
+  }
+}
+// A slab with true verticals. Edges are cut on whole cells, so they stay ruler straight.
+function slab({ x, base, W, H, side = 0, taper = 0, glow = 0.16 }) {
+  const c = x, y1 = Math.round(base);
+  for (let i = -Math.ceil(W / 2) - 1; i <= W / 2 + Math.abs(side) + 1; i++) for (let j = 0; j <= H + 2; j++) {
+    const q = j / H, half = (W / 2) * (1 - taper * q);
+    const l = Math.round(c - half), r = Math.round(c + half), X = Math.round(c) + i, Y = y1 - j;
+    if (X >= l && X < r) {
+      const t = (X - l) / (r - l);
+      if (j > H) continue;
+      // black glass: only the lit ground shows, faintly, at the foot
+      put(X, Y, glow * Math.pow(clamp(1 - q / 0.2), 2.2));
+    } else if (side && X >= r && X < r + side) {
+      const t = (X - r) / side;
+      if (j > H) continue;
+      put(X, Y, X === r ? 0.95 - 0.5 * (1 - q) : (0.1 + 0.36 * Math.pow(q, 1.4)) * (1 - 0.45 * t) + 0.1 * Math.pow(1 - q, 4));
+    }
+  }
+}
+
+// The same slab in two-point perspective, seen from an ape's eye height. The corner between the
+// faces is nearest, so every level edge falls away from it: down at the top, up at the foot.
+function monolith(corner, base, H, W, side) {
+  const eye = H * 0.17, y1 = Math.round(base);
+  const far = [0.945, 0.95]; // how much smaller the slab stands at the far end of front and side
+  for (let i = -W; i < side; i++) {
+    const front = i < 0, t = front ? -i / W : (i + 1) / side;
+    const k = 1 / (1 + t * (1 / far[front ? 0 : 1] - 1)); // true perspective, not a straight blend
+    const top = y1 - eye - (H - eye) * k, foot = y1 - eye + eye * k;
+    for (let y = Math.floor(top); y < foot; y++) {
+      const q = clamp((foot - y) / (foot - top)); // 0 at the foot, 1 at the top
+      let tone;
+      if (front) {
+        // Black glass. The lit shore shows at the foot, strongest near the corner.
+        tone = 0.2 * Math.pow(clamp(1 - q / 0.2), 2.2) * (1 - 0.55 * t);
+        if (i === -1) tone = 0;
+      } else if (i === 0) tone = 1; // the polished corner catches the moon
+      else {
+        // Light falls off around the corner and towards the ground, then the shore lifts it again.
+        tone = mix(0.6, 0.13, Math.pow(t, 0.75)) * mix(0.5, 1, smooth(0, 0.85, q)) + 0.24 * Math.pow(1 - q, 7);
+      }
+      put(corner + i, y, y < top ? 0 : tone);
+    }
+  }
+}
+
+let flecks = [], glints = [], solid = [], base = null, wave = null;
+function water(sea, from, mirror, shadows, reach = 1) {
+  glints = [];
+  for (let j = Math.ceil(from); j < h - sea; j += 1 + Math.floor((j / (h - sea)) * 2.4)) {
+    const f = j / (h - sea);
+    for (let n = 0; n < w / 6; n++) {
+      const u = rnd() * w, spread = Math.abs(u - mirror.x) / (w * (0.5 - 0.22 * f) * reach);
+      const dark = shadows.some(([s, half, len]) => j < len && Math.abs(u - s) < half * (1 - (j / len) * 0.6));
+      glints.push([u, sea + j, f, 1 + Math.floor(rnd() * (1.6 + f * 4)), rnd() * 6.283, 2 + Math.floor(rnd() * 4), (dark ? 0.86 : -0.1) + f * 0.75 + spread * spread * 0.7]);
+    }
+  }
+  wave = mirror;
+}
+
+// ---- 1 · The Shallows, redrawn
+function shallows() {
+  const sea = Math.floor(h * (portrait ? 0.7 : 0.66)), mx = Math.round(w / 2);
+  const H = Math.round(portrait ? Math.min(h * 0.36, w * 0.68) : Math.min(h * 0.47, w * 0.7)), W = Math.round(H * 0.34), side = Math.max(6, Math.round(W * 0.26)), corner = mx + Math.round((W - side) / 2);
+  const r = portrait ? Math.min(w * 0.43, h * 0.27) : Math.min(w * 0.34, h * 0.325), cx = mx - r * 0.2, cy = sea - r * (portrait ? 0.9 : 0.78);
+  stars(sea); moon(cx, cy, r); ridges(sea, Math.min(h, w * (portrait ? 0.95 : 0.6)));
+  for (let y = sea; y < h; y++) for (let x = 0; x < w; x++) set(x, y, 0);
+  const bank = portrait ? w * 0.47 : Math.min(w * 0.45, H * 1.6);
+  for (let x = 0; x < w; x++) { // mist, then the lit bank
+    const u = Math.abs(x - mx) / bank, edge = clamp((1.12 - u) * 4), m = H * 0.46;
+    for (let j = 0; j < m; j++) if (rnd() < Math.pow(1 - j / m, 0.8) * edge * 0.74) set(x, sea - j, 1);
+    const top = sea - H * 0.045 + Math.sin(x * 0.09) * 1.4 + rnd() * 1.8, end = sea + H * (0.105 + 0.011 * Math.cos(x * 0.06) - 0.1 * Math.pow(u * 0.9, 9));
+    for (let y = Math.floor(sea); y < sea + H * 0.13; y++) set(x, y, 0);
+    for (let y = top; y < end; y++) put(x, y, 0.98 * Math.pow(1 - (y - top) / Math.max(1, end - top), 0.5), 0.7);
+  }
+  const foot = sea + H * 0.022;
+  const light = [cx, cy - r * 0.35];
+  const group = portrait
+    ? [[-0.94, 0.02, 0.2, "sit"], [-0.61, 0.03, 0.33, "gaze"], [0.585, 0.03, 0.33, "reach"], [0.96, 0.035, 0.21, "sit"]]
+    : [[-0.95, 0.034, 0.31, "walk"], [-0.63, 0.022, 0.24, "sit"], [-0.51, 0.04, 0.17, "sit"], [-0.28, 0.03, 0.29, "gaze"], [0.302, 0.028, 0.31, "reach"], [0.62, 0.036, 0.25, "sit"], [0.96, 0.028, 0.29, "walk"]];
+  const shadows = [];
+  const shape = ([a, b, k, p]) => {
+    const s = k * H * (portrait ? 1 : 1.16);
+    // whoever reaches out touches the stone, at every width
+    const x = p === "reach" ? corner + side + s * 0.68 : mx + a * bank;
+    return [Math.round(x), Math.round(sea + b * H), s, a < 0 ? 1 : -1, p];
+  };
+  group.forEach((o) => aura(...shape(o), 0.8));
+  // The moon stands behind it, so its shadow comes towards us across the shore.
+  for (let j = -Math.ceil(H * 0.02); j < H * 0.12; j++) for (let i = -W - j * 0.5; i < side + j * 0.35; i++)
+    if (rnd() < 0.96 - 0.75 * clamp(j / (H * 0.12))) set(corner + i, foot - H * 0.004 + j, 0);
+  monolith(corner, foot, H, W, side);
+  group.forEach((o, i) => {
+    const [x, y, s, dir, p] = shape(o);
+    for (let q = -s * 0.42; q < s * 0.42; q++) for (let j = 0; j < 2 + s * 0.03; j++) if (rnd() < 0.8 - Math.abs(q / s) * 1.4) set(x + q, y + j, 0);
+    ape(x, y, s, dir, p, light, 1, i);
+    shadows.push([x, s * 0.4, H * 0.2]);
+  });
+  water(sea, H * 0.11, { x: mx, half: (W + side) * 0.5 }, shadows);
+  solid = [[corner - W * 1.12, corner + side * 1.5]];
+}
+
+// ---- 2 · The alignment: from the ground, looking up
+function alignment() {
+  const ground = Math.floor(h * (portrait ? 0.7 : 0.68)), mx = Math.round(w / 2);
+  const H = Math.round(portrait ? h * 0.42 : h * 0.44), W = Math.round(portrait ? Math.min(w * 0.44, H * 0.5) : H * 0.56), taper = 0.34;
+  const top = ground - H, tw = W * (1 - taper), r = tw * 0.36, sy = top - r * 0.1;
+  stars(ground * 0.9, 420);
+  // light fans out from the edge of the stone
+  for (let y = 0; y < ground + 2; y++) for (let x = 0; x < w; x++) {
+    const dx = x - mx, dy = y - sy, d = Math.hypot(dx, dy) / H, a = Math.atan2(dy, dx);
+    const ray = 0.72 + 0.5 * noise(a * 9 + 40, 2.5) * noise(a * 23 + 90, 7.5) * 2;
+    const horizon = Math.exp(-Math.pow((ground - y) / (H * 0.36), 1.6)) * 1.25 * Math.exp(-Math.pow(dx / (w * 0.36), 2));
+    const t = 0.95 * Math.exp(-d * 2.9) * ray + horizon;
+    if (t > 0.012) { const p = px[y * w + x]; put(x, y, t, 0.35); if (p && t < 0.3) set(x, y, 1); }
+  }
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j < r * r) set(mx + i, sy + j, 1);
+  // thin crescent, open to the sky
+  const cr = r * 0.62, cy = Math.max(cr + 6, top - r * (portrait ? 3.1 : 2.55));
+  for (let j = -cr; j <= cr; j++) for (let i = -cr; i <= cr; i++) if (i * i + j * j < cr * cr && Math.hypot(i, j + cr * 0.34) > cr * 0.98) set(mx + i, cy + j, 1);
+  // stone plain
+  const rock = (x, y, rw, rh, s) => {
+    for (let i = -rw; i <= rw; i++) {
+      const t = rh * Math.pow(1 - Math.pow(Math.abs(i / rw), 2.4), 0.6) * (0.8 + 0.35 * noise(i / rw * 3 + s, s));
+      for (let j = 0; j < t; j++) put(x + i, y - j, j > t - 1.5 ? 0.1 : 0.62 * Math.pow(j / t, 5) * (0.3 + noise(i * 0.3 + s, j * 0.3)), 0.4);
+    }
+  };
+  for (let y = ground; y < h; y++) for (let x = 0; x < w; x++) {
+    const q = (y - ground) / (h - ground), dx = Math.abs(x - mx) / (w * 0.5);
+    const grit = fbm(x * 0.05 / (0.3 + q), y * 0.2);
+    put(x, y, 0.95 * Math.exp(-q * 6.5) * Math.exp(-dx * dx * 2.4) * (0.35 + grit), 0.75);
+  }
+  for (const [a, b, c, d] of [[-0.86, 0.05, 0.2, 0.17], [-0.7, 0.03, 0.09, 0.07], [0.8, 0.045, 0.23, 0.15], [0.63, 0.03, 0.08, 0.06], [1.02, 0.06, 0.16, 0.24], [-1.04, 0.06, 0.16, 0.22]])
+    rock(mx + a * w * 0.5, ground + b * H, c * H, d * H, a * 9 + 20);
+  const light = [mx, sy + H * 0.25], unit = portrait ? Math.min(H, w * 0.95) : H;
+  const group = portrait
+    ? [[-0.37, 0.05, 0.27, "gaze"], [0.38, 0.05, 0.29, "reach"]]
+    : [[-1.08, 0.05, 0.31, "walk"], [-0.7, 0.045, 0.26, "sit"], [-0.485, 0.05, 0.35, "reach"], [0.43, 0.05, 0.31, "gaze"], [0.7, 0.05, 0.24, "sit"], [1.02, 0.06, 0.3, "walk"]];
+  const shape = ([a, b, k, p]) => [Math.round(mx + a * unit), Math.round(ground + b * H), k * unit, a < 0 ? 1 : -1, p];
+  group.forEach((o) => aura(...shape(o), 0.85));
+  slab({ x: mx, base: ground + H * 0.035, W, H: H * 1.035, taper, glow: 0.3 });
+  const foot = ground + H * 0.035;
+  for (let j = 0; j < H * 0.3; j++) for (let i = -W; i < W; i++) if (Math.abs(i) < W * (0.5 + j / H * 0.5) && rnd() < 1 - j / (H * 0.3)) set(mx + i, foot + j, 0);
+  group.forEach((o, i) => ape(...shape(o), light, 1, i));
+  glints = []; wave = null; solid = [[mx - W * 0.6, mx + W * 0.6]];
+}
+
+// ---- 3 · The gathering: we stand among them
+function gathering() {
+  const ground = Math.floor(h * (portrait ? 0.62 : 0.66)), mx = Math.round(w * (portrait ? 0.54 : 0.6));
+  const H = Math.round(portrait ? h * 0.42 : h * 0.55), W = Math.round(H * 0.36), side = Math.max(4, Math.round(W * 0.14));
+  const r = portrait ? w * 0.47 : h * 0.4, cx = mx + (portrait ? 0 : r * 0.12), cy = ground - H * 0.62;
+  stars(ground, 300);
+  for (let y = 0; y < ground; y++) for (let x = 0; x < w; x++) { // halo
+    const d = Math.hypot(x - cx, y - cy) / r;
+    if (d > 1 && d < 2.4) { const t = 0.3 * Math.exp(-(d - 1) * 4.2) + 0.1 * Math.exp(-Math.pow((d - 1.42) / 0.035, 2)); if (t > 0.02 && !px[y * w + x]) put(x, y, t, 0.5); }
+  }
+  moon(cx, cy, r, 0.3); ridges(ground, Math.min(h, w * 0.7), 0.55);
+  for (let x = 0; x < w; x++) { // mist lies on the plain
+    const e = Math.exp(-Math.pow((x - mx) / (w * 0.46), 2)), m = H * 0.3 * (0.75 + 0.5 * noise(x * 0.02, 3));
+    for (let j = 0; j < m; j++) if (rnd() < Math.pow(1 - j / m, 0.75) * e * 0.95) set(x, ground - j, 1);
+    for (let y = ground; y < h; y++) put(x, y, e * 1.02 * Math.exp(-Math.pow((y - ground) / (h * 0.085), 1.5)), 0.7);
+  }
+  const far = portrait ? [] : [[-0.7, 0.16, "walk", 1], [-0.27, 0.155, "reach", 1], [0.33, 0.14, "gaze", -1], [0.52, 0.12, "sit", -1]];
+  const unit = portrait ? w : H;
+  const back = far.map(([a, k, p, dir]) => [Math.round(mx + a * unit), Math.round(ground + H * 0.035), k * H, dir, p]);
+  const front = (portrait
+    ? [[0.15, 0.77, 0.19, "watch", 1], [0.87, 0.77, 0.17, "sit", -1], [0.52, 0.8, 0.13, "back", 1]]
+    : [[0.1, 0.8, 0.25, "sit", 1], [0.27, 0.84, 0.31, "watch", 1], [0.44, 0.83, 0.2, "back", 1], [0.76, 0.84, 0.24, "back", 1], [0.915, 0.85, 0.35, "watch", -1]]
+  ).map(([a, b, k, p, dir]) => [Math.round(w * a), Math.round(h * b), k * h, dir, p]);
+  front.forEach((o) => aura(...o, 0.5)); back.forEach((o) => aura(...o, 0.9));
+  slab({ x: mx - side / 2, base: ground + H * 0.02, W, H, side, glow: 0.2 });
+  for (let j = 0; j < H * 0.16; j++) for (let i = -W * 0.7; i < W * 0.7; i++) if (Math.abs(i) < W * (0.5 + j / H * 0.7) && rnd() < 1.1 - j / (H * 0.16)) set(mx + i, ground + H * 0.02 + j, 0);
+  back.forEach((o, i) => ape(...o, [cx, cy], 0.8, i + 20));
+  front.forEach((o, i) => ape(...o, [cx, cy], 1.2, i + 40));
+  // they rise out of the dark ground
+  for (let x = 0; x < w; x++) for (let y = Math.floor(h * 0.7); y < h; y++) if (rnd() < smooth(h * (portrait ? 0.72 : 0.755), h * (portrait ? 0.78 : 0.84), y)) set(x, y, 0);
+  glints = []; wave = null; solid = [[mx - W * 0.7, mx + W * 0.8]];
+}
+
+// ---- Stage
+let current = 1, time = 0, prev = 0;
+function build() {
+  const cw = innerWidth, ch = Math.max(420, innerHeight), dpr = devicePixelRatio || 1;
+  portrait = cw < 680 || cw / ch < 0.82;
+  const want = portrait ? 1.5 : clamp(Math.min(cw / 940, ch / 560), 1.25, 3);
+  cell = Math.max(1, Math.round(want * dpr)) / dpr; // whole device pixels, so every grain is square
+  w = canvas.width = Math.ceil(cw / cell); h = canvas.height = Math.ceil(ch / cell);
+  canvas.style.width = w * cell + "px"; canvas.style.height = h * cell + "px";
+  px = new Uint8Array(w * h); seed = 71;
+  [, shallows, alignment, gathering][current]();
+  flecks = Array.from({ length: 60 }, () => [rnd() * w, rnd() * h, rnd() * 5, rnd() * 3.2 + 0.9]);
+  base = g.createImageData(w, h);
+  const d = new Uint32Array(base.data.buffer);
+  for (let i = 0; i < d.length; i++) d[i] = px[i] ? 0xfffafafa : 0xff050505;
+  canvas.setAttribute("aria-label", LABEL[current]);
+  draw();
+}
+function draw() {
+  g.putImageData(base, 0, 0); g.fillStyle = "#fafafa";
+  const turn = (time / 24) * 6.28319;
+  for (const [u, y, f, len, phase, speed, limit] of glints) {
+    if (Math.sin(phase + turn * speed) < limit) continue;
+    const x = u + Math.sin(turn * 3 + y * 0.35) * (1 + f * 5);
+    if (Math.abs(x - wave.x) > wave.half + Math.sin(turn * 4 + y * 0.8) * (1 + f * 3)) g.fillRect(x | 0, y | 0, len, 1);
+  }
+  for (const [u, v, p, s] of flecks) {
+    const x = u + Math.sin(time * 0.22 + p) * 2.5, y = (v + h - ((time * s) % h)) % h;
+    if (solid.some(([a, b]) => x > a && x < b) || y < h * 0.14 || y > h * 0.94) continue;
+    if (Math.sin(p * 17 + time * 0.55) > 0.22) g.fillRect(x | 0, y | 0, p > 4.55 ? 2 : 1, 1);
+  }
+}
+function pick(v) {
+  current = LABEL[v] ? +v : 1;
+  document.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v == current)));
+  history.replaceState(null, "", "#" + current);
+  build();
+}
+document.querySelector("nav").addEventListener("click", (e) => e.target.dataset.v && pick(e.target.dataset.v));
+addEventListener("keydown", (e) => {
+  if (LABEL[e.key]) pick(e.key);
+  if (e.key === "ArrowRight") pick(current % 3 + 1);
+  if (e.key === "ArrowLeft") pick((current + 1) % 3 + 1);
+});
+addEventListener("hashchange", () => location.hash.slice(1) != current && pick(location.hash.slice(1)));
+let wait; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(build, 80); });
+(function tick(now) {
+  if (base && now - prev > 40 && !calm.matches) { time += Math.min(now - prev, 65) / 1000; prev = now; draw(); }
+  requestAnimationFrame(tick);
+})(0);
+pick(location.hash.slice(1) || 1);
+</script>
+</body>
+</html>

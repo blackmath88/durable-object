@@ -177,23 +177,23 @@ code, .mono {
 }
 
 .shallows-figure {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
 .shallows-canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 0;
+  top: 0;
   display: block;
-  image-rendering: pixelated;
   image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
 
 .shallows-bar {
-  margin: 1.8vh 5vw 4.2vh;
+  position: relative;
+  margin: auto 5vw 4.2vh;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -217,6 +217,7 @@ code, .mono {
   min-width: 44px;
   min-height: 44px;
   border: 1px solid rgba(250, 250, 250, 0.55);
+  background: var(--cover-bg);
   border-radius: 50%;
   text-decoration: none;
   color: var(--cover-ink);
@@ -520,7 +521,7 @@ code, .mono {
   }
 
   .shallows-bar {
-    margin: 1.5vh 5vw 3.5vh;
+    margin: auto 5vw 3.5vh;
   }
 
   .shallows-title {
@@ -548,7 +549,7 @@ code, .mono {
   }
 
   .shallows-bar {
-    margin: 1vh 5vw 2.2vh;
+    margin: auto 5vw 2.2vh;
   }
 
   .shallows-title {
