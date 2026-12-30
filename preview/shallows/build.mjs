@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds preview/shallows/dist/ as a self-contained static folder.
-// Derives the catalogue section from design/catalogue/index.html and fails loudly
-// if that upstream file no longer matches what this build expects.
+// Derives the catalogue section from src/catalogue.html, a corrected copy of
+// design/catalogue/index.html, and fails loudly if that file no longer matches what this build expects.
 
 import { readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
-const catalogueSourcePath = path.join(repoRoot, "design/catalogue/index.html");
 const srcDir = path.join(__dirname, "src");
+const catalogueSourcePath = path.join(srcDir, "catalogue.html");
 const distDir = path.join(__dirname, "dist");
 
 const EXPECTED_IDS = [
@@ -99,7 +99,7 @@ function scopeCatalogueCss(rawCss) {
   // Ensure dialog z-index sits cleanly above page content
   css = css.replace("z-index:2}", "z-index:100}");
 
-  return `/* Derived from design/catalogue/index.html — scoped for The Shallows */\n${css.trim()}\n`;
+  return `/* Derived from src/catalogue.html — scoped for The Shallows */\n${css.trim()}\n`;
 }
 
 function deriveCatalogueHtml(sourceHtml) {
@@ -192,21 +192,11 @@ function deriveCatalogueJs(rawScript) {
     "const $=i=>document.getElementById(i);let calm=matchMedia('(prefers-reduced-motion:reduce)').matches;const ",
   );
 
-  // In reduced motion, timers resolve immediately so static final states render with zero RAF loop
-  enginePart = enginePart.replace(
-    "wait:ms=>fast.on?Promise.resolve():P(r=>at(ms,r)),",
-    "wait:ms=>(fast.on||calm)?Promise.resolve():P(r=>at(ms,r)),",
-  );
   // Ensure put() initializes n.f so awake circles always have crisp white text before first tick
   enginePart = enginePart.replace(
     "if(calm)Object.assign(n,{x:g.x,y:g.y,r:g.r,a:1})",
     "if(calm)Object.assign(n,{x:g.x,y:g.y,r:g.r,a:1,f:(g.st||'awake')==='awake'?1:0})",
   );
-
-  // Next starts on an empty stage instead of fading the previous example out behind new text
-  const stopDecl = "stop(){tok++;M=[];T=[]}";
-  assertIncludes(enginePart, stopDecl, "Stage stop function");
-  enginePart = enginePart.replace(stopDecl, "stop(){tok++;M=[];T=[];N={};L=[];cam=null}");
 
   // Remove the leading `{` from the block wrapper — we will wrap in an IIFE
   enginePart = enginePart.replace(/^\s*\{/, "");
@@ -230,11 +220,17 @@ $('cat-grid').innerHTML = Object.entries(GR).map(([g, [t, p]]) =>
 // Still pictures: run the last step to its end at once, without showing movement.
 async function settle(s, id, i = SC[id].beats.length - 1) {
   s.play(id, i, false);
-  for (let k = 0; k < 400; k++) {
+  const run = s.P;
+  while (s.P === run && s.seeking) await null;
+  for (let k = 0; k < 400 && s.P === run && run.end === undefined; k++) {
     s.tick(50);
     for (let j = 0; j < 8; j++) await null;
   }
-  s.draw();
+  if (s.P === run) {
+    // Let final link fades and other easing settle as well.
+    for (let k = 0; k < 32; k++) s.tick(50);
+    s.draw();
+  }
 }
 
 const io = new IntersectionObserver(es => es.forEach(e => {
@@ -413,7 +409,7 @@ window.__shallowsCatalogue = {
 `;
 
   // Also ensure .sec h3 matches the original .sec h2 styling
-  return `/* Derived from design/catalogue/index.html */\n(() => {\n${enginePart}\n${scopedIntegration}\n})();\n`;
+  return `/* Derived from src/catalogue.html */\n(() => {\n${enginePart}\n${scopedIntegration}\n})();\n`;
 }
 
 async function build() {

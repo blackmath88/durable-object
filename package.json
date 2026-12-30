@@ -9,7 +9,9 @@
     "test:story": "node tests/story.js",
     "test:learn": "node tests/learn.js",
     "build:shallows": "node preview/shallows/build.mjs",
-    "test:shallows": "node preview/shallows/build.mjs && node tests/shallows.js"
+    "test:shallows": "node preview/shallows/build.mjs && node tests/shallows.js",
+    "test:parity": "node tests/parity.js . --controls",
+    "test:drift": "node tests/drift.js"
   },
   "devDependencies": {
     "miniflare": "4.20260730.0",
