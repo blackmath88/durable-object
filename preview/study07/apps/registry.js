@@ -1,15 +1,23 @@
 // Registry of applications for all 19 catalogue examples.
-// Counter has 4 complete local simulations.
-// The other 18 examples use their two texts from ideas.js as Concept rows without artwork.
+// Local simulations are listed below. Every other example uses their two texts from ideas.js as Concept rows without artwork.
 
 import ideas from "../ideas.js";
 import nightclub from "./counter/nightclub.js";
 import turntable from "./counter/turntable.js";
 import gpuHour from "./counter/gpu-hour.js";
 import camera from "./counter/camera.js";
+import nightBus from "./ws/night-bus.js";
+import patchCables from "./ws/patch-cables.js";
+import sleepingCity from "./hib/sleeping-city.js";
+import saveFile from "./hib/save-file.js";
+import workshop from "./session/workshop.js";
+import relayCamera from "./session/relay-camera.js";
 
 const SIMULATIONS = {
   counter: [nightclub, turntable, gpuHour, camera],
+  ws: [nightBus, patchCables],
+  hib: [sleepingCity, saveFile],
+  session: [workshop, relayCamera],
 };
 
 function firstSentence(text) {

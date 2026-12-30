@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs'
 import { JSDOM, VirtualConsole } from 'jsdom'
 
 const page = readFileSync(new URL('./dist/Durable-Objects-07-Gallery.html', import.meta.url), 'utf8')
-const settle = () => new Promise((r) => setTimeout(r, 12))
+// Turns, not milliseconds: Back needs a few turns of the event loop, however busy the machine is.
+const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 1)) }
 
 export function open(hash, { calm = false } = {}) {
   const errors = [], requests = []
@@ -151,6 +152,20 @@ it('"Show fewer" with its own row open leads to a control that still exists', '#
   await p.click(p.$('.gallery-more')); await p.click(p.row('camera')); await p.click(p.$('.gallery-more')); await settle()
   assert.equal(p.w.location.hash, '#counter'); assert.equal(p.all('.gallery-row').length, 2)
   assert.equal(p.w.document.activeElement, p.$('.gallery-more'))
+})
+it('a receipt that is sent again gets an answer and adds nothing', '#session/workshop', async (p) => {
+  await p.click(p.button('Let it work on')); const before = p.$('[data-study-status]').textContent
+  await p.click(p.button('Send the last receipt again'))
+  assert.notEqual(p.$('[data-study-status]').textContent, before)
+  assert.equal(p.w.__studyGallery.getStore().get('session:job').length, 1)
+})
+it('all flagships open by address and share their list where they should', '#hib/save-file', async (p) => {
+  await p.click(p.button('Close phone')); await p.click(p.row('sleeping-city'))
+  assert.match(p.$('.app-stage-svg').getAttribute('aria-label'), /5|7/)
+  for (const [id, slug] of [['ws', 'night-bus'], ['ws', 'patch-cables'], ['session', 'relay-camera'], ['hib', 'sleeping-city']]) {
+    p.w.location.hash = `${id}/${slug}`; await settle(); await settle()
+    assert.equal(p.row(slug)?.getAttribute('aria-expanded'), 'true', slug); assert.equal(p.all('.app-stage-svg').length, 1)
+  }
 })
 it('the recorded experiment still opens, and Escape leads back', '#counter/machine', async (p) => {
   assert.ok(p.$('#cat-door .door-figure').children.length); await p.key('Escape')
