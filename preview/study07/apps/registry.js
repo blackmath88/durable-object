@@ -36,6 +36,12 @@ import oneFox from "./in/one-fox.js";
 import oneTypewriter from "./in/one-typewriter.js";
 import dibs from "./seat/dibs.js";
 import bookARest from "./seat/book-a-rest.js";
+import oneAntenna from "./out/one-antenna.js";
+import firstListener from "./out/first-listener.js";
+import loudRoof from "./load/loud-roof.js";
+import forwardingAddress from "./load/forwarding-address.js";
+import soundCartridges from "./tenants/sound-cartridges.js";
+import exquisiteCorpse from "./tenants/exquisite-corpse.js";
 
 const SIMULATIONS = {
   counter: [nightclub, turntable, gpuHour, camera],
@@ -54,6 +60,9 @@ const SIMULATIONS = {
   timers: [threeTrays, oneArm],
   in: [oneFox, oneTypewriter],
   seat: [dibs, bookARest],
+  out: [oneAntenna, firstListener],
+  load: [loudRoof, forwardingAddress],
+  tenants: [soundCartridges, exquisiteCorpse],
 };
 
 function firstSentence(text) {

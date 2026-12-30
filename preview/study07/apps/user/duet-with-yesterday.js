@@ -179,13 +179,7 @@ export default {
   list: "user:duet-with-yesterday",
   seed,
   defaultUi: { muted: false },
-  options: (ui) => [
-    {
-      label: ui?.muted ? "Sound: muted" : "Sound: on",
-      active: !ui?.muted,
-      patch: { muted: !ui?.muted },
-    },
-  ],
+  options: (ui) => [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }],
   controls: (events, ui) => duetView(events, ui).controls,
   report: (events, ui) => duetView(events, ui).report,
   rule,

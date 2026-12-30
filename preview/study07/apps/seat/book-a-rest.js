@@ -334,13 +334,7 @@ export default {
     );
   },
 
-  options(ui) {
-    const muted = Boolean(ui?.muted);
-    return [
-      { label: "Sound on", active: !muted, patch: { muted: false } },
-      { label: "Muted", active: muted, patch: { muted: true } },
-    ];
-  },
+  options: (ui) => [{ label: "Mute", active: Boolean(ui?.muted), patch: { muted: !ui?.muted } }],
 
   controls: (events) => bookARestControls(events),
   report: (events, ui) => bookARestReport(events, ui),
