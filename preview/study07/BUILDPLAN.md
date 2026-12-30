@@ -9,11 +9,24 @@ node preview/study07/build.mjs
 node preview/study07/test.mjs
 ```
 
-Serve preview/study07/dist as static files. Never commit dist. The builder calls the Study 06 build first, then checks each integration point before changing the copy. Move those hooks into the real router and catalogue if the approach is selected.
+Serve preview/study07/dist as static files. Never commit dist. The builder calls the Study 06 build first, then checks each integration point before changing the copy. Move those hooks into the real router and catalogue when integrating the gallery.
 
 ## 1. Keep the opening
 
-Retain the lagoon, fleck, three-line definition, 19 drawings, links to source and three recorded workerd paths. Read preview/shallows/src/{cover,transition,opening,router,doors}.js, styles.css, catalogue.html and the build script before editing. Place four direct application links at the catalogue introduction. Inside a drawing, keep Drawing, Use it and Bend it beside the same stage. No second catalogue. The current prototype keeps the original explainer timeline independent of the applications.
+Retain the lagoon, fleck, three-line definition, 19 drawings, links to source and three recorded workerd paths. Read preview/shallows/src/{cover,transition,opening,router,doors}.js, styles.css, catalogue.html and the build script before editing. Keep the catalogue introduction quiet. The earlier four shortcuts and Drawing / Use it / Bend it tabs are superseded by the gallery below.
+
+### Layout decision · right-column gallery
+
+Use the standalone Shallows-Gallery.html study as the layout reference for [PR #16](https://github.com/blackmath88/durable-object/pull/16). This is the preferred direction for implementation. The branch currently contains the earlier tab prototype.
+
+- **Reading order.** Keep the main drawing on the left. In the right column, put the Cloudflare explanation, steps, playback, source and any recorded experiment first. Follow them with **Where would I use this?** Keep technical notes available in a disclosure. Show code for the active step to limit vertical movement.
+- **At rest.** Show two rows. Each has a small monochrome drawing with a blue detail, a short title, a one-line premise and a chevron. Make the whole row a button. Use hairline dividers. Use it and Bend it remain editorial labels inside the expanded content. Skip category tabs and filters.
+- **When there is more.** Reveal additional ideas in place with a count and an option to show fewer. Test the counter with One place left and A turntable with no motor first, then The last GPU hour and A camera with 24 exposures. Keep the two-row default for all 19 entries.
+- **On selection.** Open one row at a time. Fold the Cloudflare steps into a compact return control. Label the example Simulation or Concept. A simulation uses the existing stage and reveals its actions, outcome, optional logic and reset. A concept leaves the original drawing visible. Keep other rows accessible.
+- **On return.** The selected row, return control or Escape restores the explanation before leaving the example. Restore the step, playback state, scroll position and keyboard focus. Preserve pilot state across row switches. Only reset on explicit request. Keep existing recorded routes and support direct links to individual ideas.
+- **On phones.** Keep the stage above a scrollable reading column, with no horizontal carousel. Let captions wrap. Use native buttons, aria-expanded, visible focus and reduced-motion behaviour. Never auto-scroll someone away from the gallery as the explanation advances.
+
+Deliver review builds as a single offline HTML file with styles, drawings, scripts and traces embedded. No GPT-hosted preview. Keep the full homepage reachable. Opening directly on the counter is fine for a focused layout study.
 
 ## 2. Style sources in order
 
@@ -25,7 +38,8 @@ Retain the lagoon, fleck, three-line definition, 19 drawings, links to source an
 
 |Pass|What to build|Evidence to keep|
 |---|---|---|
-|A · Paper prototype, here|19 pairs in ideas.js. Four local pilots with Use it and Bend it. The other 15 keep the existing drawing beside a text sketch.|19 keys match the catalogue. Check both treatments and reset.|
+|A · Earlier prototype|19 pairs in ideas.js. Four local pilots with Use it and Bend it. The other 15 keep the existing drawing beside a text sketch.|19 keys match the catalogue. Check both treatments and reset.|
+|A2 · Gallery integration|Replace the tabs and shortcuts with one reusable row component. Package the standalone HTML.|Check 19 pairs, the four-row counter, a concept, a simulation, Escape, focus restoration and no external runtime dependencies.|
 |B · Counter first|Replace separate drawing and pilot clocks with one event list. Keep object identity, step, selected mode and play state independent. Render the last admission as the same blue dot arriving on a groove. Distinguish total taps from capacity if the record keeps running.|15 → tap → 16 → step 0. Switch views ten times without adding an event. Race two doors for one place. Reject the second request.|
 |C · Sleeping City|Move the word from each phone into its socket attachment. Save only the room address in storage. Let a visitor close a line or evict the room separately.|Sleep retains all words. Disconnect removes one. Rejoining needs an explicit assignment.|
 |D · Night Bus|Route pitch and note separately. Allow a player to give away control of just one parameter. Keep synthesis on the receiving device.|Disconnect a dial. The synth still plays. Make the last accepted change visible without audio.|
