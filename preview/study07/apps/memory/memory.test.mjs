@@ -39,7 +39,11 @@ test("standby: cue refused while anyone is missing, eviction wipes memory, all 4
   s = standbyView(store.get(list));
   assert.equal(s.ready.length, 0);
   assert.equal(s.awake, false);
-  assert.match(s.report, /on its own/);
+  // The desk has forgotten, but a station only darkens its own lamp when the reply is missing.
+  assert.deepEqual(s.lamps, ["fly", "spot"]);
+  assert.match(s.report, /still glow/);
+  assert.equal(standbyView([...store.get(list), { type: "cue" }]).last.kind, "refuse");
+  assert.deepEqual(standbyView([...store.get(list), { type: "no-reply" }]).lamps, []);
   assert.doesNotMatch(s.report, /switches? .*lamp off/i);
 
   // All 4 answer -> cue succeeds and clears readiness for next cue

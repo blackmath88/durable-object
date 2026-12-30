@@ -158,6 +158,8 @@ export function deriveBookARest(events) {
         activeRest: activeRest ? { ...activeRest } : null,
         index,
       };
+    } else if ((ev.type === "claim" || ev.type === "race") && loopsPlayed === 0) {
+      continue; // the silence is sold only after the loop was heard whole
     } else if (ev.type === "claim" && (ev.player === "A" || ev.player === "B")) {
       const winner = activeRest || pendingRest;
       if (!winner) {
@@ -206,9 +208,9 @@ export function deriveBookARest(events) {
   };
 }
 
-export const BOOK_A_REST_RULE = `// one silence for sale; commit synchronously, apply at the next bar
+export const BOOK_A_REST_RULE = `// one silence for sale; commit synchronously, apply the next time round
 const current = sql.exec("SELECT owner, beat FROM rest WHERE id = 1").one();
 if (current.owner !== null) return { ok: false, owner: current.owner };
-sql.exec("UPDATE rest SET owner = ?, beat = ?, active_from_bar = ? WHERE id = 1",
-  player, beat, bar + 1);
-broadcastScore({ owner: player, beat, activeFromBar: bar + 1 });`;
+sql.exec("UPDATE rest SET owner = ?, beat = ?, active_from_pass = ? WHERE id = 1",
+  player, beat, pass + 1);
+broadcastScore({ owner: player, beat, activeFromPass: pass + 1 });`;

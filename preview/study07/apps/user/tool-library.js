@@ -12,6 +12,7 @@ export function deriveToolLibrary(events) {
   return replay(events, {
     loans: [],          // [{ id: "L1", tool: "saw" }, ...]
     nextLoanSeq: 1,
+    pending: 0,         // updates on their way to the member card
     cardCount: 0,       // member:m4's count (follows a moment later!)
     reminderState: "idle", // "idle" | "running" | "crashed"
     reminderSeq: 1,
@@ -21,6 +22,7 @@ export function deriveToolLibrary(events) {
       if (!TOOLS.some((t) => t.id === event.tool)) return;
       if (s.loans.some((l) => l.tool === event.tool)) return;
       const loanId = `L${s.nextLoanSeq++}`;
+      s.pending += 1;
       s.loans = [...s.loans, { id: loanId, tool: event.tool }];
       if (s.reminderState === "idle") s.reminderState = "running";
       return { kind: "borrow", tool: event.tool, loanId };
@@ -29,6 +31,7 @@ export function deriveToolLibrary(events) {
       const target = s.loans[0];
       if (!target) return;
       s.loans = s.loans.slice(1);
+      s.pending += 1;
       if (s.loans.length === 0 && s.reminderState === "running") {
         s.reminderState = "idle";
       }
@@ -36,6 +39,7 @@ export function deriveToolLibrary(events) {
     }
     if (event.type === "sync-card") {
       s.cardCount = s.loans.length;
+      s.pending = 0;
       return { kind: "sync", count: s.cardCount };
     }
     if (event.type === "crash-reminder") {
@@ -54,7 +58,7 @@ export function toolLibraryView(events, ui) {
   const s = deriveToolLibrary(events);
   const nextTool = TOOLS.find((t) => !s.loans.some((l) => l.tool === t.id)) ?? null;
   const oldestLoan = s.loans[0] ?? null;
-  const cardLagging = s.cardCount !== s.loans.length;
+  const cardLagging = s.pending > 0;
   const last = s.last;
 
   let report = "Four tools hang on the pegboard; the member card, each loan slip, and the reminder timer are separate objects.";
@@ -62,10 +66,10 @@ export function toolLibraryView(events, ui) {
     report = `Library message ${ui.lastDuplicateId} arrived twice and changed nothing.`;
   } else if (last?.kind === "borrow") {
     const label = TOOLS.find((t) => t.id === last.tool)?.label ?? last.tool;
-    report = `Loan ${last.loanId} opened for ${label}; the member card is a separate object, so its count follows a moment later.`;
+    report = `Loan ${last.loanId} opened for ${label}; the member card is a separate object, so its count waits for its own update.`;
   } else if (last?.kind === "return") {
     const label = TOOLS.find((t) => t.id === last.tool)?.label ?? last.tool;
-    report = `Loan ${last.loanId} closed and ${label} is back on the shelf; ${cardLagging ? `the member card still reads ${s.cardCount} until its update arrives` : `the member card already reads ${s.cardCount}`}.`;
+    report = `Loan ${last.loanId} closed and ${label} is back on the shelf; the member card waits for its own update.`;
   } else if (last?.kind === "sync") {
     report = `The member card caught up to ${last.count} open ${last.count === 1 ? "loan" : "loans"}; separate objects never update in one shared step.`;
   } else if (last?.kind === "crash") {
@@ -107,9 +111,11 @@ export function toolLibraryView(events, ui) {
 export const rule = () => `// Separate lifetimes: member:m4, loan:{id}, remind:{id}.
 async function borrowTool(env, loanId, tool) {
   await env.LOAN.getByName(loanId).open(tool, "m4"); // the loan exists now
-  // Two more objects, two more steps: each can arrive later, or fail alone.
-  await env.MEMBER.getByName("m4").loanOpened(loanId);
-  await env.REMINDER.getByName("r1").watch(loanId);
+  // Two more objects: either can answer late, or fail, without the other.
+  await Promise.allSettled([
+    env.REMINDER.getByName("r1").watch(loanId),
+    env.MEMBER.getByName("m4").loanOpened(loanId),
+  ]);
 }`;
 
 function drawToolSilhouette(tool, isOut) {

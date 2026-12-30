@@ -29,7 +29,7 @@ export function antennaStep(s, e) {
       (e.type === "failed" && s.link === "opening" && e.attempt === s.attempt)) {
     s.link = "waiting";
     s.due = s.now + 2 ** Math.min(s.failures++, 5);
-    return "break";
+    return e.type === "failed" ? "failed" : "break";
   }
   if (e.type === "clock" && s.link === "waiting" && e.at >= s.due) {
     s.now = e.at;
@@ -68,6 +68,7 @@ export function antennaView(events) {
       s.link === "opening" ? "the call going" : "the retry booked"} because somebody was still tuned in.`,
     hangup: "The last radio signed off, so the hub let go of the roof.",
     break: `The line failed, so the hub waits ${s.due - s.now} ${s.due - s.now === 1 ? "beat" : "beats"} before trying again, up to 32 in this model.`,
+    failed: `The roof did not answer, so the hub waits ${s.due - s.now} beats before calling again, up to 32 in this model.`,
     retry: "The waiting beat arrived, so the hub is trying one new opening for the same radios.",
     send: "One bulletin crossed the roof line, and the hub passed it to every tuned radio in town.",
   };
@@ -114,7 +115,7 @@ function antennaMotion(s) {
     case "send": return { ms: 620, draw: (p) => p < 0.5
       ? packet([146, 91], [260, 182], p * 2)
       : row.filter((_, i) => i < s.listeners).map((xy) => packet([269, 203], xy, (p - 0.5) * 2)).join("") };
-    case "break": return { ms: 350, draw: (p) => pulse(197, 112, 7, p, RED) };
+    case "break": case "failed": return { ms: 350, draw: (p) => pulse(197, 112, 7, p, RED) };
     default: return { ms: 350, draw: (p) => pulse(266, 192, 34, p) };
   }
 }

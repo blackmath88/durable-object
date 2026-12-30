@@ -9657,6 +9657,7 @@ const POSITIONS = Object.freeze([
 function deriveStandby(events) {
   const state = replay(events, {
     ready: [],
+    lamps: [], // each station lights and darkens its own lamp
     awake: true,
     cuesCalled: 0,
     evictions: 0,
@@ -9667,6 +9668,7 @@ function deriveStandby(events) {
       if (!POSITIONS.some((p) => p.id === event.pos)) return;
       s.awake = true;
       s.lastStandbyEvent = event;
+      if (!s.lamps.includes(event.pos)) s.lamps = [...s.lamps, event.pos];
       if (!s.ready.includes(event.pos)) {
         s.ready = [...s.ready, event.pos];
         return { kind: "standby", pos: event.pos, count: s.ready.length };
@@ -9680,6 +9682,7 @@ function deriveStandby(events) {
       }
       s.cuesCalled += 1;
       s.ready = [];
+      s.lamps = [];
       return { kind: "cue", cueNumber: s.cuesCalled };
     }
     if (event.type === "evict") {
@@ -9689,6 +9692,12 @@ function deriveStandby(events) {
       s.evictions += 1;
       return { kind: "evict", had };
     }
+    if (event.type === "no-reply") {
+      const dark = s.lamps.filter((id) => !s.ready.includes(id)).length;
+      if (!dark) return;
+      s.lamps = s.lamps.filter((id) => s.ready.includes(id));
+      return { kind: "no-reply", dark };
+    }
   });
   return state;
 }
@@ -9697,6 +9706,7 @@ function standbyView(events, ui) {
   const s = deriveStandby(events);
   const nextPos = POSITIONS.find((p) => !s.ready.includes(p.id)) ?? null;
   const allReady = s.ready.length === POSITIONS.length;
+  const stale = s.lamps.some((id) => !s.ready.includes(id));
   const last = s.last;
 
   let report = "No position is standing by yet; the prompt desk holds readiness only in memory.";
@@ -9713,8 +9723,10 @@ function standbyView(events, ui) {
     report = `Cue ${last.cueNumber} fired with all four standing by; each position now waits for the next standby call.`;
   } else if (last?.kind === "evict") {
     report = last.had > 0
-      ? `The prompt desk was lost and forgot ${last.had} ${last.had === 1 ? "answer" : "answers"}; each station lamp went dark on its own without a reply, so everyone must answer again.`
+      ? `The prompt desk was lost and forgot ${last.had} ${last.had === 1 ? "answer" : "answers"}; the lamps still glow, because no station knows yet.`
       : "The prompt desk was lost while nobody was standing by, so there was nothing to forget; it opens again empty.";
+  } else if (last?.kind === "no-reply") {
+    report = `The desk never replied, so ${last.dark === 1 ? "one station" : `${last.dark} stations`} put out ${last.dark === 1 ? "its" : "their"} own lamp; everyone must answer again.`;
   }
 
   const controls = [
@@ -9731,10 +9743,10 @@ function standbyView(events, ui) {
       event: () => ({ type: "cue" }),
     },
     {
-      label: "Lose the prompt desk",
+      label: stale ? "Let the stations notice" : "Lose the prompt desk",
       primary: false,
       disabled: false,
-      event: () => ({ type: "evict" }),
+      event: () => ({ type: stale ? "no-reply" : "evict" }),
     },
   ];
   if (s.lastStandbyEvent) {
@@ -9762,7 +9774,7 @@ callCue() {
 }`;
 
 function drawGooseneckLamp(x, y, label, on, refused) {
-  const stroke = refused && !on ? RED : on ? INK : RING;
+  const stroke = refused ? RED : on ? INK : RING;
   const rays = on
     ? sLine(x, y + 18, x, y + 25, { stroke: BLUE, sw: 1.5 })
       + sLine(x - 10, y + 15, x - 15, y + 21, { stroke: BLUE, sw: 1.4 })
@@ -9777,7 +9789,7 @@ function drawGooseneckLamp(x, y, label, on, refused) {
   const text = sText(x, y - 16, label, {
     size: 14,
     weight: 600,
-    fill: on ? INK : refused ? RED : MID,
+    fill: refused ? RED : on ? INK : MID,
   });
   return shade + rays + text;
 }
@@ -9801,7 +9813,7 @@ function drawStandby(s) {
     + sLine(170, 56, 390, 56, { stroke: RING, sw: 1.5, dash: "6 4" });
 
   // Four backstage posts with their own local gooseneck cue lamps
-  const stations = POSITIONS.map((p) => drawGooseneckLamp(p.x, p.y, p.label, s.ready.includes(p.id), refused)).join("");
+  const stations = POSITIONS.map((p) => drawGooseneckLamp(p.x, p.y, p.label, s.lamps.includes(p.id), refused && !s.ready.includes(p.id))).join("");
 
   // Stage Manager's Prompt Desk console in foreground (solid black when awake in memory, hollow dashed when evicted)
   const desk = path("M 136 346 L 158 262 L 402 262 L 424 346 Z", {
@@ -9881,7 +9893,7 @@ function standbyMotion(s) {
 exports.default = {
   slug: "standby",
   title: "Standby",
-  line: "Four stage positions answer standby in memory. Lose the prompt desk and nobody is cleared until they answer again.",
+  line: "Four stage positions answer standby in memory. Lose the prompt desk and the lamps still glow, but the cue is refused.",
   use: "use",
   kind: "simulation",
   list: "memory:standby",
@@ -10188,7 +10200,6 @@ function deriveTwoYears(events) {
     if (event.type === "age") {
       s.day += STEP_DAYS;
       s.evictions += 1;
-      s.tally += 48;
       // Eviction wipes anything never saved to storage; closing alarm rings by hand.
       const lostLamp = !s.lampSaved && s.lampIntact;
       if (!s.lampSaved) s.lampIntact = false;
@@ -10703,6 +10714,7 @@ function deriveDressingRoom(events) {
       const band = BANDS[s.bandIndex];
       const foundBlank = !s.setup;
       if (s.setup) {
+        s.hour += 1; // opening the occupied room is a visit like any other
         s.alarmAt = s.hour + TTL_HOURS;
       }
       return { kind: "open", band: band.name, foundBlank };
@@ -10722,7 +10734,7 @@ function dressingRoomView(events, ui) {
   const hasData = Boolean(s.setup);
   const last = s.last;
 
-  let report = `${s.setup?.name ?? currentBand.name} left mirror lights, kettle, and a rider note on room:backstage-2; the alarm deletes all data at ${formatHour(s.alarmAt ?? 2)}.`;
+  let report = `${s.setup?.name ?? currentBand.name} left mirror lights, kettle, and a rider note on room:backstage-2; an alarm set for ${formatHour(s.alarmAt ?? 2)} will delete it all.`;
   if (ui?.lastDuplicateId) {
     report = `Room message ${ui.lastDuplicateId} arrived twice and changed nothing.`;
   } else if (last?.kind === "visit") {
@@ -10731,12 +10743,12 @@ function dressingRoomView(events, ui) {
       : `Visited at ${formatHour(last.hour)}: every visit moves the alarm further away, now ${formatHour(last.alarmAt)}.`;
   } else if (last?.kind === "expire") {
     report = last.hadSetup
-      ? `Quiet time passed (${formatHour(last.hour)}): the alarm ran deleteAll() and wiped the setup. Only the data goes; room:backstage-2 still works.`
+      ? `Quiet time passed (${formatHour(last.hour)}): this time the alarm rang punctually and deleteAll() wiped the setup. Only the data goes; room:backstage-2 still works.`
       : `Quiet time passed (${formatHour(last.hour)}); the room was already blank.`;
   } else if (last?.kind === "open") {
     report = last.foundBlank
       ? `${last.band} opened room:backstage-2 and found a blank tablet; the old band's data is gone, while the room name still works.`
-      : `${last.band} opened room:backstage-2 before expiry and saw the setup ${s.setup.name} left (pushing the alarm back to ${formatHour(s.alarmAt)}).`;
+      : `${last.band} opened room:backstage-2 before expiry and saw the setup ${s.setup.name} left; that visit moves the alarm to ${formatHour(s.alarmAt)}.`;
   } else if (last?.kind === "save") {
     report = `${last.band} saved their lights, kettle, and rider note on room:backstage-2; cleanup alarm set for ${formatHour(last.alarmAt)}.`;
   }
@@ -11144,6 +11156,7 @@ function deriveToolLibrary(events) {
   return replay(events, {
     loans: [],          // [{ id: "L1", tool: "saw" }, ...]
     nextLoanSeq: 1,
+    pending: 0,         // updates on their way to the member card
     cardCount: 0,       // member:m4's count (follows a moment later!)
     reminderState: "idle", // "idle" | "running" | "crashed"
     reminderSeq: 1,
@@ -11153,6 +11166,7 @@ function deriveToolLibrary(events) {
       if (!TOOLS.some((t) => t.id === event.tool)) return;
       if (s.loans.some((l) => l.tool === event.tool)) return;
       const loanId = `L${s.nextLoanSeq++}`;
+      s.pending += 1;
       s.loans = [...s.loans, { id: loanId, tool: event.tool }];
       if (s.reminderState === "idle") s.reminderState = "running";
       return { kind: "borrow", tool: event.tool, loanId };
@@ -11161,6 +11175,7 @@ function deriveToolLibrary(events) {
       const target = s.loans[0];
       if (!target) return;
       s.loans = s.loans.slice(1);
+      s.pending += 1;
       if (s.loans.length === 0 && s.reminderState === "running") {
         s.reminderState = "idle";
       }
@@ -11168,6 +11183,7 @@ function deriveToolLibrary(events) {
     }
     if (event.type === "sync-card") {
       s.cardCount = s.loans.length;
+      s.pending = 0;
       return { kind: "sync", count: s.cardCount };
     }
     if (event.type === "crash-reminder") {
@@ -11186,7 +11202,7 @@ function toolLibraryView(events, ui) {
   const s = deriveToolLibrary(events);
   const nextTool = TOOLS.find((t) => !s.loans.some((l) => l.tool === t.id)) ?? null;
   const oldestLoan = s.loans[0] ?? null;
-  const cardLagging = s.cardCount !== s.loans.length;
+  const cardLagging = s.pending > 0;
   const last = s.last;
 
   let report = "Four tools hang on the pegboard; the member card, each loan slip, and the reminder timer are separate objects.";
@@ -11194,10 +11210,10 @@ function toolLibraryView(events, ui) {
     report = `Library message ${ui.lastDuplicateId} arrived twice and changed nothing.`;
   } else if (last?.kind === "borrow") {
     const label = TOOLS.find((t) => t.id === last.tool)?.label ?? last.tool;
-    report = `Loan ${last.loanId} opened for ${label}; the member card is a separate object, so its count follows a moment later.`;
+    report = `Loan ${last.loanId} opened for ${label}; the member card is a separate object, so its count waits for its own update.`;
   } else if (last?.kind === "return") {
     const label = TOOLS.find((t) => t.id === last.tool)?.label ?? last.tool;
-    report = `Loan ${last.loanId} closed and ${label} is back on the shelf; ${cardLagging ? `the member card still reads ${s.cardCount} until its update arrives` : `the member card already reads ${s.cardCount}`}.`;
+    report = `Loan ${last.loanId} closed and ${label} is back on the shelf; the member card waits for its own update.`;
   } else if (last?.kind === "sync") {
     report = `The member card caught up to ${last.count} open ${last.count === 1 ? "loan" : "loans"}; separate objects never update in one shared step.`;
   } else if (last?.kind === "crash") {
@@ -11239,9 +11255,11 @@ function toolLibraryView(events, ui) {
 const rule = () => `// Separate lifetimes: member:m4, loan:{id}, remind:{id}.
 async function borrowTool(env, loanId, tool) {
   await env.LOAN.getByName(loanId).open(tool, "m4"); // the loan exists now
-  // Two more objects, two more steps: each can arrive later, or fail alone.
-  await env.MEMBER.getByName("m4").loanOpened(loanId);
-  await env.REMINDER.getByName("r1").watch(loanId);
+  // Two more objects: either can answer late, or fail, without the other.
+  await Promise.allSettled([
+    env.REMINDER.getByName("r1").watch(loanId),
+    env.MEMBER.getByName("m4").loanOpened(loanId),
+  ]);
 }`;
 
 function drawToolSilhouette(tool, isOut) {
@@ -12062,21 +12080,26 @@ function oneCommitControls(events) {
     },
     {
       label: "Save 3 edits",
-      disabled: full,
+      disabled: (inFlight ? s.waiting : s.queued).length + 3 > MAX_PENDING,
       event: () => ({ type: "save", count: 3 }),
     },
   ];
 }
 
-const ONE_COMMIT_RULE = `if ((await storage.getAlarm()) == null) await storage.setAlarm(now + 10_000);
-await storage.put(editId, text);
-// in alarm():
-const keys = [...pending.keys()]; // only what is ready now
-const batchId = (await storage.get("batchId")) ?? nextBatchId();
-await storage.put("batchId", batchId);
-await send(batchId, keys); // receiver keeps each batchId once
-await storage.delete(keys); // newer edits stay for the next envelope
-await storage.delete("batchId");`;
+const ONE_COMMIT_RULE = `// saving an edit:
+if ((await storage.getAlarm()) == null) await storage.setAlarm(now + 10_000);
+await storage.put("edit:" + id, text);
+// in alarm(): seal the envelope once, so a retry sends exactly the same edits
+let envelope = await storage.get("envelope");
+if (!envelope) {
+  const edits = await storage.list({ prefix: "edit:" });
+  envelope = { id: nextBatchId(), edits: [...edits] };
+  await storage.put("envelope", envelope);
+}
+await send(envelope); // the receiver keeps each envelope id once
+await storage.delete([...envelope.edits.map(([key]) => key), "envelope"]);
+const newer = await storage.list({ prefix: "edit:" });
+if (newer.size > 0) await storage.setAlarm(now + 10_000);`;
 
 exports.default = {
   slug: "one-commit",
@@ -12297,12 +12320,17 @@ function deriveApplause(events) {
       // Clock moves past cutoff without the alarm firing yet; a late guest taps.
       now = cutoffAt + 2;
       phase = "overdue";
-      const lateSeat = nextUnheardSeat() ?? order.at(-1);
-      refused.push({ seat: lateSeat, at: now });
-      last = { kind: "late-tap", seat: lateSeat, at: now, cutoffAt, index };
+      const lateSeat = nextUnheardSeat();
+      if (lateSeat === null) {
+        last = { kind: "late-alarm", index }; // everybody was in time: nobody left to refuse
+      } else {
+        refused.push({ seat: lateSeat, at: now });
+        last = { kind: "late-tap", seat: lateSeat, at: now, cutoffAt, index };
+      }
     } else if (ev.type === "late-tap" && phase === "overdue") {
+      const lateSeat = nextUnheardSeat();
+      if (lateSeat === null) continue;
       now += 1;
-      const lateSeat = nextUnheardSeat() ?? order.at(-1);
       refused.push({ seat: lateSeat, at: now });
       last = { kind: "late-tap", seat: lateSeat, at: now, cutoffAt, index };
     } else if (ev.type === "alarm" && (phase === "collecting" || phase === "overdue")) {
@@ -12334,6 +12362,7 @@ function deriveApplause(events) {
     refused: refused.map((r) => ({ ...r })),
     printedAt,
     alarmWasLate,
+    allHeard: accepted.length + refused.length >= SEATS.length,
     allTapped: accepted.length >= SEATS.length,
     last,
   };
@@ -12499,7 +12528,7 @@ function applauseReport(events, ui) {
   const s = deriveApplause(events);
   const last = s.last;
   if (!last) {
-    return "Twelve seats are quiet; start a clap from any seat to open a fixed ten-second exposure.";
+    return "Twelve seats are quiet; choose where the clap starts to open a fixed ten-second exposure.";
   }
   if (last.kind === "start") {
     return `Clap started at ${SEATS[last.seat].name}, opening a fixed ten-second cut-off and arming one alarm.`;
@@ -12507,12 +12536,15 @@ function applauseReport(events, ui) {
   if (last.kind === "wave") {
     return `${last.seats.length} more ${last.seats.length === 1 ? "seat" : "seats"} tapped before the cut-off (${last.total} recorded in order of arrival).`;
   }
+  if (last.kind === "late-alarm") {
+    return "The ten seconds are over and the alarm is late, but all twelve seats were in time.";
+  }
   if (last.kind === "late-tap") {
     return `${SEATS[last.seat].name} tapped after the ten-second cut-off and was refused, although the alarm has not rung yet: the cut-off time decides, not the alarm.`;
   }
   if (last.kind === "print") {
     if (last.late) {
-      return `The late alarm printed ${last.count} ${last.count === 1 ? "seat" : "seats"} in order of arrival and kept out ${last.refusedCount} late ${last.refusedCount === 1 ? "tap" : "taps"}; the exposure shows receipt order, not how sound travels.`;
+      return `The late alarm printed ${last.count} ${last.count === 1 ? "seat" : "seats"} in order of arrival${last.refusedCount ? ` and kept out ${last.refusedCount} late ${last.refusedCount === 1 ? "tap" : "taps"}` : ""}; the exposure shows receipt order, not how sound travels.`;
     }
     return `The alarm printed ${last.count} ${last.count === 1 ? "seat" : "seats"} in order of arrival; it records receipt order, not how sound travels.`;
   }
@@ -12581,7 +12613,7 @@ function applauseControls(events, ui) {
     },
     {
       label: "Late guest taps",
-      disabled: false,
+      disabled: s.allHeard,
       event: () => ({ type: "late-tap" }),
     },
   ];
@@ -14008,7 +14040,7 @@ function drawTypewriter(s, { progress = 1, animated = false } = {}) {
     fill: "var(--mid)",
   });
 
-  const aria = `A crowd plays one typewriter. Tables typed ${s.tables.join(", ")}. Policy: ${policyLabel}. Printed: ${s.text || "blank sheet"}.`;
+  const aria = `A crowd plays one typewriter. Tables ${s.hasBurst ? "typed" : "are ready to type"} ${s.tables.join(", ")}. Policy: ${policyLabel}. Printed: ${s.text || "blank sheet"}.`;
   return { markup: out, aria };
 }
 
@@ -14464,9 +14496,9 @@ exports.dibsControls = dibsControls;
 __define("./apps/seat/book-a-rest.js", function(exports, __require) {
 // Application 2 for seat: Book a rest (Bend it, Local simulation)
 // A two-bar loop with one silence for sale. Two players want it, one claim wins,
-// and from the next bar on a note is missing, with the winner's initial over the gap.
+// and from the next time round a note is missing, with the winner's initial over the gap.
 // Play the loop twice whole first, so that the hole can be heard.
-// Changes only take effect at the next bar. All sound comes from one device.
+// Changes only take effect the next time round. All sound comes from one device.
 
 const { 
   STAGE_BOX,
@@ -14635,7 +14667,7 @@ function drawBookARest(s, { progress = 1, animated = false } = {}) {
       out += sLine(x + 7.5, y - 2, x + 7.5, y - 44, { stroke, sw: 1.7 });
 
       if (isPendingRest) {
-        // Pending rest takes effect at the next bar: dashed bracket + winner initial
+        // Pending rest takes effect the next time round: dashed bracket + winner initial
         out += sRect(x - 16, staffTop - 8, 32, staffBot - staffTop + 16, {
           rx: 4,
           fill: "none",
@@ -14657,9 +14689,9 @@ function drawBookARest(s, { progress = 1, animated = false } = {}) {
   const topText = s.activeRest
     ? `Silence active · beat ${s.activeRest.beat + 1} (${NAME[s.activeRest.owner]})`
     : s.pendingRest
-      ? `Sold to ${NAME[s.pendingRest.owner]} · starts next bar`
-      : s.loopsPlayed < 2
-        ? `Whole loop · pass ${s.loopsPlayed} of 2`
+      ? `Sold to ${NAME[s.pendingRest.owner]} · starts next time round`
+      : s.loopsPlayed === 0
+        ? "The whole loop"
         : "One silence for sale";
   out += sText(midX, 42, topText, {
     size: 14.5,
@@ -14685,8 +14717,8 @@ function drawBookARest(s, { progress = 1, animated = false } = {}) {
   const footText = s.activeRest
     ? "The missing note sounds as silence on every repeat"
     : s.pendingRest
-      ? "The next bar plays with one note missing"
-      : "Hear the loop twice whole, then buy the one rest";
+      ? "The next time round, one note is missing"
+      : "Hear the loop whole, then sell the one rest";
   out += sText(midX, 358, footText, {
     size: 13.5,
     weight: 500,
@@ -14706,31 +14738,28 @@ function bookARestReport(events, ui) {
   const s = deriveBookARest(events);
   const last = s.last;
   if (!last) {
-    return "A two-bar loop with one silence for sale; play it twice whole first so you can hear the hole later.";
+    return "A two-bar loop with one silence for sale; play it whole first, so you can hear the hole later.";
   }
   if (last.kind === "play") {
     if (last.activated) {
-      return `Next bar: ${NAME[last.activeRest.owner]}'s rest took effect on beat ${last.activeRest.beat + 1}, leaving a silent gap in the loop.`;
+      return `Next time round: ${NAME[last.activeRest.owner]}'s rest took effect on beat ${last.activeRest.beat + 1}, leaving a silent gap in the loop.`;
     }
     if (last.activeRest) {
       return `Played the two-bar loop with ${NAME[last.activeRest.owner]}'s rest on beat ${last.activeRest.beat + 1}.`;
     }
     if (last.loopsPlayed === 1) {
-      return "Played pass 1 of 2 whole (all 8 notes); play once more whole before selling the silence.";
+      return "The loop played whole, all 8 notes; now Ada and Ben can bid for the one silence.";
     }
-    if (last.loopsPlayed === 2) {
-      return "Played pass 2 of 2 whole; now Ada and Ben can bid for the one silence.";
-    }
-    return `Played pass ${last.loopsPlayed} whole with all 8 notes sounding.`;
+    return "The loop played whole again, all 8 notes.";
   }
   if (last.kind === "claim") {
     const who = last.owner === "A" ? "Ada" : "Ben";
-    return `${who} bought the one silence (beat ${last.beat + 1}); it will not cut the current bar and takes effect at the next bar.`;
+    return `${who} bought the one silence (beat ${last.beat + 1}); it takes effect the next time the loop is played.`;
   }
   if (last.kind === "race") {
     const win = last.owner === "A" ? "Ada" : "Ben";
     const lose = last.loser === "A" ? "Ada" : "Ben";
-    return `Both claimed at once: ${win} won beat ${last.beat + 1} and ${lose} was refused; changes wait for the next bar, and all sound plays from this one device.`;
+    return `Both claimed at once: ${win} won beat ${last.beat + 1} and ${lose} was refused; the change waits for the next time round, and all sound plays from this one device.`;
   }
   if (last.kind === "refuse") {
     const lose = last.player === "A" ? "Ada" : "Ben";
@@ -14738,18 +14767,18 @@ function bookARestReport(events, ui) {
     return `${lose} was refused because ${win} already bought the only silence in this loop.`;
   }
   if (last.kind === "new-round") {
-    return `Opened round ${last.round} with all 8 notes restored and the silence back for sale.`;
+    return "All 8 notes are back, and the silence is for sale again.";
   }
   return "Two bars, one silence for sale.";
 }
 
 function bookARestControls(events) {
   const s = deriveBookARest(events);
-  const needWhole = s.loopsPlayed < 2 && !s.sold;
+  const needWhole = s.loopsPlayed === 0;
   const waitingNextBar = Boolean(s.pendingRest && !s.activeRest);
   return [
     {
-      label: waitingNextBar ? "Play next bar" : s.activeRest ? "Play loop again" : s.loopsPlayed < 2 ? `Play whole loop (${s.loopsPlayed}/2)` : "Play loop",
+      label: waitingNextBar ? "Play the next round" : needWhole ? "Play the whole loop" : "Play loop again",
       primary: needWhole || waitingNextBar,
       disabled: false,
       event: () => ({ type: "play" }),
@@ -14757,17 +14786,17 @@ function bookARestControls(events) {
     {
       label: "Ada buys beat 3",
       primary: !needWhole && !s.sold,
-      disabled: s.sold,
+      disabled: needWhole || s.sold,
       event: () => ({ type: "claim", player: "A" }),
     },
     {
       label: "Ben buys beat 6",
-      disabled: s.sold,
+      disabled: needWhole || s.sold,
       event: () => ({ type: "claim", player: "B" }),
     },
     {
-      label: s.sold ? "Open next round" : "Both claim at once",
-      disabled: false,
+      label: s.sold ? "Sell it again" : "Both claim at once",
+      disabled: needWhole,
       event: () => (s.sold ? { type: "new-round" } : { type: "race", first: s.round % 2 === 1 ? "A" : "B" }),
     },
   ];
@@ -14776,7 +14805,7 @@ function bookARestControls(events) {
 exports.default = {
   slug: "book-a-rest",
   title: "Book a rest",
-  line: "A two-bar loop with one silence for sale. Hear it twice whole, let one player win, and hear the gap on the next bar.",
+  line: "A two-bar loop with one silence for sale. Hear it whole, let one player win, and hear the gap the next time round.",
   use: "bend",
   kind: "simulation",
   list: BOOK_A_REST_LIST,
@@ -14905,7 +14934,7 @@ function antennaStep(s, e) {
       (e.type === "failed" && s.link === "opening" && e.attempt === s.attempt)) {
     s.link = "waiting";
     s.due = s.now + 2 ** Math.min(s.failures++, 5);
-    return "break";
+    return e.type === "failed" ? "failed" : "break";
   }
   if (e.type === "clock" && s.link === "waiting" && e.at >= s.due) {
     s.now = e.at;
@@ -14944,6 +14973,7 @@ function antennaView(events) {
       s.link === "opening" ? "the call going" : "the retry booked"} because somebody was still tuned in.`,
     hangup: "The last radio signed off, so the hub let go of the roof.",
     break: `The line failed, so the hub waits ${s.due - s.now} ${s.due - s.now === 1 ? "beat" : "beats"} before trying again, up to 32 in this model.`,
+    failed: `The roof did not answer, so the hub waits ${s.due - s.now} beats before calling again, up to 32 in this model.`,
     retry: "The waiting beat arrived, so the hub is trying one new opening for the same radios.",
     send: "One bulletin crossed the roof line, and the hub passed it to every tuned radio in town.",
   };
@@ -14990,7 +15020,7 @@ function antennaMotion(s) {
     case "send": return { ms: 620, draw: (p) => p < 0.5
       ? packet([146, 91], [260, 182], p * 2)
       : row.filter((_, i) => i < s.listeners).map((xy) => packet([269, 203], xy, (p - 0.5) * 2)).join("") };
-    case "break": return { ms: 350, draw: (p) => pulse(197, 112, 7, p, RED) };
+    case "break": case "failed": return { ms: 350, draw: (p) => pulse(197, 112, 7, p, RED) };
     default: return { ms: 350, draw: (p) => pulse(266, 192, 34, p) };
   }
 }
@@ -17080,6 +17110,7 @@ function mountMemory(stage, { reducedMotion = false, clock } = {}, view, draw, m
 
   let destroyed = false;
   let paint = null;
+  let shown = -1;
   let overlay = null;
   let frame = null;
   let generation = 0;
@@ -17095,9 +17126,12 @@ function mountMemory(stage, { reducedMotion = false, clock } = {}, view, draw, m
   return {
     show(events, newest, ui) {
       if (destroyed) return;
+      // A repeated message changes nothing, not even a movement still under way.
+      if (ui?.lastDuplicateId != null && events.length === shown) return;
+      shown = events.length;
       const interrupted = frame !== null;
       cancel();
-      const state = view(events, ui);
+      const state = view(events, { ...ui, lastDuplicateId: null }); // the sentence below tells of repeats
       const { markup, label } = draw(state, ui);
       if (paint !== markup) {
         svg.innerHTML = markup;
@@ -17214,6 +17248,7 @@ function mountTest(stage, { reducedMotion = false, clock } = {}, view, draw, mot
 
   let destroyed = false;
   let paint = null;
+  let shown = -1;
   let overlay = null;
   let frame = null;
   let generation = 0;
@@ -17229,9 +17264,12 @@ function mountTest(stage, { reducedMotion = false, clock } = {}, view, draw, mot
   return {
     show(events, newest, ui) {
       if (destroyed) return;
+      // A repeated message changes nothing, not even a movement still under way.
+      if (ui?.lastDuplicateId != null && events.length === shown) return;
+      shown = events.length;
       const interrupted = frame !== null;
       cancel();
-      const state = view(events, ui);
+      const state = view(events, { ...ui, lastDuplicateId: null }); // the sentence below tells of repeats
       const { markup, label } = draw(state, ui);
       if (paint !== markup) {
         svg.innerHTML = markup;
@@ -17348,6 +17386,7 @@ function mountTtl(stage, { reducedMotion = false, clock } = {}, view, draw, moti
 
   let destroyed = false;
   let paint = null;
+  let shown = -1;
   let overlay = null;
   let frame = null;
   let generation = 0;
@@ -17363,9 +17402,12 @@ function mountTtl(stage, { reducedMotion = false, clock } = {}, view, draw, moti
   return {
     show(events, newest, ui) {
       if (destroyed) return;
+      // A repeated message changes nothing, not even a movement still under way.
+      if (ui?.lastDuplicateId != null && events.length === shown) return;
+      shown = events.length;
       const interrupted = frame !== null;
       cancel();
-      const state = view(events, ui);
+      const state = view(events, { ...ui, lastDuplicateId: null }); // the sentence below tells of repeats
       const { markup, label } = draw(state, ui);
       if (paint !== markup) {
         svg.innerHTML = markup;
@@ -17559,6 +17601,7 @@ function mountUser(stage, { reducedMotion = false, clock } = {}, view, draw, mot
 
   let destroyed = false;
   let paint = null;
+  let shown = -1;
   let overlay = null;
   let frame = null;
   let generation = 0;
@@ -17574,9 +17617,12 @@ function mountUser(stage, { reducedMotion = false, clock } = {}, view, draw, mot
   return {
     show(events, newest, ui) {
       if (destroyed) return;
+      // A repeated message changes nothing, not even a movement still under way.
+      if (ui?.lastDuplicateId != null && events.length === shown) return;
+      shown = events.length;
       const interrupted = frame !== null;
       cancel();
-      const state = view(events, ui);
+      const state = view(events, { ...ui, lastDuplicateId: null }); // the sentence below tells of repeats
       const { markup, label } = draw(state, ui);
       if (paint !== markup) {
         svg.innerHTML = markup;
@@ -17863,7 +17909,9 @@ function deriveOneArm(events) {
       if (scheduled.length === 0) continue;
       if (jammed) {
         // Time passes while the arm is jammed: overdue bells pile up unstruck.
-        now += 5;
+        // Far enough that at least two bells are missed, if two are set.
+        const later = scheduled.map((s) => s.dueAt).filter((at) => at > now).sort((a, b) => a - b);
+        now = Math.max(now + 5, later[1] ?? 0);
         const overdue = scheduled.filter((s) => s.dueAt <= now).sort((a, b) => (a.dueAt - b.dueAt) || (a.seq - b.seq));
         lastStruck = [];
         last = { kind: "jammed-tick", now, overdueCount: overdue.length, index };
@@ -18406,6 +18454,8 @@ function deriveBookARest(events) {
         activeRest: activeRest ? { ...activeRest } : null,
         index,
       };
+    } else if ((ev.type === "claim" || ev.type === "race") && loopsPlayed === 0) {
+      continue; // the silence is sold only after the loop was heard whole
     } else if (ev.type === "claim" && (ev.player === "A" || ev.player === "B")) {
       const winner = activeRest || pendingRest;
       if (!winner) {
@@ -18454,12 +18504,12 @@ function deriveBookARest(events) {
   };
 }
 
-const BOOK_A_REST_RULE = `// one silence for sale; commit synchronously, apply at the next bar
+const BOOK_A_REST_RULE = `// one silence for sale; commit synchronously, apply the next time round
 const current = sql.exec("SELECT owner, beat FROM rest WHERE id = 1").one();
 if (current.owner !== null) return { ok: false, owner: current.owner };
-sql.exec("UPDATE rest SET owner = ?, beat = ?, active_from_bar = ? WHERE id = 1",
-  player, beat, bar + 1);
-broadcastScore({ owner: player, beat, activeFromBar: bar + 1 });`;
+sql.exec("UPDATE rest SET owner = ?, beat = ?, active_from_pass = ? WHERE id = 1",
+  player, beat, pass + 1);
+broadcastScore({ owner: player, beat, activeFromPass: pass + 1 });`;
 
 exports.deriveDibs = deriveDibs;
 exports.deriveBookARest = deriveBookARest;

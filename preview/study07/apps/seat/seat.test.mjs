@@ -129,7 +129,7 @@ test("book-a-rest: two whole passes, one claim wins, change takes effect only at
   assert.equal(s.pendingRest, null);
   assert.equal(s.activeRest.owner, "A");
   assert.equal(s.last.activated, true);
-  assert.match(BOOK_A_REST_RULE, /active_from_bar/);
+  assert.match(BOOK_A_REST_RULE, /active_from_pass/);
 });
 
 test("book-a-rest: Web Audio plays 8 notes whole, then 7 notes after rest activates, respects mute and destroy", () => {

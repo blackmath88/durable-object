@@ -61,6 +61,7 @@ export function mountMemory(stage, { reducedMotion = false, clock } = {}, view, 
 
   let destroyed = false;
   let paint = null;
+  let shown = -1;
   let overlay = null;
   let frame = null;
   let generation = 0;
@@ -76,9 +77,12 @@ export function mountMemory(stage, { reducedMotion = false, clock } = {}, view, 
   return {
     show(events, newest, ui) {
       if (destroyed) return;
+      // A repeated message changes nothing, not even a movement still under way.
+      if (ui?.lastDuplicateId != null && events.length === shown) return;
+      shown = events.length;
       const interrupted = frame !== null;
       cancel();
-      const state = view(events, ui);
+      const state = view(events, { ...ui, lastDuplicateId: null }); // the sentence below tells of repeats
       const { markup, label } = draw(state, ui);
       if (paint !== markup) {
         svg.innerHTML = markup;

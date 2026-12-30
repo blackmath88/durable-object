@@ -105,59 +105,37 @@ test("one-commit: first edit sets alarm, others join, lost receipt retries same 
   assert.match(oneCommit.report(before, { lastDuplicateId: "s3" }), /s3/);
 });
 
-test("one-commit: executing the rule snippet agrees with deriveOneCommit", async () => {
-  // Run a minimal Durable Object storage shim executing the exact logic shown in ONE_COMMIT_RULE.
-  assert.match(ONE_COMMIT_RULE, /storage\.delete\(keys\)/);
-  const map = new Map();
-  let alarm = null;
-  let now = 0;
-  let bSeq = 0;
-  const receiver = new Set();
+test("one-commit: the displayed rule itself keeps an edit that arrives before the retry", async () => {
+  const [save, alarm] = ONE_COMMIT_RULE.split(/^\/\/ in alarm\(\).*$/m);
+  const Async = (async () => {}).constructor;
+  const runSave = new Async("storage", "now", "id", "text", save);
+  const runAlarm = new Async("storage", "now", "nextBatchId", "send", alarm);
+  const map = new Map(), receiver = new Map();
+  let due = null, batches = 0;
   const storage = {
-    async getAlarm() { return alarm; },
-    async setAlarm(t) { alarm = t; },
-    async put(k, v) { map.set(k, v); },
-    async get(k) { return map.get(k); },
-    async delete(k) {
-      if (Array.isArray(k)) k.forEach((key) => map.delete(key));
-      else map.delete(k);
-    },
+    getAlarm: async () => due, setAlarm: async (t) => { due = t; },
+    get: async (k) => structuredClone(map.get(k)), put: async (k, v) => { map.set(k, structuredClone(v)); },
+    list: async ({ prefix }) => new Map([...map].filter(([k]) => k.startsWith(prefix))),
+    delete: async (keys) => { for (const k of keys) map.delete(k); },
   };
-  const pending = () => new Map([...map.entries()].filter(([k]) => k !== "batchId"));
-  const nextBatchId = () => `b${++bSeq}`;
-
-  async function save(editId) {
-    now += 1;
-    if ((await storage.getAlarm()) == null) await storage.setAlarm(now + 10_000);
-    await storage.put(editId, "edit");
-  }
-  async function runAlarm(loseReceipt) {
-    const keys = [...pending().keys()];
-    const batchId = (await storage.get("batchId")) ?? nextBatchId();
-    await storage.put("batchId", batchId);
-    receiver.add(batchId); // receiver keeps each batchId once
-    if (loseReceipt) return; // failed before delete
-    await storage.delete(keys);
-    await storage.delete("batchId");
-    alarm = pending().size > 0 ? now + 10_000 : null;
-  }
-
-  await save("e1");
-  await save("e2");
-  await runAlarm(true); // lost receipt after receiver got b1
-  await save("e3"); // arrives during sending
-  await runAlarm(false); // retry b1 -> deletes e1,e2,e3? Wait: snapshot of b1 is e1,e2!
-  // Verify simulation matches: b1 kept once, e3 remains queued
+  const ring = (lose) => { due = null; return runAlarm(storage, 0, () => `b${++batches}`, async (envelope) => {
+    if (!receiver.has(envelope.id)) receiver.set(envelope.id, envelope.edits.map(([key]) => key));
+    if (lose) throw new Error("receipt lost");
+  }); };
+  await runSave(storage, 0, "e1", "one");
+  await runSave(storage, 0, "e2", "two");
+  await assert.rejects(ring(true));
+  await runSave(storage, 0, "e3", "three");
+  await ring(false);
   const sim = deriveOneCommit([
-    { id: "1", type: "save", count: 1 },
-    { id: "2", type: "save", count: 1 },
-    { id: "3", type: "alarm", loseReceipt: true },
-    { id: "4", type: "save", count: 1 },
-    { id: "5", type: "alarm", loseReceipt: false },
+    { id: "1", type: "save" }, { id: "2", type: "save" }, { id: "3", type: "alarm", loseReceipt: true },
+    { id: "4", type: "save" }, { id: "5", type: "alarm" },
   ]);
+  assert.deepEqual([...map.keys()], sim.queued.map((q) => "edit:" + q.id));
   assert.equal(receiver.size, sim.keptBatches.length);
-  assert.equal(sim.queued.length, 1);
-  assert.equal(sim.queued[0].id, "e3");
+  assert.ok(due !== null && sim.alarmAt !== null);
+  await ring(false);
+  assert.deepEqual([...receiver.values()].flat(), ["edit:e1", "edit:e2", "edit:e3"], "every edit kept, each once");
 });
 
 test("picture-of-applause: fixed 10s cut-off excludes late taps even when alarm is late, prints order of arrival", () => {

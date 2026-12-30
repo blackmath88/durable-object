@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handoff, placement } from "./handoff.js";
-import { roofView } from "./loud-roof.js";
+import roof, { roofView } from "./loud-roof.js";
 import { addressSeed, addressView } from "./forwarding-address.js";
 
 test("the street queue waits; the old writer closes and drains before the copy and publication", () => {
@@ -46,4 +46,19 @@ test("a card pays for every old address; short notes do not erase the diary", ()
   assert.deepEqual(add("send").card, [1, 5, 6]);
   add("address", { from: 6 });
   assert.deepEqual(add("send").card, [6]);
+});
+
+test("the displayed roof rule never leaves two writers", async () => {
+  const writers = new Set(["street"]), log = [];
+  const place = (name) => new Proxy({}, { get: (_, step) => async () => {
+    log.push(`${name}.${step}`);
+    if (step === "close") writers.delete(name);
+    if (step === "open") writers.add(name);
+    assert.ok(writers.size <= 1);
+    return ["reading"];
+  } });
+  const Async = (async () => {}).constructor;
+  await new Async("street", "annex", "roof", roof.rule())(place("street"), place("annex"), "loud");
+  assert.deepEqual(log, ["street.close", "street.export", "annex.import", "annex.open", "street.forward"]);
+  assert.deepEqual([...writers], ["annex"]);
 });

@@ -46,6 +46,7 @@ export function deriveDressingRoom(events) {
       const band = BANDS[s.bandIndex];
       const foundBlank = !s.setup;
       if (s.setup) {
+        s.hour += 1; // opening the occupied room is a visit like any other
         s.alarmAt = s.hour + TTL_HOURS;
       }
       return { kind: "open", band: band.name, foundBlank };
@@ -65,7 +66,7 @@ export function dressingRoomView(events, ui) {
   const hasData = Boolean(s.setup);
   const last = s.last;
 
-  let report = `${s.setup?.name ?? currentBand.name} left mirror lights, kettle, and a rider note on room:backstage-2; the alarm deletes all data at ${formatHour(s.alarmAt ?? 2)}.`;
+  let report = `${s.setup?.name ?? currentBand.name} left mirror lights, kettle, and a rider note on room:backstage-2; an alarm set for ${formatHour(s.alarmAt ?? 2)} will delete it all.`;
   if (ui?.lastDuplicateId) {
     report = `Room message ${ui.lastDuplicateId} arrived twice and changed nothing.`;
   } else if (last?.kind === "visit") {
@@ -74,12 +75,12 @@ export function dressingRoomView(events, ui) {
       : `Visited at ${formatHour(last.hour)}: every visit moves the alarm further away, now ${formatHour(last.alarmAt)}.`;
   } else if (last?.kind === "expire") {
     report = last.hadSetup
-      ? `Quiet time passed (${formatHour(last.hour)}): the alarm ran deleteAll() and wiped the setup. Only the data goes; room:backstage-2 still works.`
+      ? `Quiet time passed (${formatHour(last.hour)}): this time the alarm rang punctually and deleteAll() wiped the setup. Only the data goes; room:backstage-2 still works.`
       : `Quiet time passed (${formatHour(last.hour)}); the room was already blank.`;
   } else if (last?.kind === "open") {
     report = last.foundBlank
       ? `${last.band} opened room:backstage-2 and found a blank tablet; the old band's data is gone, while the room name still works.`
-      : `${last.band} opened room:backstage-2 before expiry and saw the setup ${s.setup.name} left (pushing the alarm back to ${formatHour(s.alarmAt)}).`;
+      : `${last.band} opened room:backstage-2 before expiry and saw the setup ${s.setup.name} left; that visit moves the alarm to ${formatHour(s.alarmAt)}.`;
   } else if (last?.kind === "save") {
     report = `${last.band} saved their lights, kettle, and rider note on room:backstage-2; cleanup alarm set for ${formatHour(last.alarmAt)}.`;
   }

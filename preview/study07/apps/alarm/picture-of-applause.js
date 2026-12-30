@@ -123,12 +123,17 @@ export function deriveApplause(events) {
       // Clock moves past cutoff without the alarm firing yet; a late guest taps.
       now = cutoffAt + 2;
       phase = "overdue";
-      const lateSeat = nextUnheardSeat() ?? order.at(-1);
-      refused.push({ seat: lateSeat, at: now });
-      last = { kind: "late-tap", seat: lateSeat, at: now, cutoffAt, index };
+      const lateSeat = nextUnheardSeat();
+      if (lateSeat === null) {
+        last = { kind: "late-alarm", index }; // everybody was in time: nobody left to refuse
+      } else {
+        refused.push({ seat: lateSeat, at: now });
+        last = { kind: "late-tap", seat: lateSeat, at: now, cutoffAt, index };
+      }
     } else if (ev.type === "late-tap" && phase === "overdue") {
+      const lateSeat = nextUnheardSeat();
+      if (lateSeat === null) continue;
       now += 1;
-      const lateSeat = nextUnheardSeat() ?? order.at(-1);
       refused.push({ seat: lateSeat, at: now });
       last = { kind: "late-tap", seat: lateSeat, at: now, cutoffAt, index };
     } else if (ev.type === "alarm" && (phase === "collecting" || phase === "overdue")) {
@@ -160,6 +165,7 @@ export function deriveApplause(events) {
     refused: refused.map((r) => ({ ...r })),
     printedAt,
     alarmWasLate,
+    allHeard: accepted.length + refused.length >= SEATS.length,
     allTapped: accepted.length >= SEATS.length,
     last,
   };
@@ -325,7 +331,7 @@ export function applauseReport(events, ui) {
   const s = deriveApplause(events);
   const last = s.last;
   if (!last) {
-    return "Twelve seats are quiet; start a clap from any seat to open a fixed ten-second exposure.";
+    return "Twelve seats are quiet; choose where the clap starts to open a fixed ten-second exposure.";
   }
   if (last.kind === "start") {
     return `Clap started at ${SEATS[last.seat].name}, opening a fixed ten-second cut-off and arming one alarm.`;
@@ -333,12 +339,15 @@ export function applauseReport(events, ui) {
   if (last.kind === "wave") {
     return `${last.seats.length} more ${last.seats.length === 1 ? "seat" : "seats"} tapped before the cut-off (${last.total} recorded in order of arrival).`;
   }
+  if (last.kind === "late-alarm") {
+    return "The ten seconds are over and the alarm is late, but all twelve seats were in time.";
+  }
   if (last.kind === "late-tap") {
     return `${SEATS[last.seat].name} tapped after the ten-second cut-off and was refused, although the alarm has not rung yet: the cut-off time decides, not the alarm.`;
   }
   if (last.kind === "print") {
     if (last.late) {
-      return `The late alarm printed ${last.count} ${last.count === 1 ? "seat" : "seats"} in order of arrival and kept out ${last.refusedCount} late ${last.refusedCount === 1 ? "tap" : "taps"}; the exposure shows receipt order, not how sound travels.`;
+      return `The late alarm printed ${last.count} ${last.count === 1 ? "seat" : "seats"} in order of arrival${last.refusedCount ? ` and kept out ${last.refusedCount} late ${last.refusedCount === 1 ? "tap" : "taps"}` : ""}; the exposure shows receipt order, not how sound travels.`;
     }
     return `The alarm printed ${last.count} ${last.count === 1 ? "seat" : "seats"} in order of arrival; it records receipt order, not how sound travels.`;
   }
@@ -407,7 +416,7 @@ export function applauseControls(events, ui) {
     },
     {
       label: "Late guest taps",
-      disabled: false,
+      disabled: s.allHeard,
       event: () => ({ type: "late-tap" }),
     },
   ];

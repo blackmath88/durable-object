@@ -437,21 +437,26 @@ export function oneCommitControls(events) {
     },
     {
       label: "Save 3 edits",
-      disabled: full,
+      disabled: (inFlight ? s.waiting : s.queued).length + 3 > MAX_PENDING,
       event: () => ({ type: "save", count: 3 }),
     },
   ];
 }
 
-export const ONE_COMMIT_RULE = `if ((await storage.getAlarm()) == null) await storage.setAlarm(now + 10_000);
-await storage.put(editId, text);
-// in alarm():
-const keys = [...pending.keys()]; // only what is ready now
-const batchId = (await storage.get("batchId")) ?? nextBatchId();
-await storage.put("batchId", batchId);
-await send(batchId, keys); // receiver keeps each batchId once
-await storage.delete(keys); // newer edits stay for the next envelope
-await storage.delete("batchId");`;
+export const ONE_COMMIT_RULE = `// saving an edit:
+if ((await storage.getAlarm()) == null) await storage.setAlarm(now + 10_000);
+await storage.put("edit:" + id, text);
+// in alarm(): seal the envelope once, so a retry sends exactly the same edits
+let envelope = await storage.get("envelope");
+if (!envelope) {
+  const edits = await storage.list({ prefix: "edit:" });
+  envelope = { id: nextBatchId(), edits: [...edits] };
+  await storage.put("envelope", envelope);
+}
+await send(envelope); // the receiver keeps each envelope id once
+await storage.delete([...envelope.edits.map(([key]) => key), "envelope"]);
+const newer = await storage.list({ prefix: "edit:" });
+if (newer.size > 0) await storage.setAlarm(now + 10_000);`;
 
 export default {
   slug: "one-commit",

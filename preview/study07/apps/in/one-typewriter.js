@@ -148,7 +148,7 @@ export function drawTypewriter(s, { progress = 1, animated = false } = {}) {
     fill: "var(--mid)",
   });
 
-  const aria = `A crowd plays one typewriter. Tables typed ${s.tables.join(", ")}. Policy: ${policyLabel}. Printed: ${s.text || "blank sheet"}.`;
+  const aria = `A crowd plays one typewriter. Tables ${s.hasBurst ? "typed" : "are ready to type"} ${s.tables.join(", ")}. Policy: ${policyLabel}. Printed: ${s.text || "blank sheet"}.`;
   return { markup: out, aria };
 }
 
