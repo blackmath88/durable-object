@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>radio:kitchen</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--sub:light-dark(#f9f9f9,#161616);--ink:light-dark(#0d0d0d,#fff);--inv:light-dark(#fff,#0d0d0d);--mid:light-dark(#5d5d5d,#afafaf);--dim:light-dark(#767676,#8f8f8f);--ring:light-dark(#b9b9b9,#4f4f4f);--soft:light-dark(#ededed,#282828);--line:light-dark(#0000001a,#ffffff1f);--blue:light-dark(#0285ff,#339cff);--red:light-dark(#e02e2a,#ff6764);--lift:light-dark(#fff,#414141);--ease:cubic-bezier(.19,1,.22,1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 ui-sans-serif,-apple-system,system-ui,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.page{max-width:960px;margin:0 auto;padding:16px clamp(14px,3vw,28px) 16px;display:flex;flex-direction:column;gap:10px;min-height:100svh}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:6px}
+.voice{display:flex;flex-direction:column;gap:5px}
+.dots{display:flex;gap:7px;align-items:center}
+.dot{width:8px;height:8px;border-radius:99px;border:1.5px solid var(--ring);background:transparent}
+.dot.done{background:var(--ink);border-color:var(--ink)}
+.dot.now{background:var(--blue);border-color:var(--blue)}
+.sentence{margin:0;font-size:clamp(22px,3vw,28px);line-height:1.12;font-weight:600;letter-spacing:-.025em}
+.plain{margin:0;font-size:15px;color:var(--mid);max-width:64ch;min-height:1.45em}
+.util{display:flex;gap:12px;flex-shrink:0;padding-top:2px}
+.u-btn{font-size:13px;color:var(--mid);padding:4px 6px;border-bottom:1px solid transparent}
+.u-btn:hover{color:var(--ink);border-bottom-color:var(--ring)}
+
+.bench-wrap{position:relative;width:100%;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--sub);touch-action:none;user-select:none}
+#bench{display:block;width:100%;height:auto;max-height:496px}
+.hit{cursor:pointer}
+.hit:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.reg{padding:10px 12px 12px 0;display:flex;flex-direction:column;gap:2px}
+.reg+.reg{border-left:1px solid var(--line);padding-left:12px}
+.reg-k{font-size:12px;color:var(--dim)}
+.reg-v{font-size:15px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.reg-s{font-size:13px;color:var(--mid)}
+.reg-v.changed{color:var(--blue)}
+.reg-v.refused{color:var(--red)}
+
+.foot{font-size:13px;color:var(--dim);margin-top:auto}
+
+@media (max-width:680px){
+  .page{padding:14px 12px 18px;gap:10px}
+  .head{flex-direction:column;gap:6px;padding-bottom:6px}
+  .page{position:relative}
+  .util{position:absolute;top:6px;right:12px}
+  #bench{max-height:none}
+  .ledger{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reg:nth-child(3){border-left:0;padding-left:0;border-top:1px solid var(--line)}
+  .reg:nth-child(4){border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <div class="voice">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <h1 class="sentence" id="sentence" aria-live="polite">I have a name.</h1>
+      <p class="plain" id="plain" aria-live="polite">Two rooms reach one radio; knowing the name is not permission.</p>
+    </div>
+    <div class="util">
+      <button class="u-btn" id="theme-btn" type="button">Dark</button>
+      <button class="u-btn" id="reset-btn" type="button">Reset</button>
+    </div>
+  </header>
+
+  <main class="bench-wrap">
+    <svg id="bench" viewBox="0 0 640 360" role="application" aria-label="Radio bench">
+      <g id="scene"></g>
+      <g id="fx"></g>
+    </svg>
+  </main>
+
+  <section class="ledger" aria-label="Radio registers">
+    <div class="reg">
+      <span class="reg-k">Name</span>
+      <span class="reg-v mono" id="r-name">radio:kitchen</span>
+      <span class="reg-s" id="r-name-s">address only</span>
+    </div>
+    <div class="reg">
+      <span class="reg-k">Wishes</span>
+      <span class="reg-v" id="r-wish">none</span>
+      <span class="reg-s" id="r-wish-s">alarm 07:00</span>
+    </div>
+    <div class="reg">
+      <span class="reg-k">Body</span>
+      <span class="reg-v" id="r-body">none (#0)</span>
+      <span class="reg-s" id="r-body-s">higher number wins</span>
+    </div>
+    <div class="reg">
+      <span class="reg-k">Last report</span>
+      <span class="reg-v" id="r-rep">unknown</span>
+      <span class="reg-s" id="r-rep-s">unobserved</span>
+    </div>
+  </section>
+
+  <footer class="foot">Local simulation in this page.</footer>
+</div>
+
+<script id="rules">
+const SENTENCES = [
+  "I have a name.",
+  "I remember my station.",
+  "I can sleep.",
+  "I can wake.",
+  "I can reject commands.",
+  "I can change bodies.",
+];
+
+const STATIONS = ["88.7", "94.2", "101.5"];
+
+function clone(s) {
+  return JSON.parse(JSON.stringify(s));
+}
+
+function createRadio(name = "radio:kitchen") {
+  return {
+    name,
+    wishes: {
+      station: null,
+      alarm: "07:00",
+      bulletinRead: false,
+      history: [],
+    },
+    body: {
+      id: null,
+      gen: 0,
+      hasSpeaker: false,
+      attached: false,
+    },
+    report: {
+      status: "unknown",
+      station: null,
+      missing: null,
+      fromBody: null,
+      fromGen: 0,
+    },
+    awake: true,
+    memory: {
+      note: null,
+      wokeBy: null,
+    },
+    remotes: {
+      kitchen: { opened: false, allowed: true },
+      hall: { opened: false, allowed: true },
+    },
+    seen: {
+      s1: false,
+      s2: false,
+      s3: false,
+      s4: false,
+      s5: false,
+      s6: false,
+    },
+    last: {
+      kind: "init",
+      ok: true,
+      from: null,
+      detail: "",
+      refusedGen: null,
+    },
+  };
+}
+
+function openFrom(state, place) {
+  const s = clone(state);
+  if (!s.remotes[place]) return s;
+  s.awake = true;
+  s.memory.note = "opened from " + place;
+  s.remotes[place].opened = true;
+  if (s.remotes.kitchen.opened && s.remotes.hall.opened) {
+    s.seen.s1 = true;
+  }
+  s.last = { kind: "open", ok: true, from: place, detail: s.name, refusedGen: null };
+  return s;
+}
+
+function openBoth(state) {
+  return openFrom(openFrom(state, "kitchen"), "hall");
+}
+
+function setStation(state, place, station) {
+  const s = clone(state);
+  const remote = s.remotes[place];
+  s.awake = true;
+  if (!remote || !remote.allowed) {
+    s.seen.s5 = true;
+    s.last = { kind: "refused_cmd", ok: false, from: place, detail: station, refusedGen: null };
+    return s;
+  }
+  remote.opened = true;
+  if (s.remotes.kitchen.opened && s.remotes.hall.opened) s.seen.s1 = true;
+  s.wishes.station = station;
+  s.memory.note = "tuned " + station;
+  if (!s.body.attached) {
+    s.report = { status: "unknown", station: null, missing: null, fromBody: null, fromGen: 0 };
+    s.seen.s2 = true;
+  }
+  s.last = { kind: "wish", ok: true, from: place, detail: station, refusedGen: null };
+  return s;
+}
+
+function goToSleep(state) {
+  const s = clone(state);
+  s.awake = false;
+  s.memory = { note: null, wokeBy: null };
+  s.seen.s3 = true;
+  s.last = { kind: "sleep", ok: true, from: null, detail: "memory emptied", refusedGen: null };
+  return s;
+}
+
+function ringAlarm(state, label = "07:00 bulletin", late = false) {
+  const s = clone(state);
+  const wasAsleep = !s.awake;
+  s.awake = true;
+  s.memory = {
+    note: wasAsleep ? "woke from storage" : "alarm checked",
+    wokeBy: "alarm",
+  };
+  s.seen.s4 = true;
+  if (s.wishes.bulletinRead) {
+    s.last = { kind: "alarm_dup", ok: true, from: "alarm", detail: label, refusedGen: null };
+    return s;
+  }
+  s.wishes.bulletinRead = true;
+  s.wishes.history.push(label);
+  s.last = { kind: "wake", ok: true, from: "alarm", detail: late ? label + " (late)" : label, refusedGen: null };
+  return s;
+}
+
+function revokeRemote(state, place) {
+  const s = clone(state);
+  if (!s.remotes[place]) return s;
+  s.remotes[place].allowed = false;
+  s.last = { kind: "revoke", ok: true, from: place, detail: "permission removed", refusedGen: null };
+  return s;
+}
+
+function attachBody(state, bodyId, hasSpeaker) {
+  const s = clone(state);
+  const prevId = s.body.attached ? s.body.id : null;
+  const nextGen = s.body.gen + 1;
+  s.awake = true;
+  s.body = {
+    id: bodyId,
+    gen: nextGen,
+    hasSpeaker: Boolean(hasSpeaker),
+    attached: true,
+  };
+  if (!hasSpeaker) {
+    s.report = {
+      status: "missing",
+      station: null,
+      missing: "speaker",
+      fromBody: bodyId,
+      fromGen: nextGen,
+    };
+  } else {
+    s.report = {
+      status: "unknown",
+      station: null,
+      missing: null,
+      fromBody: bodyId,
+      fromGen: nextGen,
+    };
+  }
+  s.last = {
+    kind: prevId && prevId !== bodyId ? "swap" : "attach",
+    ok: true,
+    from: bodyId,
+    detail: prevId ? prevId + "->" + bodyId : bodyId,
+    refusedGen: null,
+  };
+  return s;
+}
+
+function receiveReport(state, bodyId, gen, observed) {
+  const s = clone(state);
+  if (!s.body.attached || gen < s.body.gen || bodyId !== s.body.id) {
+    if (bodyId === "A" && s.body.id === "B" && gen < s.body.gen) {
+      s.seen.s6 = true;
+    }
+    s.last = {
+      kind: "refused_report",
+      ok: false,
+      from: bodyId,
+      detail: observed && observed.status ? observed.status : "report",
+      refusedGen: gen,
+    };
+    return s;
+  }
+  s.report = {
+    status: observed.status || "unknown",
+    station: observed.station || null,
+    missing: observed.missing || null,
+    fromBody: bodyId,
+    fromGen: gen,
+  };
+  s.last = {
+    kind: "report_ok",
+    ok: true,
+    from: bodyId,
+    detail: s.report.status,
+    refusedGen: null,
+  };
+  return s;
+}
+
+function detachBody(state) {
+  const s = clone(state);
+  const old = s.body.id;
+  s.body = {
+    id: null,
+    gen: s.body.gen,
+    hasSpeaker: false,
+    attached: false,
+  };
+  s.report = {
+    status: "unknown",
+    station: null,
+    missing: null,
+    fromBody: null,
+    fromGen: 0,
+  };
+  s.last = { kind: "detach", ok: true, from: old, detail: "nothing attached", refusedGen: null };
+  return s;
+}
+
+function currentSentence(state) {
+  const flags = [state.seen.s1, state.seen.s2, state.seen.s3, state.seen.s4, state.seen.s5, state.seen.s6];
+  const doneCount = flags.filter(Boolean).length;
+  let index = flags.findIndex((f) => !f);
+  if (index === -1) index = 5;
+  return { index, text: SENTENCES[index], flags, doneCount };
+}
+
+function describeLast(state) {
+  const l = state.last;
+  if (l.kind === "init") return "Two rooms reach one radio; knowing the name is not permission.";
+  if (l.kind === "open") {
+    return state.seen.s1
+      ? "Kitchen and Hall reached one radio; knowing the name is not permission."
+      : "Opened from " + l.from + ".";
+  }
+  if (l.kind === "wish") {
+    return state.body.attached
+      ? "Wish saved: " + l.detail + ". Waiting for the attached body to report."
+      : "Wish saved: " + l.detail + ". Nothing is connected, so playback is unknown.";
+  }
+  if (l.kind === "sleep") return "Memory emptied while quiet. Name and station stayed in storage; sleep is not a power switch.";
+  if (l.kind === "wake") return "The 07:00 alarm woke it late. It kept " + (state.wishes.station || "no station") + " and read the bulletin once.";
+  if (l.kind === "alarm_dup") return "The 07:00 alarm rang twice. Storage kept the bulletin read once.";
+  if (l.kind === "revoke") return "Hall lost its permission while its delayed command was on the wire.";
+  if (l.kind === "refused_cmd") return "Refused " + l.detail + " from " + l.from + ". The radio cannot silence a speaker it cannot reach.";
+  if (l.kind === "attach") {
+    return state.body.hasSpeaker
+      ? "Unit " + state.body.id + " took the socket as #" + state.body.gen + "."
+      : "Unit " + state.body.id + " (#" + state.body.gen + ") lacks a speaker.";
+  }
+  if (l.kind === "swap") {
+    return "Sound stopped during the change. Unit " + state.body.id + " is #" + state.body.gen + (state.body.hasSpeaker ? "." : " and lacks a speaker.");
+  }
+  if (l.kind === "report_ok") {
+    return state.report.status === "playing"
+      ? "Unit " + state.report.fromBody + " (#" + state.report.fromGen + ") reported playing " + state.report.station + "."
+      : "Unit " + state.report.fromBody + " (#" + state.report.fromGen + ") reported " + state.report.status + ".";
+  }
+  if (l.kind === "refused_report") {
+    return "Refused late report from Unit " + l.from + " (#" + l.refusedGen + "). Name, station and history are unchanged.";
+  }
+  if (l.kind === "detach") return "Nothing is attached. Name, station, history and #" + state.body.gen + " remain.";
+  return "";
+}
+</script>
+
+<script>
+(() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+  const svg = $("bench");
+  const sceneG = $("scene");
+  const fxG = $("fx");
+
+  const narrow = matchMedia("(max-width: 680px)");
+  const WIDE = {
+    kitchen: { x: 74, y: 112 },
+    hall: { x: 74, y: 248 },
+    keyPin: { x: 162, y: 222 },
+    radio: { x: 306, y: 174, r: 74 },
+    socket: { x: 394, y: 174 },
+    unitAHome: { x: 546, y: 104 },
+    unitBHome: { x: 546, y: 248 },
+    unitDocked: { x: 474, y: 174 },
+    alarm: { x: 306, y: 66 },
+    quiet: { x: 194, y: 80 },
+  };
+  // On a phone the units sit below the radio, so that the drawing keeps its size.
+  const TALL = {
+    kitchen: { x: 44, y: 92 },
+    hall: { x: 44, y: 220 },
+    keyPin: { x: 109, y: 190 },
+    radio: { x: 235, y: 150, r: 74 },
+    socket: { x: 326, y: 150 },
+    unitAHome: { x: 78, y: 372 },
+    unitBHome: { x: 290, y: 444 },
+    unitDocked: { x: 236, y: 372 },
+    alarm: { x: 235, y: 42 },
+    quiet: { x: 122, y: 52 },
+  };
+  let GEO = narrow.matches ? TALL : WIDE;
+  function fit() {
+    GEO = narrow.matches ? TALL : WIDE;
+    svg.setAttribute("viewBox", GEO === TALL ? "0 0 360 478" : "0 0 640 360");
+  }
+
+  let state = createRadio("radio:kitchen");
+  let packets = [];
+  let flashRed = 0;
+  let flashBlue = 0;
+  let drag = null;
+  let timers = [];
+  let pktId = 1;
+  let awayAt = null;
+  let lastA = null; // Unit A keeps sending with the number it once had
+
+  function schedule(fn, ms) {
+    const id = setTimeout(() => {
+      timers = timers.filter((t) => t !== id);
+      fn();
+    }, reduced ? Math.min(ms, 20) : ms);
+    timers.push(id);
+    return id;
+  }
+
+  function clearTimers() {
+    timers.forEach((id) => clearTimeout(id));
+    timers = [];
+  }
+
+  function easeBoth(t) {
+    const c = t < 0 ? 0 : t > 1 ? 1 : t;
+    return (1 - Math.cos(Math.PI * c)) / 2;
+  }
+
+  function sendPacket(from, to, label, color, onDone, ms = 620) {
+    if (reduced) {
+      if (onDone) onDone();
+      renderScene();
+      renderFx(performance.now());
+      return;
+    }
+    packets.push({
+      id: pktId++,
+      x0: from.x,
+      y0: from.y,
+      x1: to.x,
+      y1: to.y,
+      start: performance.now(),
+      ms,
+      label,
+      color,
+      onDone,
+    });
+  }
+
+  function applyState(next) {
+    state = next;
+    if (!state.last.ok) flashRed = performance.now() + 650;
+    else if (state.last.kind !== "init") flashBlue = performance.now() + 550;
+    syncText();
+    renderScene();
+    renderFx(performance.now());
+  }
+
+  function doOpen(place) {
+    const pt = place === "kitchen" ? GEO.kitchen : GEO.hall;
+    sendPacket(pt, { x: GEO.radio.x - GEO.radio.r, y: GEO.radio.y }, place, "blue", () => {
+      applyState(openFrom(state, place));
+    });
+  }
+
+  function doOpenBoth() {
+    sendPacket(GEO.kitchen, { x: GEO.radio.x - GEO.radio.r, y: GEO.radio.y - 14 }, "Kitchen", "blue", () => {
+      applyState(openFrom(state, "kitchen"));
+    });
+    schedule(() => {
+      sendPacket(GEO.hall, { x: GEO.radio.x - GEO.radio.r, y: GEO.radio.y + 14 }, "Hall", "blue", () => {
+        applyState(openFrom(state, "hall"));
+      });
+    }, 160);
+  }
+
+  function doTune(station) {
+    sendPacket(GEO.kitchen, { x: GEO.radio.x - GEO.radio.r, y: GEO.radio.y }, station, "blue", () => {
+      const next = setStation(state, "kitchen", station);
+      applyState(next);
+      if (next.body.attached && next.body.hasSpeaker) {
+        const g = next.body.gen;
+        const b = next.body.id;
+        schedule(() => {
+          sendPacket(GEO.unitDocked, GEO.socket, "playing " + station, "blue", () => {
+            applyState(receiveReport(state, b, g, { status: "playing", station }));
+          });
+        }, 120);
+      }
+    });
+  }
+
+  function doSleep() {
+    applyState(goToSleep(state));
+  }
+
+  function doAlarm() {
+    sendPacket(GEO.alarm, { x: GEO.radio.x, y: GEO.radio.y - GEO.radio.r }, "07:00", "blue", () => {
+      applyState(ringAlarm(state, "07:00 bulletin", true));
+      schedule(() => {
+        sendPacket(GEO.alarm, { x: GEO.radio.x, y: GEO.radio.y - GEO.radio.r }, "07:00", "blue", () => {
+          applyState(ringAlarm(state, "07:00 bulletin", true));
+          if (!state.body.attached && state.body.gen === 0) {
+            schedule(() => doAttach("A"), 140);
+          }
+        });
+      }, 220);
+    });
+  }
+
+  function doRevokeHall() {
+    if (!state.remotes.hall.allowed) {
+      sendPacket(GEO.hall, { x: GEO.radio.x - GEO.radio.r, y: GEO.radio.y + 14 }, "88.7", "red", () => {
+        applyState(setStation(state, "hall", "88.7"));
+      });
+      return;
+    }
+    applyState(revokeRemote(state, "hall"));
+    schedule(() => {
+      sendPacket(GEO.hall, { x: GEO.radio.x - GEO.radio.r, y: GEO.radio.y + 14 }, "88.7", "red", () => {
+        applyState(setStation(state, "hall", "88.7"));
+      });
+    }, 120);
+  }
+
+  function doAttach(bodyId) {
+    const hasSpeaker = bodyId === "A";
+    const prevAttached = state.body.attached;
+    const prevId = state.body.id;
+    const prevStation = state.wishes.station || "94.2";
+
+    if (prevAttached && prevId === bodyId) {
+      applyState(detachBody(state));
+      return;
+    }
+
+    const next = attachBody(state, bodyId, hasSpeaker);
+    applyState(next);
+
+    if (hasSpeaker) {
+      const g = next.body.gen;
+      lastA = { gen: g };
+      schedule(() => {
+        const st = state.wishes.station;
+        if (st) {
+          sendPacket(GEO.unitDocked, GEO.socket, "playing " + st + " #" + g, "blue", () => {
+            applyState(receiveReport(state, bodyId, g, { status: "playing", station: st }));
+          });
+        }
+      }, 140);
+    }
+
+    if (lastA && bodyId === "B") {
+      const oldGen = lastA.gen;
+      schedule(() => {
+        sendPacket(GEO.unitAHome, GEO.socket, "#" + oldGen + " playing", "red", () => {
+          applyState(receiveReport(state, "A", oldGen, { status: "playing", station: prevStation }));
+        });
+      }, 160);
+    }
+  }
+
+  function doReset() {
+    clearTimers();
+    packets = [];
+    lastA = null;
+    flashRed = 0;
+    flashBlue = 0;
+    state = createRadio("radio:kitchen");
+    syncText();
+    renderScene();
+    renderFx(performance.now());
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      awayAt = Date.now();
+    } else if (awayAt !== null) {
+      awayAt = null;
+      if (state.awake) doSleep();
+    }
+  });
+
+  function syncText() {
+    const cur = currentSentence(state);
+    $("sentence").textContent = cur.text;
+    $("plain").textContent = describeLast(state);
+    $("dots").innerHTML = cur.flags
+      .map((done, i) => `<span class="dot${done ? " done" : i === cur.index ? " now" : ""}"></span>`)
+      .join("");
+
+    $("r-name").textContent = state.name;
+    $("r-name-s").textContent = state.awake ? "awake · address only" : "asleep · address only";
+
+    $("r-wish").textContent = state.wishes.station ? state.wishes.station : "none";
+    $("r-wish").className = "reg-v" + (state.last.kind === "wish" ? " changed" : "");
+    $("r-wish-s").textContent = state.wishes.history.length
+      ? state.wishes.history.join(", ") + " (" + state.wishes.history.length + ")"
+      : "alarm 07:00";
+
+    $("r-body").textContent = state.body.attached
+      ? "Unit " + state.body.id + " (#" + state.body.gen + ")"
+      : "none (#" + state.body.gen + ")";
+    $("r-body").className = "reg-v" + (state.last.kind === "swap" || state.last.kind === "attach" ? " changed" : "");
+    $("r-body-s").textContent = state.body.attached
+      ? (state.body.hasSpeaker ? "has speaker · higher wins" : "no speaker · higher wins")
+      : "higher number wins";
+
+    let repText = "unknown";
+    let repSub = "unobserved";
+    if (state.report.status === "playing") {
+      repText = "playing " + state.report.station;
+      repSub = "from Unit " + state.report.fromBody + " (#" + state.report.fromGen + ")";
+    } else if (state.report.status === "missing") {
+      repText = "missing: " + state.report.missing;
+      repSub = "from Unit " + state.report.fromBody + " (#" + state.report.fromGen + ")";
+    }
+    if (state.last.kind === "refused_report") {
+      repSub = "refused #" + state.last.refusedGen + " from Unit " + state.last.from;
+    }
+    $("r-rep").textContent = repText;
+    $("r-rep").className = "reg-v" + (state.last.kind === "refused_report" ? " refused" : state.last.kind === "report_ok" ? " changed" : "");
+    $("r-rep-s").textContent = repSub;
+  }
+
+  function unitPos(id) {
+    if (drag && drag.bodyId === id) return { x: drag.x, y: drag.y };
+    if (state.body.attached && state.body.id === id) return GEO.unitDocked;
+    return id === "A" ? GEO.unitAHome : GEO.unitBHome;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function drawUnit(id, hasSpeaker) {
+    const p = unitPos(id);
+    const attached = state.body.attached && state.body.id === id;
+    const w = 116, h = 58;
+    const x0 = p.x - w / 2, y0 = p.y - h / 2;
+    const stroke = attached ? "var(--blue)" : "var(--ink)";
+    const fill = attached ? "var(--ink)" : "var(--bg)";
+    const fg = attached ? "var(--inv)" : "var(--ink)";
+    const sub = attached ? "var(--inv)" : "var(--mid)";
+    const genTag = attached ? " #" + state.body.gen : "";
+    const cx = x0 + w - 24;
+
+    let cone = "";
+    if (hasSpeaker) {
+      cone =
+        `<circle cx="${cx}" cy="${p.y}" r="13" fill="none" stroke="${fg}" stroke-width="1.5"/>` +
+        `<circle cx="${cx}" cy="${p.y}" r="4.5" fill="${fg}"/>`;
+    } else {
+      cone =
+        `<circle cx="${cx}" cy="${p.y}" r="13" fill="none" stroke="${sub}" stroke-width="1.5" stroke-dasharray="3 3"/>` +
+        `<line x1="${cx - 6}" y1="${p.y - 6}" x2="${cx + 6}" y2="${p.y + 6}" stroke="${sub}" stroke-width="1.5"/>`;
+    }
+
+    return (
+      `<g class="hit" data-body="${id}" tabindex="0" role="button" aria-label="Unit ${id}, ${hasSpeaker ? "with speaker" : "without speaker"}, ${attached ? "attached" : "unplugged"}">` +
+      `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>` +
+      `<text x="${x0 + 11}" y="${p.y - 5}" font-size="13.5" font-weight="600" fill="${fg}">Unit ${id}${genTag}</text>` +
+      `<text x="${x0 + 11}" y="${p.y + 13}" font-size="11.5" fill="${sub}">${hasSpeaker ? "speaker" : "no speaker"}</text>` +
+      cone +
+      `</g>`
+    );
+  }
+
+  function focusKey(el) {
+    if (!el || !el.dataset) return null;
+    if (el.dataset.act) return `[data-act="${el.dataset.act}"]`;
+    if (el.dataset.room) return `[data-room="${el.dataset.room}"]`;
+    if (el.dataset.station) return `[data-station="${el.dataset.station}"]`;
+    if (el.dataset.body) return `[data-body="${el.dataset.body}"]`;
+    return null;
+  }
+
+  function renderScene() {
+    const prevFocus = sceneG.contains(document.activeElement) ? focusKey(document.activeElement) : null;
+    const R = GEO.radio;
+    let out = "";
+
+    // 1px wires from Kitchen & Hall
+    const kLink = state.remotes.kitchen.opened ? "var(--ink)" : "var(--ring)";
+    const hLink = !state.remotes.hall.allowed ? "var(--red)" : state.remotes.hall.opened ? "var(--ink)" : "var(--ring)";
+    out += `<line x1="${GEO.kitchen.x + 12}" y1="${GEO.kitchen.y}" x2="${R.x - R.r}" y2="${R.y - 16}" stroke="${kLink}" stroke-width="1"${state.remotes.kitchen.opened ? "" : ' stroke-dasharray="3 3"'}/>`;
+    out += `<line x1="${GEO.hall.x + 12}" y1="${GEO.hall.y}" x2="${R.x - R.r}" y2="${R.y + 16}" stroke="${hLink}" stroke-width="1"${state.remotes.hall.opened && state.remotes.hall.allowed ? "" : ' stroke-dasharray="3 3"'}/>`;
+
+    // 1px socket wire
+    out += `<line x1="${R.x + R.r}" y1="${R.y}" x2="${GEO.socket.x}" y2="${GEO.socket.y}" stroke="var(--ink)" stroke-width="1"/>`;
+    if (state.body.attached) {
+      const bp = unitPos(state.body.id);
+      out += GEO === TALL
+        ? `<path d="M ${GEO.socket.x} ${GEO.socket.y + 14} V ${bp.y - 29 - 12} H ${bp.x + 40} V ${bp.y - 29}" fill="none" stroke="var(--blue)" stroke-width="1"/>`
+        : `<line x1="${GEO.socket.x + 14}" y1="${GEO.socket.y}" x2="${bp.x - 58}" y2="${bp.y}" stroke="var(--blue)" stroke-width="1"/>`;
+    }
+
+    // Twin-place bridge between Kitchen & Hall
+    out += `<line x1="${GEO.kitchen.x}" y1="${GEO.kitchen.y + 14}" x2="${GEO.hall.x}" y2="${GEO.hall.y - 14}" stroke="var(--ring)" stroke-width="1"/>`;
+    out += `<g class="hit" data-act="open-both" tabindex="0" role="button" aria-label="Open radio from both Kitchen and Hall">` +
+      `<rect x="${GEO.kitchen.x - 34}" y="${(GEO.kitchen.y + GEO.hall.y) / 2 - 14}" width="68" height="24" rx="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>` +
+      `<text x="${GEO.kitchen.x}" y="${(GEO.kitchen.y + GEO.hall.y) / 2 + 2}" text-anchor="middle" font-size="12" font-weight="500" fill="var(--ink)">Both</text>` +
+      `</g>`;
+
+    // Kitchen terminal dot
+    out += `<g class="hit" data-room="kitchen" tabindex="0" role="button" aria-label="Open from Kitchen">` +
+      `<circle cx="${GEO.kitchen.x}" cy="${GEO.kitchen.y}" r="18" fill="transparent"/>` +
+      `<circle cx="${GEO.kitchen.x}" cy="${GEO.kitchen.y}" r="8" fill="${state.remotes.kitchen.opened ? "var(--ink)" : "var(--bg)"}" stroke="var(--ink)" stroke-width="1.5"/>` +
+      `<text x="${GEO.kitchen.x}" y="${GEO.kitchen.y - 16}" text-anchor="middle" font-size="13" font-weight="500" fill="var(--ink)">Kitchen</text>` +
+      `</g>`;
+
+    // Hall terminal dot
+    const hStroke = !state.remotes.hall.allowed ? "var(--red)" : "var(--ink)";
+    const hFill = !state.remotes.hall.allowed ? "var(--bg)" : state.remotes.hall.opened ? "var(--ink)" : "var(--bg)";
+    out += `<g class="hit" data-room="hall" tabindex="0" role="button" aria-label="Open from Hall">` +
+      `<circle cx="${GEO.hall.x}" cy="${GEO.hall.y}" r="18" fill="transparent"/>` +
+      `<circle cx="${GEO.hall.x}" cy="${GEO.hall.y}" r="8" fill="${hFill}" stroke="${hStroke}" stroke-width="1.5"/>` +
+      `<text x="${GEO.hall.x}" y="${GEO.hall.y + 24}" text-anchor="middle" font-size="13" font-weight="500" fill="${hStroke}">Hall</text>` +
+      `</g>`;
+
+    // Removable permission pin on Hall's wire
+    const kp = GEO.keyPin;
+    const allowed = state.remotes.hall.allowed;
+    out += `<g class="hit" data-act="revoke-hall" tabindex="0" role="button" aria-label="${allowed ? "Remove Hall permission" : "Hall permission removed; send delayed command"}">` +
+      `<rect x="${kp.x - 28}" y="${kp.y - 16}" width="56" height="32" fill="transparent"/>` +
+      (allowed
+        ? `<circle cx="${kp.x}" cy="${kp.y}" r="6" fill="var(--ink)"/><line x1="${kp.x}" y1="${kp.y - 13}" x2="${kp.x}" y2="${kp.y + 13}" stroke="var(--ink)" stroke-width="1.5"/>`
+        : `<circle cx="${kp.x}" cy="${kp.y}" r="6" fill="var(--bg)" stroke="var(--red)" stroke-width="1.5"/><line x1="${kp.x - 7}" y1="${kp.y - 7}" x2="${kp.x + 7}" y2="${kp.y + 7}" stroke="var(--red)" stroke-width="1.5"/>`) +
+      `<text x="${kp.x}" y="${kp.y + 26}" text-anchor="middle" font-size="12" font-weight="500" fill="${allowed ? "var(--mid)" : "var(--red)"}">${allowed ? "Hall key" : "Revoked"}</text>` +
+      `</g>`;
+
+    // 07:00 alarm on outer arc above radio
+    out += `<path d="M ${R.x - 42} ${R.y - R.r - 12} A ${R.r + 12} ${R.r + 12} 0 0 1 ${R.x + 42} ${R.y - R.r - 12}" fill="none" stroke="${state.wishes.bulletinRead ? "var(--blue)" : "var(--ring)"}" stroke-width="1.5"/>`;
+    out += `<g class="hit" data-act="alarm" tabindex="0" role="button" aria-label="Ring 07:00 alarm">` +
+      `<rect x="${R.x - 44}" y="${GEO.alarm.y - 18}" width="88" height="30" fill="transparent"/>` +
+      `<circle cx="${R.x}" cy="${R.y - R.r - 12}" r="5" fill="${state.wishes.bulletinRead ? "var(--blue)" : "var(--ink)"}"/>` +
+      `<text x="${R.x}" y="${GEO.alarm.y - 2}" text-anchor="middle" font-size="13" font-weight="500" fill="var(--ink)">07:00 alarm</text>` +
+      `</g>`;
+
+    // Quiet / sleep handle (clearly separated from radio circle)
+    out += `<g class="hit" data-act="quiet" tabindex="0" role="button" aria-label="Let radio go quiet and sleep">` +
+      `<rect x="${GEO.quiet.x - 32}" y="${GEO.quiet.y - 16}" width="64" height="32" fill="transparent"/>` +
+      `<circle cx="${GEO.quiet.x - 16}" cy="${GEO.quiet.y}" r="6" fill="var(--bg)" stroke="var(--mid)" stroke-width="1.5" stroke-dasharray="2.5 2"/>` +
+      `<text x="${GEO.quiet.x - 4}" y="${GEO.quiet.y + 4}" font-size="12.5" font-weight="500" fill="var(--mid)">Quiet</text>` +
+      `</g>`;
+
+    // Central Radio circle
+    out += `<circle cx="${R.x}" cy="${R.y}" r="${R.r}" fill="${state.awake ? "var(--ink)" : "var(--bg)"}" stroke="var(--ink)" stroke-width="1.5"/>`;
+
+    // Memory dashed circle inside top half
+    const memFg = state.awake ? "var(--inv)" : "var(--dim)";
+    out += `<circle cx="${R.x}" cy="${R.y - 30}" r="11" fill="none" stroke="${memFg}" stroke-width="1.5" stroke-dasharray="3 2.5"/>`;
+    if (state.awake && state.memory.note) {
+      out += `<circle cx="${R.x}" cy="${R.y - 30}" r="4" fill="var(--inv)"/>`;
+    }
+    out += `<text x="${R.x}" y="${R.y - 8}" text-anchor="middle" font-size="11.5" fill="${memFg}">${state.awake ? (state.memory.note ? "memory" : "memory empty") : "asleep"}</text>`;
+
+    // Storage plaque inside lower half
+    const stFill = state.awake ? "var(--bg)" : "var(--soft)";
+    out += `<rect x="${R.x - 48}" y="${R.y + 7}" width="96" height="40" rx="2" fill="${stFill}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    out += `<text x="${R.x}" y="${R.y + 24}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${esc(state.wishes.station || "no station")}</text>`;
+    out += `<text x="${R.x}" y="${R.y + 40}" text-anchor="middle" font-size="11" fill="var(--mid)">${state.wishes.bulletinRead ? "07:00 read once" : "storage"}</text>`;
+
+    // Monospace nameplate (only object names in monospace)
+    out += `<rect x="${R.x - 62}" y="${R.y + R.r + 12}" width="124" height="24" rx="4" fill="var(--soft)"/>`;
+    out += `<text x="${R.x}" y="${R.y + R.r + 28}" text-anchor="middle" class="mono" font-size="13" font-weight="500" fill="var(--ink)">${esc(state.name)}</text>`;
+
+    // Continuous station tuner rail beneath nameplate
+    const railY = R.y + 150;
+    out += `<line x1="${R.x - 74}" y1="${railY}" x2="${R.x + 74}" y2="${railY}" stroke="var(--ring)" stroke-width="1"/>`;
+    STATIONS.forEach((st, i) => {
+      const sx = R.x - 66 + i * 66;
+      const active = state.wishes.station === st;
+      out += `<g class="hit" data-station="${st}" tabindex="0" role="button" aria-label="Tune station ${st}">` +
+        `<rect x="${sx - 24}" y="${railY - 14}" width="48" height="32" fill="transparent"/>` +
+        `<circle cx="${sx}" cy="${railY}" r="${active ? 6.5 : 4.5}" fill="${active ? "var(--blue)" : "var(--bg)"}" stroke="${active ? "var(--blue)" : "var(--ink)"}" stroke-width="1.5"/>` +
+        `<text x="${sx}" y="${railY + 20}" text-anchor="middle" font-size="12.5" font-weight="${active ? 600 : 500}" fill="${active ? "var(--blue)" : "var(--mid)"}">${st}</text>` +
+        `</g>`;
+    });
+
+    // Body socket with generation number
+    out += `<circle cx="${GEO.socket.x}" cy="${GEO.socket.y}" r="14" fill="var(--bg)" stroke="${state.body.attached ? "var(--blue)" : "var(--ink)"}" stroke-width="1.5"/>`;
+    out += `<text x="${GEO.socket.x}" y="${GEO.socket.y + 4.5}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">#${state.body.gen}</text>`;
+
+    // Bodies Unit A and Unit B
+    out += drawUnit("A", true);
+    out += drawUnit("B", false);
+
+    // Persistent refused mark when an older body generation report was refused
+    if (state.last.kind === "refused_report") {
+      const rp = unitPos(state.last.from || "A");
+      const tall = GEO === TALL;
+      const rx0 = tall ? rp.x : rp.x - 58, ry0 = tall ? rp.y + 29 : rp.y;
+      const mx = tall ? rx0 : rx0 - 50, my = tall ? ry0 + 24 : ry0 + 6;
+      out += `<line x1="${rx0}" y1="${ry0}" x2="${tall ? mx : mx + 8}" y2="${tall ? my - 8 : my}" stroke="var(--red)" stroke-width="1" stroke-dasharray="3 3"/>`;
+      out += `<line x1="${mx - 5}" y1="${my - 5}" x2="${mx + 5}" y2="${my + 5}" stroke="var(--red)" stroke-width="1.8"/>`;
+      out += `<line x1="${mx + 5}" y1="${my - 5}" x2="${mx - 5}" y2="${my + 5}" stroke="var(--red)" stroke-width="1.8"/>`;
+      out += `<text x="${mx}" y="${tall ? my + 22 : my - 12}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--red)">#${state.last.refusedGen} refused</text>`;
+    }
+
+    sceneG.innerHTML = out;
+    if (prevFocus) {
+      const target = sceneG.querySelector(prevFocus);
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  function renderFx(now) {
+    const R = GEO.radio;
+    let out = "";
+    if (now < flashRed) {
+      out += `<circle cx="${R.x}" cy="${R.y}" r="${R.r + 4}" fill="none" stroke="var(--red)" stroke-width="2"/>`;
+    } else if (now < flashBlue) {
+      out += `<circle cx="${R.x}" cy="${R.y}" r="${R.r + 3}" fill="none" stroke="var(--blue)" stroke-width="1.5"/>`;
+    }
+    for (const m of packets) {
+      const t = easeBoth((now - m.start) / m.ms);
+      const px = m.x0 + (m.x1 - m.x0) * t;
+      const py = m.y0 + (m.y1 - m.y0) * t;
+      const col = m.color === "red" ? "var(--red)" : "var(--blue)";
+      const w = Math.max(24, m.label.length * 7.2 + 14);
+      out += `<rect x="${px - w / 2}" y="${py - 11}" width="${w}" height="22" rx="11" fill="${col}"/>`;
+      out += `<text x="${px}" y="${py + 4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">${esc(m.label)}</text>`;
+    }
+    fxG.innerHTML = out;
+  }
+
+  function svgPoint(e) {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const ctm = svg.getScreenCTM();
+    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+  }
+
+  function activateEl(el) {
+    if (!el) return;
+    if (el.dataset.act === "open-both") return doOpenBoth();
+    if (el.dataset.room) return doOpen(el.dataset.room);
+    if (el.dataset.station) return doTune(el.dataset.station);
+    if (el.dataset.act === "quiet") return doSleep();
+    if (el.dataset.act === "alarm") return doAlarm();
+    if (el.dataset.act === "revoke-hall") return doRevokeHall();
+    if (el.dataset.body) return doAttach(el.dataset.body);
+  }
+
+  svg.addEventListener("pointerdown", (e) => {
+    const hit = e.target.closest(".hit");
+    if (!hit) return;
+    if (hit.dataset.body) {
+      const id = hit.dataset.body;
+      const pt = svgPoint(e);
+      const pos = unitPos(id);
+      drag = { bodyId: id, pointerId: e.pointerId, startX: pt.x, startY: pt.y, ox: pos.x - pt.x, oy: pos.y - pt.y, x: pos.x, y: pos.y, moved: false };
+      svg.setPointerCapture(e.pointerId);
+      return;
+    }
+    activateEl(hit);
+  });
+
+  svg.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const pt = svgPoint(e);
+    if (Math.hypot(pt.x - drag.startX, pt.y - drag.startY) > 8) drag.moved = true;
+    const box = svg.viewBox.baseVal;
+    drag.x = Math.max(60, Math.min(box.width - 60, pt.x + drag.ox));
+    drag.y = Math.max(34, Math.min(box.height - 34, pt.y + drag.oy));
+    renderScene();
+  });
+
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const d = drag;
+    drag = null;
+    if (!d.moved) {
+      doAttach(d.bodyId);
+      return;
+    }
+    const dist = Math.hypot(d.x - GEO.unitDocked.x, d.y - GEO.unitDocked.y);
+    const wasAttached = state.body.attached && state.body.id === d.bodyId;
+    if (dist < 96) {
+      if (!wasAttached) doAttach(d.bodyId);
+      else renderScene();
+    } else if (wasAttached) {
+      applyState(detachBody(state));
+    } else {
+      renderScene();
+    }
+  }
+
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+
+  svg.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const hit = e.target.closest(".hit");
+    if (!hit) return;
+    e.preventDefault();
+    activateEl(hit);
+  });
+
+  $("reset-btn").addEventListener("pointerdown", (e) => { e.preventDefault(); doReset(); });
+  $("reset-btn").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doReset(); } });
+
+  const themeBtn = $("theme-btn");
+  function syncThemeBtn() {
+    const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    themeBtn.textContent = cur === "dark" ? "Light" : "Dark";
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+    syncThemeBtn();
+  }
+  themeBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); toggleTheme(); });
+  themeBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTheme(); } });
+  syncThemeBtn();
+
+  narrow.addEventListener("change", () => { fit(); renderScene(); });
+  fit();
+
+  let fxActive = false;
+  function frame(now) {
+    const needFx = packets.length > 0 || now < flashRed || now < flashBlue;
+    if (packets.length) {
+      const done = [];
+      packets = packets.filter((m) => {
+        if (now - m.start >= m.ms) {
+          done.push(m);
+          return false;
+        }
+        return true;
+      });
+      done.forEach((m) => m.onDone && m.onDone());
+    }
+    if (needFx || fxActive) {
+      renderFx(now);
+      fxActive = needFx;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  syncText();
+  renderScene();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Coat check</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--sub:light-dark(#f9f9f9,#161616);--ink:light-dark(#0d0d0d,#fff);--inv:light-dark(#fff,#0d0d0d);--mid:light-dark(#5d5d5d,#afafaf);--dim:light-dark(#767676,#8f8f8f);--ring:light-dark(#b9b9b9,#4f4f4f);--soft:light-dark(#ededed,#282828);--line:light-dark(#0000001a,#ffffff1f);--blue:light-dark(#0285ff,#339cff);--red:light-dark(#e02e2a,#ff6764);--lift:light-dark(#fff,#414141);--ease:cubic-bezier(.19,1,.22,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(768px,calc(100% - 48px));margin:27px auto 16px}
+h1,p{margin:0}
+header{padding-bottom:15px;border-bottom:1px solid var(--ink)}
+h1{font-size:clamp(42px,8vw,77px);line-height:.96;letter-spacing:-.075em;font-weight:690}
+.eyebrow,.small{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--mid)}
+.eyebrow{padding-bottom:8px}
+.lede{margin-top:11px;color:var(--mid);font-size:15px}
+.scene{position:relative;background:var(--sub)}
+svg{display:block;width:100%;height:auto}
+.link,.outline{fill:none;stroke:var(--ring);stroke-width:1;vector-effect:non-scaling-stroke}
+.outline{stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.chalk{stroke-dasharray:3 4}
+.hardware{fill:var(--ink)}
+.body{fill:var(--ink);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.stitch{fill:none;stroke:var(--inv);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pocket{fill:var(--mid)}
+#coat{transition:transform 270ms var(--ease)}
+#packet{fill:var(--blue)}
+.stamp{fill:var(--red)}
+.stamp-mark{fill:none;stroke:var(--bg);stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.bay{position:absolute;top:15%;bottom:18%;width:41%;border:0;background:none;color:var(--ink);cursor:pointer;padding:0;touch-action:manipulation;font:inherit}
+.bay[hidden]{display:none}
+.bay:focus-visible{outline:none}
+.bay:focus-visible span{outline:2px solid var(--ink);outline-offset:3px}
+.bay span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--ink);padding:4px 11px;font-size:14px;font-weight:650}
+.bay:hover span,.bay:focus-visible span{background:var(--ink);color:var(--bg)}
+#lift{left:4.5%}
+#hang{right:4.5%}
+.hand{position:absolute;left:50%;top:84%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.baylabels{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:0 0 11px;background:var(--sub);border-bottom:1px solid var(--ring)}
+.desk{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:133px;border-bottom:1px solid var(--ink)}
+.claim,.dispatch{padding:12px 16px}
+.dispatch{border-left:1px solid var(--line)}
+.dispatch:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.name{font:650 clamp(20px,4vw,27px)/1.2 ui-monospace,monospace;letter-spacing:-.05em}
+.ticket{display:inline-flex;align-items:center;gap:7px;min-height:38px;margin-top:3px;padding:3px 10px 3px 7px;background:var(--soft);border-left:3px solid var(--ink);clip-path:polygon(0 0,calc(100% - 3px) 0,100% 4px,calc(100% - 3px) 8px,100% 12px,calc(100% - 3px) 16px,100% 20px,calc(100% - 3px) 24px,100% 28px,calc(100% - 3px) 32px,100% 36px,calc(100% - 3px) 100%,0 100%)}
+.ticket b{font-size:13px;font-weight:650}
+.ticket.void{border-color:var(--red)}
+.void .name{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.report{font-size:14px;color:var(--mid);margin-top:3px}
+.dispatch p:not(.small){font-size:14px;margin-top:3px}
+.refused{font-weight:680}
+.counter{margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.counter[hidden]{display:none}
+.consequence{font-size:13px;color:var(--mid)}
+footer{margin-top:10px;font-size:12px;color:var(--mid)}
+@media(max-width:550px){
+  main{width:calc(100% - 32px);margin-top:26px}
+  .lede{font-size:14px}
+  .bay{top:9%;bottom:9%}
+  .bay span{font-size:13px}
+  .claim,.dispatch{padding:10px 9px}
+  .hand{top:93%;font-size:10px}
+  .counter{gap:4px 6px}
+  .consequence{width:100%}
+}
+@media(prefers-reduced-motion:reduce){#coat{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="eyebrow">Cloakroom</p><h1>Coat check</h1><p class="lede">The left hanger is bent.</p></div>
+</header>
+<section class="scene" aria-label="Two hangers above the coat-check counter">
+  <svg viewBox="0 0 600 322" aria-hidden="true">
+    <path class="link" d="M37 24H563M37 28H563M32 291H568"/>
+    <path class="outline" d="M129 29v15a12 12 0 1 1-13-12M471 29v15a12 12 0 1 1-13-12"/>
+    <path class="outline" d="M129 56v8l-75 45 150 7-75-52M471 56v8l-75 45h150l-75-45"/>
+    <path class="hardware" d="M38 18h6v15h-6zM556 18h6v15h-6z"/>
+    <path id="old-route" class="link chalk" visibility="hidden"/>
+    <path id="new-route" class="link chalk" visibility="hidden"/>
+    <path class="hardware" d="M392 291h26v3h-26z"/>
+    <g id="coat">
+      <path class="body" d="M-21 0l-30 11-27 79 25 10 16-40-7 91q44 12 88 0l-7-91 16 40 25-10-27-79L21 0 0 17z"/>
+      <path class="stitch" d="M-21 0l-10 26 19 10-6 10 18 29 18-29-6-10 19-10L21 0M0 75v79M-75 83l26 10m124-10L49 93"/>
+      <path class="pocket" d="M-32 89h23v5h-23zM9 89h23v5H9z"/>
+      <path class="stitch" d="M-31 89h20m22 0h20"/>
+      <circle cx="7" cy="82" r="2" fill="var(--inv)"/><circle cx="7" cy="105" r="2" fill="var(--inv)"/><circle cx="7" cy="128" r="2" fill="var(--inv)"/>
+    </g>
+    <path id="packet" d="M-5-7H2L6-3V7H-5Z" visibility="hidden"/>
+    <g id="rejected" visibility="hidden">
+      <path class="stamp" d="M392 258h17l8 8v23h-25z"/>
+      <path class="stamp-mark" d="M399 270l11 11m0-11-11 11"/>
+    </g>
+  </svg>
+  <button class="bay" id="lift"><span>Lift the coat</span></button>
+  <button class="bay" id="hang" hidden><span>Hang it here</span></button>
+  <span id="hand" class="small hand" hidden></span>
+</section>
+<div class="baylabels small"><span>Bent hanger</span><span>Spare hanger</span></div>
+<section class="desk" aria-label="Coat-check counter" aria-live="polite" aria-atomic="true">
+  <div class="claim"><p class="small">Claim ticket</p><div class="ticket"><span class="name" id="address"></span><b id="claim"></b></div><p class="report" id="report"></p><p class="report" id="assignment"></p></div>
+  <div class="dispatch" id="desk-slips" tabindex="-1">
+    <p class="small">Incoming slip</p><p id="slip"></p>
+    <div class="counter" id="counter" hidden><span class="small">If filed</span><div class="ticket void"><span class="name" id="void-name"></span><b id="void-status"></b></div><span class="consequence" id="consequence"></span></div>
+  </div>
+</section>
+<footer>Durable Objects · A simulation</footer>
+</main>
+<script id="rules">
+function begin() {
+  return {
+    phase: 'ready',
+    physical: 'bent',
+    storage: {
+      name: '017', holder: 'bent', observed: 'coat here', open: true, seen: []
+    },
+    oldSlip: null, newSlip: null, refusal: null
+  };
+}
+function asFiled(storage, slip) {
+  return { ...storage, observed: slip.says, open: slip.says !== 'empty' };
+}
+function receive(s, slip) {
+  if (!slip || slip.to !== s.storage.name || s.storage.seen.includes(slip.id)) return s;
+  const record = { ...s.storage, seen: [...s.storage.seen, slip.id] };
+  if (slip.from !== record.holder) {
+    const phase = s.phase === 'old-flight' && slip.id === s.oldSlip?.id ? 'done' : s.phase;
+    return { ...s, storage: record, phase,
+      refusal: { slip, wouldClose: record.open && !asFiled(record, slip).open } };
+  }
+  const phase = s.phase === 'new-flight' && slip.id === s.newSlip?.id ? 'confirmed' : s.phase;
+  return { ...s, storage: asFiled(record, slip), phase };
+}
+function step(s, event) {
+  switch (event.type) {
+    case 'lift':
+      if (s.phase !== 'ready') return s;
+      return { ...s, phase: 'lifted', physical: 'hand',
+        storage: { ...s.storage, holder: null, observed: null },
+        oldSlip: { id: 'a', to: s.storage.name, from: 'bent', says: 'empty' } };
+    case 'hang':
+      if (s.phase !== 'lifted') return s;
+      return { ...s, phase: 'new-flight', physical: 'spare',
+        storage: { ...s.storage, holder: 'spare' },
+        newSlip: { id: 'b', to: s.storage.name, from: 'spare', says: 'coat here' } };
+    case 'send-old':
+      return s.phase === 'confirmed' ? { ...s, phase: 'old-flight' } : s;
+    case 'deliver':
+      return receive(s, event.slip);
+    default:
+      return s;
+  }
+}
+function slipRoute(source) {
+  return source === 'bent'
+    ? [[79,114],[61,223],[122,277],[405,280]]
+    : [[521,111],[559,179],[477,254],[405,280]];
+}
+function flightPoint(points, progress) {
+  const t = (1-Math.cos(Math.PI*progress))/2, u = 1-t;
+  return [0,1].map(i=>u**3*points[0][i]+3*u*u*t*points[1][i]+3*u*t*t*points[2][i]+t**3*points[3][i]);
+}
+function view(s) {
+  const { storage: t, phase } = s;
+  const from = phase === 'new-flight' ? 'spare' : phase === 'old-flight' ? 'bent' : null;
+  const slips = {
+    ready: 'Nothing in transit.',
+    lifted: 'Bent hanger wrote “Empty”. The slip is delayed.',
+    'new-flight': 'Spare hanger sent “Coat here”.',
+    confirmed: '“Coat here” filed.',
+    'old-flight': 'Bent hanger’s “Empty” is on its way.',
+    done: 'Bent hanger: “Empty” refused.'
+  };
+  return { phase, coat: s.physical, name: t.name, open: t.open,
+    hand: s.physical === 'hand' ? 'In your hand' : '',
+    status: t.open ? 'Claimable' : 'Closed',
+    flight: from ? { route: slipRoute(from), slip: from === 'bent' ? s.oldSlip : s.newSlip } : null,
+    oldRoute: s.oldSlip ? slipRoute('bent') : null, newRoute: phase === 'new-flight' ? slipRoute('spare') : null,
+    assignment: 'Assigned: ' + ({ bent:'bent hanger', spare:'spare hanger' }[t.holder] ?? 'no hanger'),
+    report: t.observed === null ? 'Last report: unknown' : 'Last report: ' + t.observed,
+    slip: slips[phase], refused: !!s.refusal,
+    counter: s.refusal?.wouldClose && s.physical === 'spare'
+      ? { name: t.name, status: 'Closed', consequence: 'Coat left unclaimable' } : null };
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+let state = begin();
+const coatPositions = { bent:[129,78], hand:[300,106], spare:[471,78] };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function route(id, points) {
+  const el = $(id);
+  el.setAttribute('visibility', points ? 'visible' : 'hidden');
+  if (points) el.setAttribute('d','M'+points[0].join(' ')+'C'+points.slice(1).map(pair=>pair.join(' ')).join(' '));
+}
+function render() {
+  const v = view(state);
+  $('coat').style.transform = 'translate(' + coatPositions[v.coat].map(n=>n+'px').join(',') + ')';
+  document.querySelector('main').dataset.phase = v.phase;
+  $('lift').hidden = v.phase !== 'ready';
+  $('hang').hidden = v.phase !== 'lifted';
+  $('hand').hidden = !v.hand;
+  $('hand').textContent = v.hand;
+  $('address').textContent = v.name;
+  $('claim').textContent = v.status;
+  $('report').textContent = v.report;
+  $('assignment').textContent = v.assignment;
+  $('slip').textContent = v.slip;
+  $('slip').classList.toggle('refused',v.refused);
+  $('counter').hidden = !v.counter;
+  $('void-name').textContent = v.counter?.name ?? '';
+  $('void-status').textContent = v.counter?.status ?? '';
+  $('consequence').textContent = v.counter?.consequence ?? '';
+  $('rejected').setAttribute('visibility',v.refused ? 'visible' : 'hidden');
+  route('old-route',v.oldRoute);
+  route('new-route',v.newRoute);
+}
+function dispatch(type, slip) {
+  const next = step(state, {type, slip});
+  if (next === state) return;
+  state = next;
+  render();
+}
+function fly(after) {
+  const flight = view(state).flight;
+  if (!flight) return;
+  const packet = $('packet');
+  const start = performance.now();
+  function frame(now) {
+    const p = Math.max(0, Math.min(1, (now-start)/620));
+    const xy = flightPoint(flight.route, reduced.matches ? 1 : p);
+    packet.setAttribute('transform','translate('+xy.join(' ')+')');
+    packet.setAttribute('visibility',p === 1 ? 'hidden' : 'visible');
+    if (p < 1) requestAnimationFrame(frame);
+    else { dispatch('deliver',flight.slip); if (after) after(); }
+  }
+  requestAnimationFrame(frame);
+}
+function lift() {
+  dispatch('lift');
+  if (state.phase === 'lifted') $('hang').focus({preventScroll:true});
+}
+function hang() {
+  if (state.phase !== 'lifted') return;
+  const transferFocus = $('hang').matches(':focus-visible');
+  dispatch('hang');
+  if (transferFocus) $('desk-slips').focus({preventScroll:true});
+  fly(() => setTimeout(() => {
+    dispatch('send-old');
+    fly();
+  }, 720));
+}
+function bind(id, action) {
+  const element = $(id);
+  let pressed = null;
+  element.addEventListener('pointerdown', e => {
+    if (e.isPrimary && e.button === 0) pressed = e.pointerId;
+  });
+  element.addEventListener('pointerleave', () => { pressed = null; });
+  element.addEventListener('pointercancel', () => { pressed = null; });
+  element.addEventListener('pointerup', e => {
+    if (e.pointerId === pressed) { pressed = null; action(); }
+  });
+  element.addEventListener('click', e => { if (e.detail === 0) action(); });
+}
+bind('lift', lift);
+bind('hang', hang);
+render();
+</script>
+</body>
+</html>
