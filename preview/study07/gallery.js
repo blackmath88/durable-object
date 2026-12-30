@@ -306,7 +306,11 @@ export function installGallery({ catalogue, clock } = {}) {
     resetBtn.className = "panel-reset";
     resetBtn.textContent = "Reset";
     resetBtn.addEventListener("click", () => {
-      state.setUi(exampleId, app.slug, { lastDuplicateId: null });
+      // Back to the first picture. Only the reader's wish for silence is kept.
+      const { muted } = state.getUi(exampleId, app.slug, app.defaultUi || {});
+      state.setUi(exampleId, app.slug, {
+        ...app.defaultUi, ...(typeof muted === "boolean" ? { muted } : {}), lastDuplicateId: null,
+      });
       store.reset(app.list, app.seed);
       update(null);
     });

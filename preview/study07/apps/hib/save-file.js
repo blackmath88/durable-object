@@ -152,6 +152,13 @@ export default {
         ? `Oak holds 4 open phones and also saved the sentence in storage. Closing a phone will not leave a hole.`
         : `Oak holds 4 open phones, each keeping one word on its connection. Let it get quiet, then wake it.`;
     }
+    // The street has other buildings. What happens to them is not Oak's story.
+    const oaks = last.kind === "quiet" ? last.slept.includes(AUDIENCE_BUILDING) : last.building === AUDIENCE_BUILDING;
+    if (!oaks) {
+      return s.awake
+        ? `Oak is awake with ${s.openCount} open ${s.openCount === 1 ? "phone" : "phones"} and has its line together.`
+        : `Oak is asleep and has not read its line back; ${s.openCount} open ${s.openCount === 1 ? "phone keeps" : "phones keep"} the connection.`;
+    }
     if (last.kind === "quiet") {
       return `Oak left memory while ${s.openCount} phone ${s.openCount === 1 ? "line" : "lines"} stayed open; the sentence is gone from the object, but each word waits on its connection.`;
     }
@@ -194,7 +201,11 @@ export default {
       `// each open socket carries its own word (up to 16,384 bytes):\n` +
       `ws.serializeAttachment({ slot, word });\n` +
       `// on wake, rebuild from whoever is still connected:\n` +
-      `const words = this.ctx.getWebSockets().map(ws => ws.deserializeAttachment()?.word);`
+      `const line = [null, null, null, null];\n` +
+      `for (const ws of this.ctx.getWebSockets()) {\n` +
+      `  const note = ws.deserializeAttachment();\n` +
+      `  if (note) line[note.slot] = note.word; // nobody there: the gap stays\n` +
+      `}`
     );
   },
 

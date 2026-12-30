@@ -167,6 +167,18 @@ it('all flagships open by address and share their list where they should', '#hib
     assert.equal(p.row(slug)?.getAttribute('aria-expanded'), 'true', slug); assert.equal(p.all('.app-stage-svg').length, 1)
   }
 })
+it('ringing another building is not reported as Oak reading its line', '#hib/sleeping-city', async (p) => {
+  await p.click(p.button('Let it get quiet')); await p.click(p.button('Elm')); await p.click(p.button('Ring Elm'))
+  await p.click(p.row('save-file'))
+  assert.match(p.$('[data-study-status]').textContent, /Oak is asleep/)
+})
+it('Reset leads to the first picture, but keeps the sound off', '#hib/save-file', async (p) => {
+  const first = p.$('.app-stage-svg').innerHTML
+  await p.click(p.button('Also write')); await p.click(p.button('Close phone')); await p.click(p.button('Reset'))
+  assert.equal(p.$('.app-stage-svg').innerHTML, first)
+  p.w.location.hash = 'ws/night-bus'; await settle(); await settle()
+  await p.click(p.button('Sound: on')); await p.click(p.button('Reset')); assert.ok(p.button('Sound: muted'))
+})
 it('the recorded experiment still opens, and Escape leads back', '#counter/machine', async (p) => {
   assert.ok(p.$('#cat-door .door-figure').children.length); await p.key('Escape')
   assert.equal(p.w.location.hash, '#counter'); assert.equal(p.all('.gallery-row').length, 2)

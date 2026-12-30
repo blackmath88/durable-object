@@ -227,6 +227,14 @@ test("while the object sleeps, nobody has put the sentence together", () => {
   assert.deepEqual(read([...asleep, { id: "r", type: "ring", building: "b1", reason: "read" }]), AUDIENCE_WORDS);
 });
 
+test("the rule on the page produces the gap it talks about", () => {
+  const notes = [{ slot: 0, word: "Doors" }, null, { slot: 2, word: "open" }, { slot: 3, word: "tonight" }];
+  const code = saveFile.rule([], { mode: "attachment-only" }).replace("ws.serializeAttachment({ slot, word });", "");
+  const run = new Function(`${code}\nreturn line;`);
+  const ctx = { getWebSockets: () => notes.map((n) => ({ deserializeAttachment: () => n })) };
+  assert.deepEqual(run.call({ ctx }), ["Doors", null, "open", "tonight"]);
+});
+
 test("someone who moves into Oak brings no word", () => {
   const events = [...seedHibCity(), { id: "h", type: "hangup", building: "b1", slot: 1 }];
   const move = sleepingCity.controls(events, { building: "b1" }).find((c) => c.label === "Move someone in");

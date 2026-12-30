@@ -306,7 +306,7 @@ export default {
         // Top status label above roof
         const ramLabel = !b.awake
           ? "asleep"
-          : b.memory
+          : b.memory && !isWaking // on waking, memory is seen empty first
             ? `remembers ${b.memory}`
             : "remembers nothing";
         out += sText(geo.cx, geo.statusY, ramLabel, {
