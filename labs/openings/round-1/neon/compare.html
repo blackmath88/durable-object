@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Three openings — What is a Durable Object?</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #0d0d0d);
+      --sub: light-dark(#f9f9f9, #161616);
+      --ink: light-dark(#0d0d0d, #ffffff);
+      --inv: light-dark(#ffffff, #0d0d0d);
+      --mid: light-dark(#5d5d5d, #afafaf);
+      --dim: light-dark(#767676, #8f8f8f);
+      --ring: light-dark(#b9b9b9, #4f4f4f);
+      --soft: light-dark(#ededed, #282828);
+      --line: light-dark(#0000001a, #ffffff1f);
+      --blue: light-dark(#0285ff, #339cff);
+      --red: light-dark(#e02e2a, #ff6764);
+      --ease: cubic-bezier(.19, 1, .22, 1);
+    }
+
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 16px/1.55 ui-sans-serif, -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Compact comparison toolbar */
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+
+    .group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--soft);
+      padding: 3px;
+      border-radius: 99px;
+    }
+
+    .chip {
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--mid);
+      transition: background 0.16s var(--ease), color 0.16s var(--ease);
+    }
+
+    .chip:hover {
+      color: var(--ink);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .action {
+      min-height: 34px;
+      padding: 0 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--soft);
+      color: var(--ink);
+    }
+
+    .action:hover {
+      box-shadow: inset 0 0 0 1px var(--ring);
+    }
+
+    .action[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--inv);
+    }
+
+    /* Simulated viewport frame */
+    .viewport-shell {
+      margin: 0 auto;
+      width: 100%;
+      transition: max-width 0.2s var(--ease);
+    }
+
+    .viewport-shell[data-width="360"] {
+      max-width: 360px;
+      border-inline: 1px solid var(--line);
+    }
+
+    .viewport-shell[data-width="1440"] {
+      max-width: 1440px;
+    }
+
+    /* Section 2 layout matching preview/shallows/src/styles.css */
+    .explain {
+      padding: clamp(32px, 5vw, 76px) 0 clamp(48px, 7vw, 96px);
+      background: var(--bg);
+    }
+
+    .explain-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding-inline: clamp(16px, 3vw, 36px);
+      display: grid;
+      grid-template-columns: minmax(0, 420px) minmax(0, 720px);
+      justify-content: space-between;
+      gap: clamp(24px, 4.5vw, 64px);
+      align-items: center;
+    }
+
+    .explain-copy h2 {
+      margin: 0;
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.08;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .explain-lines {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .explain-lines p {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--mid);
+    }
+
+    .explain-lines p:last-child {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .explain-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--sub);
+      overflow: hidden;
+    }
+
+    .status-note {
+      max-width: 1320px;
+      margin: 18px auto 0;
+      padding-inline: clamp(16px, 3vw, 36px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 24px;
+      font-size: 13px;
+      color: var(--dim);
+    }
+
+    .status-live {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--mid);
+    }
+
+    /* Phone layout: both real viewport <= 860px and simulated 360px frame */
+    .viewport-shell[data-width="360"] .explain {
+      padding: 24px 0 36px;
+    }
+
+    .viewport-shell[data-width="360"] .explain-inner {
+      padding-inline: 16px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .viewport-shell[data-width="360"] .explain-copy h2 {
+      font-size: 28px;
+    }
+
+    .viewport-shell[data-width="360"] .explain-lines p {
+      font-size: 17px;
+    }
+
+    .viewport-shell[data-width="360"] .explain-stage {
+      height: 360px;
+    }
+
+    @media (max-width: 860px) {
+      .explain {
+        padding: 24px 0 36px;
+      }
+
+      .explain-inner {
+        padding-inline: 16px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+
+      .explain-copy h2 {
+        font-size: 28px;
+      }
+
+      .explain-lines p {
+        font-size: 17px;
+      }
+
+      .explain-stage {
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar" aria-label="Comparison controls">
+    <div class="group" role="group" aria-label="Direction">
+      <button type="button" class="chip" data-dir="same-name" aria-pressed="true">1 · Sleep &amp; Return</button>
+      <button type="button" class="chip" data-dir="private-wall" aria-pressed="false">2 · Inside the Shell</button>
+      <button type="button" class="chip" data-dir="two-names" aria-pressed="false">3 · Two Names</button>
+    </div>
+
+    <div class="group" role="group" aria-label="Theme">
+      <button type="button" class="chip" data-theme-btn="light" aria-pressed="true">Light</button>
+      <button type="button" class="chip" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+
+    <div class="group" role="group" aria-label="Preview width">
+      <button type="button" class="chip" data-width-btn="1440" aria-pressed="true">1440 px</button>
+      <button type="button" class="chip" data-width-btn="360" aria-pressed="false">360 px</button>
+    </div>
+
+    <button type="button" id="btn-replay" class="action">Play again</button>
+    <button type="button" id="btn-motion" class="action" aria-pressed="false">Motion off</button>
+  </header>
+
+  <main id="shell" class="viewport-shell" data-width="1440">
+    <section class="explain" aria-labelledby="explain-heading">
+      <div class="explain-inner">
+        <div class="explain-copy">
+          <h2 id="explain-heading">What is a Durable Object?</h2>
+          <div class="explain-lines">
+            <p>A Worker does things.</p>
+            <p>A database remembers things.</p>
+            <p>A Durable Object does both.</p>
+          </div>
+        </div>
+        <div id="stage" class="explain-stage"></div>
+      </div>
+
+      <div class="status-note">
+        <span id="thesis"></span>
+        <span id="status-visible" class="status-live" aria-hidden="true"></span>
+      </div>
+      <p id="status-sr" class="sr-only" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { mount as mountSameName } from "./same-name.js";
+    import { mount as mountPrivateWall } from "./private-wall.js";
+    import { mount as mountTwoNames } from "./two-names.js";
+
+    const DIRECTIONS = {
+      "same-name": {
+        mount: mountSameName,
+        thesis: "Sees a named circle wake, work, keep its blue bar while asleep, and wake again at 1 to reach 2 — concludes doing and memory persist together in one named place.",
+      },
+      "private-wall": {
+        mount: mountPrivateWall,
+        thesis: "Sees an outside peek at storage refused at the wall while calls by name run work and update inner bars — concludes execution and private storage live behind one named boundary.",
+      },
+      "two-names": {
+        mount: mountTwoNames,
+        thesis: "Sees room/a count 1 to 2 while room/b stays at 1 — concludes each name reaches one specific Durable Object that runs work on its own memory.",
+      },
+    };
+
+    const params = new URLSearchParams(location.search);
+    const stage = document.getElementById("stage");
+    const shell = document.getElementById("shell");
+    const thesisEl = document.getElementById("thesis");
+    const statusVisible = document.getElementById("status-visible");
+    const statusSr = document.getElementById("status-sr");
+    const replayBtn = document.getElementById("btn-replay");
+    const motionBtn = document.getElementById("btn-motion");
+
+    const dirBtns = [...document.querySelectorAll("[data-dir]")];
+    const themeBtns = [...document.querySelectorAll("[data-theme-btn]")];
+    const widthBtns = [...document.querySelectorAll("[data-width-btn]")];
+
+    let currentDir = DIRECTIONS[params.get("dir")] ? params.get("dir") : "same-name";
+    let currentTheme = params.get("theme") === "dark" ? "dark" : "light";
+    let currentWidth = params.get("width") === "360" ? "360" : "1440";
+    let motionOff =
+      params.get("motion") === "off" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let instance = null;
+    const statusLog = [];
+
+    function syncUI() {
+      document.documentElement.dataset.theme = currentTheme;
+      shell.dataset.width = currentWidth;
+      for (const b of dirBtns) b.setAttribute("aria-pressed", String(b.dataset.dir === currentDir));
+      for (const b of themeBtns) b.setAttribute("aria-pressed", String(b.dataset.themeBtn === currentTheme));
+      for (const b of widthBtns) b.setAttribute("aria-pressed", String(b.dataset.widthBtn === currentWidth));
+      motionBtn.setAttribute("aria-pressed", String(motionOff));
+      thesisEl.textContent = DIRECTIONS[currentDir].thesis;
+    }
+
+    function mountCurrent({ autoplay = true, final = false } = {}) {
+      if (instance) {
+        instance.destroy();
+        instance = null;
+      }
+      statusLog.length = 0;
+      const spec = DIRECTIONS[currentDir];
+      instance = spec.mount(stage, {
+        reducedMotion: motionOff,
+        onStatus(text) {
+          statusLog.push(text);
+          statusVisible.textContent = text;
+          statusSr.textContent = text;
+        },
+      });
+      if (final || motionOff) {
+        instance.showFinal();
+      } else if (autoplay) {
+        instance.play();
+      }
+    }
+
+    for (const b of dirBtns) {
+      b.addEventListener("click", () => {
+        currentDir = b.dataset.dir;
+        syncUI();
+        mountCurrent({ autoplay: true });
+      });
+    }
+
+    for (const b of themeBtns) {
+      b.addEventListener("click", () => {
+        currentTheme = b.dataset.themeBtn;
+        syncUI();
+      });
+    }
+
+    for (const b of widthBtns) {
+      b.addEventListener("click", () => {
+        currentWidth = b.dataset.widthBtn;
+        syncUI();
+      });
+    }
+
+    replayBtn.addEventListener("click", () => {
+      if (!instance) return;
+      if (motionOff) {
+        instance.showFinal();
+      } else {
+        instance.play();
+      }
+    });
+
+    motionBtn.addEventListener("click", () => {
+      motionOff = !motionOff;
+      syncUI();
+      mountCurrent({ autoplay: !motionOff, final: motionOff });
+    });
+
+    syncUI();
+    mountCurrent({
+      autoplay: params.get("final") !== "1",
+      final: params.get("final") === "1",
+    });
+
+    window.__openings = {
+      getInstance: () => instance,
+      getStatusLog: () => [...statusLog],
+      select(dir, opts = {}) {
+        if (DIRECTIONS[dir]) currentDir = dir;
+        if (opts.theme) currentTheme = opts.theme;
+        if (opts.width) currentWidth = String(opts.width);
+        if (typeof opts.motionOff === "boolean") motionOff = opts.motionOff;
+        syncUI();
+        mountCurrent({ autoplay: !opts.final && !motionOff, final: Boolean(opts.final) });
+        return instance;
+      },
+    };
+  </script>
+</body>
+</html>
