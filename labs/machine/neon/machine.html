@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A machine disappears, the count doesn’t — workerd recording</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --sub: #f9f9f9;
+  --ink: #0d0d0d;
+  --inv: #ffffff;
+  --mid: #5d5d5d;
+  --dim: #767676;
+  --ring: #b9b9b9;
+  --soft: #ededed;
+  --line: rgba(0, 0, 0, 0.10);
+  --blue: #0285ff;
+  --blue-soft: rgba(2, 133, 255, 0.12);
+  --red: #e02e2a;
+  --red-soft: rgba(224, 46, 42, 0.10);
+  --lift: #ffffff;
+  --ease: cubic-bezier(.19, 1, .22, 1);
+  --sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0d0d;
+    --sub: #161616;
+    --ink: #ffffff;
+    --inv: #0d0d0d;
+    --mid: #afafaf;
+    --dim: #8f8f8f;
+    --ring: #4f4f4f;
+    --soft: #282828;
+    --line: rgba(255, 255, 255, 0.12);
+    --blue: #339cff;
+    --blue-soft: rgba(51, 156, 255, 0.16);
+    --red: #ff6764;
+    --red-soft: rgba(255, 103, 100, 0.16);
+    --lift: #363636;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0d0d;
+  --sub: #161616;
+  --ink: #ffffff;
+  --inv: #0d0d0d;
+  --mid: #afafaf;
+  --dim: #8f8f8f;
+  --ring: #4f4f4f;
+  --soft: #282828;
+  --line: rgba(255, 255, 255, 0.12);
+  --blue: #339cff;
+  --blue-soft: rgba(51, 156, 255, 0.16);
+  --red: #ff6764;
+  --red-soft: rgba(255, 103, 100, 0.16);
+  --lift: #363636;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { background: var(--bg); color: var(--ink); }
+body {
+  margin: 0;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.do-machine {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.do-machine button, .do-machine input {
+  font: inherit;
+  color: inherit;
+}
+.do-machine button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.do-machine :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.do-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.do-seg {
+  display: inline-flex;
+  background: var(--soft);
+  border-radius: 99px;
+  padding: 2px;
+  max-width: 100%;
+}
+.do-seg button {
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mid);
+  white-space: nowrap;
+  transition: background .18s var(--ease), color .18s var(--ease);
+}
+.do-seg button[aria-pressed="true"] {
+  background: var(--lift);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.do-seg .do-dur {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+  margin-left: 5px;
+}
+.do-seg button[aria-pressed="true"] .do-dur {
+  color: var(--mid);
+}
+.do-machine .do-detail-btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mid);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  transition: border-color .18s var(--ease), color .18s var(--ease), background .18s var(--ease);
+}
+.do-machine .do-detail-btn:hover {
+  border-color: var(--ring);
+  color: var(--ink);
+}
+.do-machine .do-detail-btn[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+
+.do-stage {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--sub);
+  overflow: hidden;
+}
+.do-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.do-caption {
+  min-height: 44px;
+  padding: 10px 4px 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.do-caption-text { flex: 1 1 220px; }
+.do-caption-text.is-fail { color: var(--red); }
+.do-caption-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.do-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 8px;
+}
+.do-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--soft);
+  color: var(--ink);
+  transition: transform .15s var(--ease), box-shadow .15s var(--ease);
+}
+.do-btn:hover { box-shadow: inset 0 0 0 1px var(--ring); }
+.do-btn:active { transform: scale(0.97); }
+.do-btn.primary {
+  background: var(--ink);
+  color: var(--inv);
+  min-width: 72px;
+}
+.do-btn.primary:hover { opacity: 0.88; box-shadow: none; }
+.do-btn.icon { padding: 0 10px; font-size: 15px; }
+
+.do-scrub-wrap {
+  flex: 1 1 140px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 36px;
+}
+.do-scrub {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.do-marks {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 4px;
+  pointer-events: none;
+}
+.do-mark {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  transform: translateX(-50%);
+}
+.do-mark.kill { background: var(--red); }
+.do-mark.rec { background: var(--blue); }
+
+.do-time {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.do-moments {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sub);
+  overflow: hidden;
+}
+.do-moments[hidden] { display: none; }
+.do-moments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mid);
+}
+.do-moments-list {
+  max-height: 184px;
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.do-moment-row {
+  display: grid;
+  grid-template-columns: 58px 94px 32px minmax(0, 1fr) auto;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 12px;
+  text-align: left;
+  color: var(--mid);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.do-moment-row:last-child { border-bottom: 0; }
+.do-moment-row:hover { background: var(--soft); color: var(--ink); }
+.do-moment-row[aria-current="step"] {
+  background: var(--blue-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+.do-moment-row.is-red { color: var(--red); }
+.do-moment-row .ev { color: var(--dim); font-size: 10.5px; }
+
+.do-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+.do-js-only { display: none; }
+.has-js .do-js-only { display: flex; }
+.has-js .do-moments.is-open { display: block; }
+noscript .do-noscript-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--mid);
+}
+
+@media (max-width: 440px) {
+  body { padding: 8px; }
+  .do-seg button { padding: 4px 9px; font-size: 12px; }
+  .do-detail-btn { padding: 4px 10px; font-size: 12px; }
+  .do-moment-row { grid-template-columns: 50px 84px 24px minmax(0, 1fr); }
+  .do-moment-row .ev { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<figure class="do-machine" id="do-machine" aria-label="Recorded workerd failover for counter alice">
+  <div class="do-top do-js-only">
+    <div class="do-seg" role="group" aria-label="Stop mode">
+      <button type="button" id="mode-crash" aria-pressed="true">Killed<span class="do-dur">20.0 s</span></button>
+      <button type="button" id="mode-handover" aria-pressed="false">Asked to stop<span class="do-dur">0.33 s</span></button>
+    </div>
+    <button type="button" class="do-detail-btn" id="btn-detail" aria-pressed="false">Show workerd details</button>
+  </div>
+
+  <div class="do-stage">
+    <svg id="stage-svg" viewBox="0 0 640 370" role="img" aria-labelledby="svg-title svg-desc">
+      <title id="svg-title">A machine disappears, the count doesn’t</title>
+      <desc id="svg-desc">Killed (SIGKILL): Process b leads alice at epoch 1, counts to 3, and saves three commits (407 B, 125 B, 125 B) to the shared store. At 15 ms, process b receives SIGKILL. For 20033 ms (129 unanswered reads), nobody can reach alice. Process c then claims epoch 2, restores the same three commits (407 B, 125 B, 125 B), answers 3, and continues to 4 and 5.</desc>
+      <g id="static-still">
+        <text x="20" y="26" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="var(--dim)">STILL · RECORDED WORKERD CRASH (20.0 s SILENCE)</text>
+
+        <rect x="20" y="42" width="188" height="202" rx="12" fill="var(--bg)" stroke="var(--line)"/>
+        <text x="34" y="64" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="var(--dim)">1 · process b runs alice</text>
+        <circle cx="114" cy="134" r="34" fill="var(--ink)"/>
+        <text x="114" y="142" text-anchor="middle" font-size="24" font-weight="600" fill="var(--inv)">3</text>
+        <text x="114" y="186" text-anchor="middle" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="var(--ink)">alice</text>
+        <text x="114" y="228" text-anchor="middle" font-size="11" fill="var(--mid)">3 pieces saved below</text>
+
+        <rect x="226" y="42" width="188" height="202" rx="12" fill="var(--bg)" stroke="var(--red)" stroke-dasharray="5 5"/>
+        <text x="240" y="64" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="var(--red)">2 · process b killed</text>
+        <circle cx="320" cy="134" r="34" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="320" y="139" text-anchor="middle" font-size="12" fill="var(--red)">gone</text>
+        <text x="320" y="190" text-anchor="middle" font-size="12" font-weight="600" fill="var(--red)">20.0 s silence</text>
+        <text x="320" y="228" text-anchor="middle" font-size="11" fill="var(--mid)">129 reads unanswered</text>
+
+        <rect x="432" y="42" width="188" height="202" rx="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.3"/>
+        <text x="446" y="64" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="var(--ink)">3 · process c continues</text>
+        <circle cx="526" cy="134" r="34" fill="var(--ink)"/>
+        <text x="526" y="142" text-anchor="middle" font-size="22" font-weight="600" fill="var(--inv)">3 → 4</text>
+        <text x="526" y="186" text-anchor="middle" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="var(--ink)">alice</text>
+        <text x="526" y="228" text-anchor="middle" font-size="11" fill="var(--blue)">restores 407, 125, 125 B</text>
+
+        <path d="M114 244 L114 268 M320 244 L320 268 M526 244 L526 268" stroke="var(--ring)" stroke-width="1.2"/>
+        <rect x="20" y="268" width="600" height="82" rx="12" fill="var(--bg)" stroke="var(--ring)"/>
+        <text x="36" y="290" font-size="11" font-weight="600" fill="var(--dim)">SHARED STORE</text>
+        <text x="36" y="314" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="var(--ink)">leader: b (epoch 1) → c (epoch 2)</text>
+        <text x="36" y="334" font-size="11" fill="var(--mid)">Polite stop (SIGTERM): 0.33 s handover</text>
+        <rect x="356" y="296" width="104" height="28" rx="6" fill="var(--blue)"/>
+        <text x="408" y="314" text-anchor="middle" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#ffffff">407 B</text>
+        <rect x="468" y="296" width="66" height="28" rx="6" fill="var(--blue)"/>
+        <text x="501" y="314" text-anchor="middle" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#ffffff">125 B</text>
+        <rect x="542" y="296" width="66" height="28" rx="6" fill="var(--blue)"/>
+        <text x="575" y="314" text-anchor="middle" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#ffffff">125 B</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="do-caption do-js-only" aria-live="polite" aria-atomic="true">
+    <span class="do-caption-text" id="caption-text"></span>
+    <span class="do-caption-meta" id="caption-meta"></span>
+  </div>
+
+  <div class="do-controls do-js-only" role="group" aria-label="Playback controls">
+    <button type="button" class="do-btn primary" id="btn-play" aria-label="Play">Play</button>
+    <button type="button" class="do-btn icon" id="btn-prev" aria-label="Previous moment" title="Previous moment (Left arrow)">‹</button>
+    <button type="button" class="do-btn icon" id="btn-next" aria-label="Next moment" title="Next moment (Right arrow)">›</button>
+    <div class="do-scrub-wrap">
+      <input type="range" class="do-scrub" id="scrub" min="0" max="418" value="0" aria-label="Timeline position">
+      <div class="do-marks" id="scrub-marks" aria-hidden="true"></div>
+    </div>
+    <span class="do-time" id="time-readout">0 ms</span>
+  </div>
+
+  <div class="do-moments" id="moments-panel" hidden>
+    <div class="do-moments-head">
+      <span>Recorded moments</span>
+      <span id="moments-count" class="do-time"></span>
+    </div>
+    <div class="do-moments-list" id="moments-list" role="list"></div>
+  </div>
+
+  <noscript>
+    <div class="do-noscript-note">
+      <p>Killed (SIGKILL): Process b leads alice at epoch 1, counts to 3, and saves three commits (407 B, 125 B, 125 B) to the shared store. At 15 ms, process b receives SIGKILL. For 20033 ms (129 unanswered reads), nobody can reach alice. Process c then claims epoch 2, restores the same three commits (407 B, 125 B, 125 B), answers 3, and continues to 4 and 5.</p>
+      <p>Asked to stop (SIGTERM): Process b leads alice at epoch 1, counts to 3, and saves three commits (407 B, 125 B, 125 B) to the shared store. At 13 ms, process b receives SIGTERM. For 325 ms (2 unanswered reads), nobody can reach alice. Process a then claims epoch 2, restores the same three commits (407 B, 125 B, 125 B), answers 3, and continues to 4 and 5.</p>
+    </div>
+  </noscript>
+
+  <div class="sr-only" id="sr-transcript">
+    <p>Killed (SIGKILL): Process b leads alice at epoch 1, counts to 3, and saves three commits (407 B, 125 B, 125 B) to the shared store. At 15 ms, process b receives SIGKILL. For 20033 ms (129 unanswered reads), nobody can reach alice. Process c then claims epoch 2, restores the same three commits (407 B, 125 B, 125 B), answers 3, and continues to 4 and 5.</p>
+    <p>Asked to stop (SIGTERM): Process b leads alice at epoch 1, counts to 3, and saves three commits (407 B, 125 B, 125 B) to the shared store. At 13 ms, process b receives SIGTERM. For 325 ms (2 unanswered reads), nobody can reach alice. Process a then claims epoch 2, restores the same three commits (407 B, 125 B, 125 B), answers 3, and continues to 4 and 5.</p>
+  </div>
+
+  <figcaption class="do-foot">
+    Recorded 2026-12-30 from workerd 2026-12-27 (1.20261227.1), three processes and a test object store on one computer — not three physical machines. Independent of Cloudflare.
+  </figcaption>
+</figure>
+
+<script>
+'use strict';
+(function () {
+  const RECORDINGS = {
+    crash: {"schema":1,"kind":"recorded","experiment":"crash","recordedAt":"2026-12-30T10:38:19.346Z","platform":{"os":"darwin","arch":"arm64","kernel":"27.2.0","node":"v25.8.2"},"workerd":{"package":"1.20261227.1","version":"workerd 2026-12-27\nv8 16.1.169.4"},"setting":"Three workerd processes and a test object store on one computer. Not three machines.","leader":{"before":{"node":"b","epoch":1},"after":{"node":"c","epoch":2}},"leaseExpiresMs":19865,"signalToFirstAnswerMs":20033,"moments":[{"tMs":1,"kind":"ask","what":"add","name":"alice","node":"b","events":[62]},{"tMs":4,"kind":"leads","node":"b","epoch":1,"events":[64]},{"tMs":6,"kind":"savesCommit","node":"b","bytes":407,"events":[65]},{"tMs":7,"kind":"checksLeader","node":"b","events":[66]},{"tMs":8,"kind":"answer","what":"add","node":"b","count":1,"events":[62,68]},{"tMs":8,"kind":"ask","what":"add","name":"alice","node":"a","events":[69]},{"tMs":9,"kind":"checksLeader","node":"a","events":[70]},{"tMs":11,"kind":"savesCommit","node":"b","bytes":125,"events":[72]},{"tMs":11,"kind":"checksLeader","node":"b","events":[73]},{"tMs":11,"kind":"answer","what":"add","node":"a","count":2,"events":[69,75]},{"tMs":11,"kind":"ask","what":"add","name":"alice","node":"c","events":[76]},{"tMs":13,"kind":"checksLeader","node":"c","events":[77]},{"tMs":14,"kind":"savesCommit","node":"b","bytes":125,"events":[78]},{"tMs":14,"kind":"checksLeader","node":"b","events":[79]},{"tMs":15,"kind":"answer","what":"add","node":"c","count":3,"events":[76,81]},{"tMs":15,"kind":"signal","node":"b","signal":"SIGKILL","events":[82]},{"tMs":15,"kind":"ask","what":"read","name":"alice","node":"a","events":[83]},{"tMs":17,"kind":"exit","node":"b","code":null,"signal":"SIGKILL","events":[84]},{"tMs":18,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[83,86]},{"tMs":170,"kind":"ask","what":"read","name":"alice","node":"c","events":[87]},{"tMs":172,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[87,89]},{"tMs":325,"kind":"ask","what":"read","name":"alice","node":"a","events":[90]},{"tMs":330,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[90,92]},{"tMs":482,"kind":"ask","what":"read","name":"alice","node":"c","events":[93]},{"tMs":483,"kind":"checksLeader","node":"c","events":[94]},{"tMs":484,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[93,97]},{"tMs":636,"kind":"ask","what":"read","name":"alice","node":"a","events":[98]},{"tMs":638,"kind":"checksLeader","node":"a","events":[99]},{"tMs":639,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[98,102]},{"tMs":790,"kind":"ask","what":"read","name":"alice","node":"c","events":[103]},{"tMs":791,"kind":"checksLeader","node":"c","events":[104]},{"tMs":792,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[103,107]},{"tMs":943,"kind":"ask","what":"read","name":"alice","node":"a","events":[108]},{"tMs":944,"kind":"checksLeader","node":"a","events":[109]},{"tMs":945,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[108,112]},{"tMs":1097,"kind":"ask","what":"read","name":"alice","node":"c","events":[113]},{"tMs":1098,"kind":"checksLeader","node":"c","events":[114]},{"tMs":1099,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[113,117]},{"tMs":1252,"kind":"ask","what":"read","name":"alice","node":"a","events":[118]},{"tMs":1253,"kind":"checksLeader","node":"a","events":[119]},{"tMs":1254,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[118,122]},{"tMs":1406,"kind":"ask","what":"read","name":"alice","node":"c","events":[123]},{"tMs":1407,"kind":"checksLeader","node":"c","events":[124]},{"tMs":1408,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[123,127]},{"tMs":1560,"kind":"ask","what":"read","name":"alice","node":"a","events":[128]},{"tMs":1561,"kind":"checksLeader","node":"a","events":[129]},{"tMs":1562,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[128,132]},{"tMs":1714,"kind":"ask","what":"read","name":"alice","node":"c","events":[133]},{"tMs":1715,"kind":"checksLeader","node":"c","events":[134]},{"tMs":1717,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[133,137]},{"tMs":1869,"kind":"ask","what":"read","name":"alice","node":"a","events":[138]},{"tMs":1870,"kind":"checksLeader","node":"a","events":[139]},{"tMs":1871,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[138,142]},{"tMs":2023,"kind":"ask","what":"read","name":"alice","node":"c","events":[143]},{"tMs":2023,"kind":"checksLeader","node":"c","events":[144]},{"tMs":2024,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[143,147]},{"tMs":2175,"kind":"ask","what":"read","name":"alice","node":"a","events":[148]},{"tMs":2176,"kind":"checksLeader","node":"a","events":[149]},{"tMs":2177,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[148,152]},{"tMs":2328,"kind":"ask","what":"read","name":"alice","node":"c","events":[153]},{"tMs":2330,"kind":"checksLeader","node":"c","events":[154]},{"tMs":2332,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[153,157]},{"tMs":2483,"kind":"ask","what":"read","name":"alice","node":"a","events":[158]},{"tMs":2484,"kind":"checksLeader","node":"a","events":[159]},{"tMs":2486,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[158,162]},{"tMs":2638,"kind":"ask","what":"read","name":"alice","node":"c","events":[163]},{"tMs":2639,"kind":"checksLeader","node":"c","events":[164]},{"tMs":2640,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[163,167]},{"tMs":2793,"kind":"ask","what":"read","name":"alice","node":"a","events":[168]},{"tMs":2796,"kind":"checksLeader","node":"a","events":[169]},{"tMs":2799,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[168,172]},{"tMs":2951,"kind":"ask","what":"read","name":"alice","node":"c","events":[178]},{"tMs":2952,"kind":"checksLeader","node":"c","events":[179]},{"tMs":2954,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[178,182]},{"tMs":3106,"kind":"ask","what":"read","name":"alice","node":"a","events":[188]},{"tMs":3107,"kind":"checksLeader","node":"a","events":[189]},{"tMs":3109,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[188,192]},{"tMs":3260,"kind":"ask","what":"read","name":"alice","node":"c","events":[193]},{"tMs":3261,"kind":"checksLeader","node":"c","events":[194]},{"tMs":3262,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[193,197]},{"tMs":3414,"kind":"ask","what":"read","name":"alice","node":"a","events":[198]},{"tMs":3415,"kind":"checksLeader","node":"a","events":[199]},{"tMs":3417,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[198,202]},{"tMs":3569,"kind":"ask","what":"read","name":"alice","node":"c","events":[203]},{"tMs":3570,"kind":"checksLeader","node":"c","events":[204]},{"tMs":3571,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[203,207]},{"tMs":3723,"kind":"ask","what":"read","name":"alice","node":"a","events":[208]},{"tMs":3724,"kind":"checksLeader","node":"a","events":[209]},{"tMs":3726,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[208,212]},{"tMs":3876,"kind":"ask","what":"read","name":"alice","node":"c","events":[213]},{"tMs":3878,"kind":"checksLeader","node":"c","events":[214]},{"tMs":3879,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[213,217]},{"tMs":4031,"kind":"ask","what":"read","name":"alice","node":"a","events":[218]},{"tMs":4032,"kind":"checksLeader","node":"a","events":[219]},{"tMs":4034,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[218,222]},{"tMs":4186,"kind":"ask","what":"read","name":"alice","node":"c","events":[223]},{"tMs":4187,"kind":"checksLeader","node":"c","events":[224]},{"tMs":4188,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[223,227]},{"tMs":4340,"kind":"ask","what":"read","name":"alice","node":"a","events":[228]},{"tMs":4341,"kind":"checksLeader","node":"a","events":[229]},{"tMs":4342,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[228,232]},{"tMs":4494,"kind":"ask","what":"read","name":"alice","node":"c","events":[233]},{"tMs":4495,"kind":"checksLeader","node":"c","events":[234]},{"tMs":4497,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[233,237]},{"tMs":4649,"kind":"ask","what":"read","name":"alice","node":"a","events":[238]},{"tMs":4650,"kind":"checksLeader","node":"a","events":[239]},{"tMs":4651,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[238,242]},{"tMs":4800,"kind":"ask","what":"read","name":"alice","node":"c","events":[244]},{"tMs":4801,"kind":"checksLeader","node":"c","events":[245]},{"tMs":4803,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[244,248]},{"tMs":4953,"kind":"ask","what":"read","name":"alice","node":"a","events":[249]},{"tMs":4954,"kind":"checksLeader","node":"a","events":[250]},{"tMs":4956,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[249,253]},{"tMs":5108,"kind":"ask","what":"read","name":"alice","node":"c","events":[255]},{"tMs":5109,"kind":"checksLeader","node":"c","events":[256]},{"tMs":5111,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[255,259]},{"tMs":5263,"kind":"ask","what":"read","name":"alice","node":"a","events":[260]},{"tMs":5264,"kind":"checksLeader","node":"a","events":[261]},{"tMs":5266,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[260,264]},{"tMs":5417,"kind":"ask","what":"read","name":"alice","node":"c","events":[265]},{"tMs":5419,"kind":"checksLeader","node":"c","events":[266]},{"tMs":5421,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[265,269]},{"tMs":5573,"kind":"ask","what":"read","name":"alice","node":"a","events":[270]},{"tMs":5575,"kind":"checksLeader","node":"a","events":[271]},{"tMs":5578,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[270,274]},{"tMs":5730,"kind":"ask","what":"read","name":"alice","node":"c","events":[275]},{"tMs":5731,"kind":"checksLeader","node":"c","events":[276]},{"tMs":5733,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[275,279]},{"tMs":5885,"kind":"ask","what":"read","name":"alice","node":"a","events":[285]},{"tMs":5887,"kind":"checksLeader","node":"a","events":[286]},{"tMs":5889,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[285,289]},{"tMs":6042,"kind":"ask","what":"read","name":"alice","node":"c","events":[295]},{"tMs":6044,"kind":"checksLeader","node":"c","events":[296]},{"tMs":6047,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[295,299]},{"tMs":6200,"kind":"ask","what":"read","name":"alice","node":"a","events":[300]},{"tMs":6201,"kind":"checksLeader","node":"a","events":[301]},{"tMs":6204,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[300,304]},{"tMs":6356,"kind":"ask","what":"read","name":"alice","node":"c","events":[305]},{"tMs":6359,"kind":"checksLeader","node":"c","events":[306]},{"tMs":6360,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[305,309]},{"tMs":6511,"kind":"ask","what":"read","name":"alice","node":"a","events":[310]},{"tMs":6512,"kind":"checksLeader","node":"a","events":[311]},{"tMs":6513,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[310,314]},{"tMs":6665,"kind":"ask","what":"read","name":"alice","node":"c","events":[315]},{"tMs":6666,"kind":"checksLeader","node":"c","events":[316]},{"tMs":6667,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[315,319]},{"tMs":6818,"kind":"ask","what":"read","name":"alice","node":"a","events":[320]},{"tMs":6818,"kind":"checksLeader","node":"a","events":[321]},{"tMs":6820,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[320,324]},{"tMs":6972,"kind":"ask","what":"read","name":"alice","node":"c","events":[325]},{"tMs":6974,"kind":"checksLeader","node":"c","events":[326]},{"tMs":6978,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[325,329]},{"tMs":7130,"kind":"ask","what":"read","name":"alice","node":"a","events":[330]},{"tMs":7133,"kind":"checksLeader","node":"a","events":[331]},{"tMs":7136,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[330,334]},{"tMs":7289,"kind":"ask","what":"read","name":"alice","node":"c","events":[335]},{"tMs":7290,"kind":"checksLeader","node":"c","events":[336]},{"tMs":7293,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[335,339]},{"tMs":7445,"kind":"ask","what":"read","name":"alice","node":"a","events":[340]},{"tMs":7446,"kind":"checksLeader","node":"a","events":[341]},{"tMs":7449,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[340,344]},{"tMs":7601,"kind":"ask","what":"read","name":"alice","node":"c","events":[345]},{"tMs":7603,"kind":"checksLeader","node":"c","events":[346]},{"tMs":7605,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[345,349]},{"tMs":7756,"kind":"ask","what":"read","name":"alice","node":"a","events":[350]},{"tMs":7757,"kind":"checksLeader","node":"a","events":[351]},{"tMs":7758,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[350,354]},{"tMs":7911,"kind":"ask","what":"read","name":"alice","node":"c","events":[355]},{"tMs":7919,"kind":"checksLeader","node":"c","events":[356]},{"tMs":7923,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[355,358]},{"tMs":8075,"kind":"ask","what":"read","name":"alice","node":"a","events":[360]},{"tMs":8075,"kind":"checksLeader","node":"a","events":[361]},{"tMs":8077,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[360,364]},{"tMs":8229,"kind":"ask","what":"read","name":"alice","node":"c","events":[365]},{"tMs":8230,"kind":"checksLeader","node":"c","events":[366]},{"tMs":8231,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[365,369]},{"tMs":8383,"kind":"ask","what":"read","name":"alice","node":"a","events":[370]},{"tMs":8384,"kind":"checksLeader","node":"a","events":[371]},{"tMs":8386,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[370,374]},{"tMs":8538,"kind":"ask","what":"read","name":"alice","node":"c","events":[375]},{"tMs":8539,"kind":"checksLeader","node":"c","events":[376]},{"tMs":8540,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[375,379]},{"tMs":8692,"kind":"ask","what":"read","name":"alice","node":"a","events":[380]},{"tMs":8693,"kind":"checksLeader","node":"a","events":[381]},{"tMs":8694,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[380,384]},{"tMs":8846,"kind":"ask","what":"read","name":"alice","node":"c","events":[390]},{"tMs":8847,"kind":"checksLeader","node":"c","events":[391]},{"tMs":8848,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[390,394]},{"tMs":8999,"kind":"ask","what":"read","name":"alice","node":"a","events":[400]},{"tMs":9000,"kind":"checksLeader","node":"a","events":[401]},{"tMs":9001,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[400,404]},{"tMs":9153,"kind":"ask","what":"read","name":"alice","node":"c","events":[405]},{"tMs":9154,"kind":"checksLeader","node":"c","events":[406]},{"tMs":9155,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[405,409]},{"tMs":9307,"kind":"ask","what":"read","name":"alice","node":"a","events":[410]},{"tMs":9308,"kind":"checksLeader","node":"a","events":[411]},{"tMs":9309,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[410,414]},{"tMs":9461,"kind":"ask","what":"read","name":"alice","node":"c","events":[415]},{"tMs":9462,"kind":"checksLeader","node":"c","events":[416]},{"tMs":9464,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[415,419]},{"tMs":9615,"kind":"ask","what":"read","name":"alice","node":"a","events":[420]},{"tMs":9616,"kind":"checksLeader","node":"a","events":[421]},{"tMs":9617,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[420,424]},{"tMs":9769,"kind":"ask","what":"read","name":"alice","node":"c","events":[425]},{"tMs":9770,"kind":"checksLeader","node":"c","events":[426]},{"tMs":9772,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[425,429]},{"tMs":9924,"kind":"ask","what":"read","name":"alice","node":"a","events":[430]},{"tMs":9925,"kind":"checksLeader","node":"a","events":[431]},{"tMs":9926,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[430,434]},{"tMs":10079,"kind":"ask","what":"read","name":"alice","node":"c","events":[435]},{"tMs":10080,"kind":"checksLeader","node":"c","events":[436]},{"tMs":10081,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[435,439]},{"tMs":10231,"kind":"ask","what":"read","name":"alice","node":"a","events":[440]},{"tMs":10232,"kind":"checksLeader","node":"a","events":[441]},{"tMs":10233,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[440,444]},{"tMs":10384,"kind":"ask","what":"read","name":"alice","node":"c","events":[445]},{"tMs":10385,"kind":"checksLeader","node":"c","events":[446]},{"tMs":10387,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[445,449]},{"tMs":10539,"kind":"ask","what":"read","name":"alice","node":"a","events":[450]},{"tMs":10541,"kind":"checksLeader","node":"a","events":[451]},{"tMs":10542,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[450,454]},{"tMs":10693,"kind":"ask","what":"read","name":"alice","node":"c","events":[455]},{"tMs":10694,"kind":"checksLeader","node":"c","events":[456]},{"tMs":10696,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[455,459]},{"tMs":10848,"kind":"ask","what":"read","name":"alice","node":"a","events":[460]},{"tMs":10849,"kind":"checksLeader","node":"a","events":[461]},{"tMs":10851,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[460,464]},{"tMs":11001,"kind":"ask","what":"read","name":"alice","node":"c","events":[465]},{"tMs":11002,"kind":"checksLeader","node":"c","events":[466]},{"tMs":11004,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[465,469]},{"tMs":11156,"kind":"ask","what":"read","name":"alice","node":"a","events":[470]},{"tMs":11157,"kind":"checksLeader","node":"a","events":[471]},{"tMs":11158,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[470,474]},{"tMs":11310,"kind":"ask","what":"read","name":"alice","node":"c","events":[475]},{"tMs":11311,"kind":"checksLeader","node":"c","events":[476]},{"tMs":11312,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[475,479]},{"tMs":11463,"kind":"ask","what":"read","name":"alice","node":"a","events":[480]},{"tMs":11465,"kind":"checksLeader","node":"a","events":[481]},{"tMs":11467,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[480,484]},{"tMs":11619,"kind":"ask","what":"read","name":"alice","node":"c","events":[485]},{"tMs":11621,"kind":"checksLeader","node":"c","events":[486]},{"tMs":11623,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[485,489]},{"tMs":11775,"kind":"ask","what":"read","name":"alice","node":"a","events":[490]},{"tMs":11776,"kind":"checksLeader","node":"a","events":[491]},{"tMs":11779,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[490,494]},{"tMs":11930,"kind":"ask","what":"read","name":"alice","node":"c","events":[500]},{"tMs":11931,"kind":"checksLeader","node":"c","events":[501]},{"tMs":11932,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[500,504]},{"tMs":12085,"kind":"ask","what":"read","name":"alice","node":"a","events":[510]},{"tMs":12086,"kind":"checksLeader","node":"a","events":[511]},{"tMs":12088,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[510,514]},{"tMs":12240,"kind":"ask","what":"read","name":"alice","node":"c","events":[515]},{"tMs":12241,"kind":"checksLeader","node":"c","events":[516]},{"tMs":12242,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[515,519]},{"tMs":12393,"kind":"ask","what":"read","name":"alice","node":"a","events":[520]},{"tMs":12394,"kind":"checksLeader","node":"a","events":[521]},{"tMs":12395,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[520,524]},{"tMs":12547,"kind":"ask","what":"read","name":"alice","node":"c","events":[525]},{"tMs":12548,"kind":"checksLeader","node":"c","events":[526]},{"tMs":12549,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[525,529]},{"tMs":12702,"kind":"ask","what":"read","name":"alice","node":"a","events":[530]},{"tMs":12705,"kind":"checksLeader","node":"a","events":[531]},{"tMs":12708,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[530,533]},{"tMs":12858,"kind":"ask","what":"read","name":"alice","node":"c","events":[535]},{"tMs":12860,"kind":"checksLeader","node":"c","events":[536]},{"tMs":12861,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[535,539]},{"tMs":13013,"kind":"ask","what":"read","name":"alice","node":"a","events":[540]},{"tMs":13014,"kind":"checksLeader","node":"a","events":[541]},{"tMs":13016,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[540,544]},{"tMs":13168,"kind":"ask","what":"read","name":"alice","node":"c","events":[545]},{"tMs":13169,"kind":"checksLeader","node":"c","events":[546]},{"tMs":13172,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[545,548]},{"tMs":13324,"kind":"ask","what":"read","name":"alice","node":"a","events":[550]},{"tMs":13325,"kind":"checksLeader","node":"a","events":[551]},{"tMs":13327,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[550,554]},{"tMs":13480,"kind":"ask","what":"read","name":"alice","node":"c","events":[555]},{"tMs":13483,"kind":"checksLeader","node":"c","events":[556]},{"tMs":13486,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[555,559]},{"tMs":13639,"kind":"ask","what":"read","name":"alice","node":"a","events":[560]},{"tMs":13641,"kind":"checksLeader","node":"a","events":[561]},{"tMs":13645,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[560,564]},{"tMs":13795,"kind":"ask","what":"read","name":"alice","node":"c","events":[565]},{"tMs":13796,"kind":"checksLeader","node":"c","events":[566]},{"tMs":13798,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[565,569]},{"tMs":13948,"kind":"ask","what":"read","name":"alice","node":"a","events":[570]},{"tMs":13950,"kind":"checksLeader","node":"a","events":[571]},{"tMs":13951,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[570,574]},{"tMs":14103,"kind":"ask","what":"read","name":"alice","node":"c","events":[575]},{"tMs":14104,"kind":"checksLeader","node":"c","events":[576]},{"tMs":14105,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[575,579]},{"tMs":14257,"kind":"ask","what":"read","name":"alice","node":"a","events":[580]},{"tMs":14258,"kind":"checksLeader","node":"a","events":[581]},{"tMs":14259,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[580,584]},{"tMs":14410,"kind":"ask","what":"read","name":"alice","node":"c","events":[585]},{"tMs":14411,"kind":"checksLeader","node":"c","events":[586]},{"tMs":14412,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[585,589]},{"tMs":14564,"kind":"ask","what":"read","name":"alice","node":"a","events":[590]},{"tMs":14566,"kind":"checksLeader","node":"a","events":[591]},{"tMs":14570,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[590,593]},{"tMs":14723,"kind":"ask","what":"read","name":"alice","node":"c","events":[595]},{"tMs":14724,"kind":"checksLeader","node":"c","events":[596]},{"tMs":14726,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[595,599]},{"tMs":14878,"kind":"ask","what":"read","name":"alice","node":"a","events":[605]},{"tMs":14879,"kind":"checksLeader","node":"a","events":[606]},{"tMs":14880,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[605,609]},{"tMs":15033,"kind":"ask","what":"read","name":"alice","node":"c","events":[615]},{"tMs":15034,"kind":"checksLeader","node":"c","events":[616]},{"tMs":15036,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[615,619]},{"tMs":15188,"kind":"ask","what":"read","name":"alice","node":"a","events":[620]},{"tMs":15189,"kind":"checksLeader","node":"a","events":[621]},{"tMs":15191,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[620,624]},{"tMs":15344,"kind":"ask","what":"read","name":"alice","node":"c","events":[625]},{"tMs":15345,"kind":"checksLeader","node":"c","events":[626]},{"tMs":15347,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[625,629]},{"tMs":15500,"kind":"ask","what":"read","name":"alice","node":"a","events":[630]},{"tMs":15502,"kind":"checksLeader","node":"a","events":[631]},{"tMs":15505,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[630,634]},{"tMs":15657,"kind":"ask","what":"read","name":"alice","node":"c","events":[635]},{"tMs":15658,"kind":"checksLeader","node":"c","events":[636]},{"tMs":15660,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[635,639]},{"tMs":15813,"kind":"ask","what":"read","name":"alice","node":"a","events":[640]},{"tMs":15815,"kind":"checksLeader","node":"a","events":[641]},{"tMs":15816,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[640,644]},{"tMs":15968,"kind":"ask","what":"read","name":"alice","node":"c","events":[645]},{"tMs":15969,"kind":"checksLeader","node":"c","events":[646]},{"tMs":15971,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[645,649]},{"tMs":16123,"kind":"ask","what":"read","name":"alice","node":"a","events":[650]},{"tMs":16124,"kind":"checksLeader","node":"a","events":[651]},{"tMs":16125,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[650,654]},{"tMs":16278,"kind":"ask","what":"read","name":"alice","node":"c","events":[655]},{"tMs":16278,"kind":"checksLeader","node":"c","events":[656]},{"tMs":16280,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[655,659]},{"tMs":16432,"kind":"ask","what":"read","name":"alice","node":"a","events":[660]},{"tMs":16433,"kind":"checksLeader","node":"a","events":[661]},{"tMs":16434,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[660,664]},{"tMs":16586,"kind":"ask","what":"read","name":"alice","node":"c","events":[665]},{"tMs":16587,"kind":"checksLeader","node":"c","events":[666]},{"tMs":16588,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[665,669]},{"tMs":16741,"kind":"ask","what":"read","name":"alice","node":"a","events":[670]},{"tMs":16741,"kind":"checksLeader","node":"a","events":[671]},{"tMs":16743,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[670,674]},{"tMs":16895,"kind":"ask","what":"read","name":"alice","node":"c","events":[675]},{"tMs":16896,"kind":"checksLeader","node":"c","events":[676]},{"tMs":16897,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[675,679]},{"tMs":17049,"kind":"ask","what":"read","name":"alice","node":"a","events":[680]},{"tMs":17050,"kind":"checksLeader","node":"a","events":[681]},{"tMs":17051,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[680,684]},{"tMs":17203,"kind":"ask","what":"read","name":"alice","node":"c","events":[685]},{"tMs":17204,"kind":"checksLeader","node":"c","events":[686]},{"tMs":17206,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[685,689]},{"tMs":17358,"kind":"ask","what":"read","name":"alice","node":"a","events":[690]},{"tMs":17360,"kind":"checksLeader","node":"a","events":[691]},{"tMs":17364,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[690,694]},{"tMs":17517,"kind":"ask","what":"read","name":"alice","node":"c","events":[695]},{"tMs":17517,"kind":"checksLeader","node":"c","events":[696]},{"tMs":17519,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[695,699]},{"tMs":17670,"kind":"ask","what":"read","name":"alice","node":"a","events":[700]},{"tMs":17671,"kind":"checksLeader","node":"a","events":[701]},{"tMs":17673,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[700,704]},{"tMs":17823,"kind":"ask","what":"read","name":"alice","node":"c","events":[710]},{"tMs":17824,"kind":"checksLeader","node":"c","events":[711]},{"tMs":17826,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[710,714]},{"tMs":17976,"kind":"ask","what":"read","name":"alice","node":"a","events":[720]},{"tMs":17977,"kind":"checksLeader","node":"a","events":[721]},{"tMs":17978,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[720,724]},{"tMs":18131,"kind":"ask","what":"read","name":"alice","node":"c","events":[725]},{"tMs":18131,"kind":"checksLeader","node":"c","events":[726]},{"tMs":18133,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[725,729]},{"tMs":18284,"kind":"ask","what":"read","name":"alice","node":"a","events":[730]},{"tMs":18285,"kind":"checksLeader","node":"a","events":[731]},{"tMs":18286,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[730,734]},{"tMs":18438,"kind":"ask","what":"read","name":"alice","node":"c","events":[735]},{"tMs":18440,"kind":"checksLeader","node":"c","events":[736]},{"tMs":18441,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[735,739]},{"tMs":18593,"kind":"ask","what":"read","name":"alice","node":"a","events":[740]},{"tMs":18594,"kind":"checksLeader","node":"a","events":[741]},{"tMs":18596,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[740,744]},{"tMs":18748,"kind":"ask","what":"read","name":"alice","node":"c","events":[745]},{"tMs":18751,"kind":"checksLeader","node":"c","events":[746]},{"tMs":18756,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[745,748]},{"tMs":18908,"kind":"ask","what":"read","name":"alice","node":"a","events":[750]},{"tMs":18911,"kind":"checksLeader","node":"a","events":[751]},{"tMs":18915,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[750,754]},{"tMs":19065,"kind":"ask","what":"read","name":"alice","node":"c","events":[755]},{"tMs":19066,"kind":"checksLeader","node":"c","events":[756]},{"tMs":19068,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[755,759]},{"tMs":19220,"kind":"ask","what":"read","name":"alice","node":"a","events":[760]},{"tMs":19221,"kind":"checksLeader","node":"a","events":[761]},{"tMs":19222,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[760,764]},{"tMs":19375,"kind":"ask","what":"read","name":"alice","node":"c","events":[765]},{"tMs":19376,"kind":"checksLeader","node":"c","events":[766]},{"tMs":19377,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[765,769]},{"tMs":19529,"kind":"ask","what":"read","name":"alice","node":"a","events":[770]},{"tMs":19530,"kind":"checksLeader","node":"a","events":[771]},{"tMs":19532,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[770,774]},{"tMs":19683,"kind":"ask","what":"read","name":"alice","node":"c","events":[775]},{"tMs":19684,"kind":"checksLeader","node":"c","events":[776]},{"tMs":19686,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[775,779]},{"tMs":19837,"kind":"ask","what":"read","name":"alice","node":"a","events":[780]},{"tMs":19838,"kind":"checksLeader","node":"a","events":[781]},{"tMs":19840,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[780,784]},{"tMs":19991,"kind":"ask","what":"read","name":"alice","node":"c","events":[785]},{"tMs":19993,"kind":"checksLeader","node":"c","events":[786]},{"tMs":19994,"kind":"claims","node":"c","epoch":2,"events":[788]},{"tMs":20001,"kind":"restores","node":"c","bytes":407,"events":[791]},{"tMs":20001,"kind":"restores","node":"c","bytes":125,"events":[792]},{"tMs":20001,"kind":"restores","node":"c","bytes":125,"events":[793]},{"tMs":20011,"kind":"savesSnapshot","node":"c","bytes":307,"events":[794]},{"tMs":20011,"kind":"leads","node":"c","epoch":2,"events":[795]},{"tMs":20048,"kind":"answer","what":"read","node":"c","count":3,"events":[785,797]},{"tMs":20048,"kind":"ask","what":"add","name":"alice","node":"a","events":[798]},{"tMs":20049,"kind":"checksLeader","node":"a","events":[799]},{"tMs":20056,"kind":"savesCommit","node":"c","bytes":122,"events":[800]},{"tMs":20056,"kind":"checksLeader","node":"c","events":[801]},{"tMs":20057,"kind":"answer","what":"add","node":"a","count":4,"events":[798,803]},{"tMs":20057,"kind":"ask","what":"add","name":"alice","node":"c","events":[804]},{"tMs":20058,"kind":"savesCommit","node":"c","bytes":125,"events":[805]},{"tMs":20058,"kind":"checksLeader","node":"c","events":[806]},{"tMs":20059,"kind":"answer","what":"add","node":"c","count":5,"events":[804,808]}]},
+    handover: {"schema":1,"kind":"recorded","experiment":"handover","recordedAt":"2026-12-30T10:38:39.946Z","platform":{"os":"darwin","arch":"arm64","kernel":"27.2.0","node":"v25.8.2"},"workerd":{"package":"1.20261227.1","version":"workerd 2026-12-27\nv8 16.1.169.4"},"setting":"Three workerd processes and a test object store on one computer. Not three machines.","leader":{"before":{"node":"b","epoch":1},"after":{"node":"a","epoch":2}},"leaseExpiresMs":19864,"signalToFirstAnswerMs":325,"moments":[{"tMs":1,"kind":"ask","what":"add","name":"alice","node":"b","events":[67]},{"tMs":3,"kind":"leads","node":"b","epoch":1,"events":[69]},{"tMs":6,"kind":"savesCommit","node":"b","bytes":407,"events":[70]},{"tMs":6,"kind":"checksLeader","node":"b","events":[71]},{"tMs":7,"kind":"answer","what":"add","node":"b","count":1,"events":[67,73]},{"tMs":7,"kind":"ask","what":"add","name":"alice","node":"a","events":[74]},{"tMs":8,"kind":"checksLeader","node":"a","events":[75]},{"tMs":10,"kind":"savesCommit","node":"b","bytes":125,"events":[77]},{"tMs":10,"kind":"checksLeader","node":"b","events":[78]},{"tMs":10,"kind":"answer","what":"add","node":"a","count":2,"events":[74,80]},{"tMs":10,"kind":"ask","what":"add","name":"alice","node":"c","events":[81]},{"tMs":11,"kind":"checksLeader","node":"c","events":[82]},{"tMs":13,"kind":"savesCommit","node":"b","bytes":125,"events":[83]},{"tMs":13,"kind":"checksLeader","node":"b","events":[84]},{"tMs":13,"kind":"answer","what":"add","node":"c","count":3,"events":[81,86]},{"tMs":13,"kind":"signal","node":"b","signal":"SIGTERM","events":[87]},{"tMs":14,"kind":"ask","what":"read","name":"alice","node":"a","events":[88]},{"tMs":14,"kind":"checksLeader","node":"b","events":[89]},{"tMs":14,"kind":"released","node":"b","epoch":1,"events":[91]},{"tMs":15,"kind":"checksLeader","node":"b","events":[93]},{"tMs":18,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[88,98]},{"tMs":170,"kind":"ask","what":"read","name":"alice","node":"c","events":[99]},{"tMs":171,"kind":"checksLeader","node":"b","events":[100]},{"tMs":173,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[99,102]},{"tMs":324,"kind":"ask","what":"read","name":"alice","node":"a","events":[103]},{"tMs":325,"kind":"checksLeader","node":"a","events":[104]},{"tMs":325,"kind":"claims","node":"a","epoch":2,"events":[105]},{"tMs":327,"kind":"restores","node":"a","bytes":407,"events":[108]},{"tMs":327,"kind":"restores","node":"a","bytes":125,"events":[109]},{"tMs":327,"kind":"restores","node":"a","bytes":125,"events":[110]},{"tMs":336,"kind":"savesSnapshot","node":"a","bytes":307,"events":[111]},{"tMs":336,"kind":"leads","node":"a","epoch":2,"events":[112]},{"tMs":338,"kind":"answer","what":"read","node":"a","count":3,"events":[103,114]},{"tMs":338,"kind":"ask","what":"add","name":"alice","node":"a","events":[115]},{"tMs":339,"kind":"savesCommit","node":"a","bytes":122,"events":[116]},{"tMs":339,"kind":"checksLeader","node":"a","events":[117]},{"tMs":339,"kind":"answer","what":"add","node":"a","count":4,"events":[115,119]},{"tMs":340,"kind":"ask","what":"add","name":"alice","node":"c","events":[120]},{"tMs":340,"kind":"checksLeader","node":"c","events":[121]},{"tMs":342,"kind":"savesCommit","node":"a","bytes":125,"events":[122]},{"tMs":342,"kind":"checksLeader","node":"a","events":[123]},{"tMs":342,"kind":"answer","what":"add","node":"c","count":5,"events":[120,125]},{"tMs":5027,"kind":"exit","node":"b","code":0,"signal":null,"events":[146]}]}
+  };
+
+  // Pure deterministic state & timeline derivation from workerd *.replay.json recordings.
+// Every state returned by deriveState(recording, index) is a pure function of recording.moments[0..index].
+// Jumping to any moment index produces the exact same state as playing forward to it.
+
+const NODES = ['a', 'b', 'c'];
+
+function deriveState(recording, rawIndex) {
+  const moments = recording.moments;
+  const idx = Math.max(0, Math.min(moments.length - 1, Math.floor(rawIndex)));
+  const current = moments[idx];
+  const tMs = current.tMs;
+
+  const nodes = {
+    a: { status: 'idle', hasAlice: false, exited: false, killed: false },
+    b: { status: 'idle', hasAlice: false, exited: false, killed: false },
+    c: { status: 'idle', hasAlice: false, exited: false, killed: false },
+  };
+
+  let leaderNode = null;
+  let claimingNode = null;
+  let epoch = 0;
+  let recordNode = null;
+  let recordEpoch = 0;
+  let recordReleased = false;
+  let count = null;
+
+  const commits = [];
+  let restoredCount = 0;
+  let snapshot = null;
+
+  let signalMs = null;
+  let signalKind = null;
+  let signalNode = null;
+  let noAnswerCount = 0;
+  let firstAnswerAfterSignalMs = null;
+
+  // Track write acknowledgement sequence strictly on active writes: save -> check -> answer
+  let pendingWrite = false;
+  let ackStep = null; // null | 'save' | 'check' | 'answer'
+
+  for (let i = 0; i <= idx; i++) {
+    const m = moments[i];
+    // Clear completed write ack highlight once the next moment begins
+    if (ackStep === 'answer' && i > 0) {
+      ackStep = null;
+    }
+    switch (m.kind) {
+      case 'ask':
+        if (m.what === 'add') {
+          pendingWrite = true;
+          ackStep = null;
+        } else {
+          pendingWrite = false;
+          ackStep = null;
+        }
+        break;
+      case 'leads':
+        leaderNode = m.node;
+        claimingNode = null;
+        epoch = m.epoch;
+        recordNode = m.node;
+        recordEpoch = m.epoch;
+        recordReleased = false;
+        break;
+      case 'claims':
+        claimingNode = m.node;
+        epoch = m.epoch;
+        recordNode = m.node;
+        recordEpoch = m.epoch;
+        recordReleased = false;
+        break;
+      case 'released':
+        recordNode = null;
+        recordReleased = true;
+        if (leaderNode === m.node) {
+          leaderNode = null;
+        }
+        break;
+      case 'savesCommit':
+        commits.push({
+          bytes: m.bytes,
+          node: m.node,
+          tMs: m.tMs,
+          epoch: epoch || 1,
+          restored: false,
+          compacted: false,
+        });
+        if (pendingWrite) ackStep = 'save';
+        break;
+      case 'checksLeader':
+        if (pendingWrite && ackStep === 'save' && m.node === leaderNode) {
+          ackStep = 'check';
+        }
+        break;
+      case 'restores':
+        if (restoredCount < commits.length && commits[restoredCount].bytes === m.bytes) {
+          commits[restoredCount].restored = true;
+        }
+        restoredCount++;
+        break;
+      case 'savesSnapshot':
+        snapshot = { bytes: m.bytes, node: m.node, tMs: m.tMs };
+        for (const c of commits) {
+          if (c.restored) c.compacted = true;
+        }
+        break;
+      case 'answer':
+        count = m.count;
+        if (pendingWrite && m.what === 'add') {
+          ackStep = 'answer';
+          pendingWrite = false;
+        }
+        if (signalMs !== null && firstAnswerAfterSignalMs === null) {
+          firstAnswerAfterSignalMs = m.tMs;
+        }
+        break;
+      case 'signal':
+        pendingWrite = false;
+        ackStep = null;
+        signalMs = m.tMs;
+        signalKind = m.signal;
+        signalNode = m.node;
+        if (m.signal === 'SIGKILL') {
+          nodes[m.node].killed = true;
+          if (leaderNode === m.node) leaderNode = null;
+        }
+        break;
+      case 'exit':
+        nodes[m.node].exited = true;
+        if (m.signal === 'SIGKILL') {
+          nodes[m.node].killed = true;
+        }
+        if (leaderNode === m.node) leaderNode = null;
+        break;
+      case 'noAnswer':
+        noAnswerCount++;
+        break;
+    }
+  }
+
+  // Finalize per-node status
+  for (const id of NODES) {
+    if (nodes[id].killed) {
+      nodes[id].status = 'killed';
+    } else if (nodes[id].exited) {
+      nodes[id].status = 'exited';
+    } else if (leaderNode === id) {
+      nodes[id].status = 'leading';
+      nodes[id].hasAlice = true;
+    } else if (claimingNode === id) {
+      nodes[id].status = 'claiming';
+    } else if (signalNode === id && signalKind === 'SIGTERM' && recordReleased && !nodes[id].exited) {
+      nodes[id].status = 'stopping';
+    } else {
+      nodes[id].status = 'idle';
+    }
+  }
+
+  const leaseExpiresMs = recording.leaseExpiresMs;
+  const leaseExpired = recordEpoch === 1 && !recordReleased && tMs >= leaseExpiresMs;
+  let leaseRemainingMs = 0;
+  let leaseFraction = 0;
+  if (recordEpoch === 1 && !recordReleased && recordNode !== null) {
+    leaseRemainingMs = Math.max(0, leaseExpiresMs - tMs);
+    leaseFraction = Math.max(0, Math.min(1, leaseRemainingMs / leaseExpiresMs));
+  } else if (recordEpoch >= 2) {
+    leaseRemainingMs = 20000;
+    leaseFraction = 1;
+  }
+
+  // Phase classification
+  let phase = 'before';
+  if (signalMs !== null) {
+    if (firstAnswerAfterSignalMs !== null) {
+      phase = 'after';
+    } else if (claimingNode !== null || (leaderNode !== null && epoch >= 2)) {
+      phase = 'recovering';
+    } else {
+      phase = 'silence';
+    }
+  }
+
+  const elapsedSinceSignalMs = signalMs === null ? 0 : Math.max(0, tMs - signalMs);
+  const recoveryMs = firstAnswerAfterSignalMs !== null && signalMs !== null
+    ? firstAnswerAfterSignalMs - signalMs
+    : null;
+
+  // Single active movement ("one thing moves at a time")
+  const activity = describeActivity(current, leaderNode, claimingNode);
+  const caption = describeCaption(current, {
+    recording,
+    phase,
+    leaderNode,
+    claimingNode,
+    count,
+    epoch,
+    noAnswerCount,
+    elapsedSinceSignalMs,
+    recoveryMs,
+    leaseRemainingMs,
+    recordNode,
+    recordReleased,
+    signalKind,
+    signalNode,
+  });
+
+  return {
+    idx,
+    totalMoments: moments.length,
+    moment: current,
+    tMs,
+    phase,
+    nodes,
+    alice: {
+      count,
+      leaderNode,
+      claimingNode,
+      epoch,
+      running: leaderNode !== null,
+    },
+    store: {
+      leaderRecord: {
+        node: recordNode,
+        epoch: recordEpoch,
+        released: recordReleased,
+        expired: leaseExpired,
+        leaseRemainingMs,
+        leaseExpiresMs,
+        leaseFraction,
+      },
+      commits,
+      snapshot,
+      restoredCount,
+    },
+    ack: {
+      step: ackStep,
+      visible: ackStep !== null,
+    },
+    silence: {
+      signalMs,
+      signalKind,
+      signalNode,
+      elapsedSinceSignalMs,
+      noAnswerCount,
+      recovered: firstAnswerAfterSignalMs !== null,
+      recoveryMs,
+    },
+    activity,
+    caption,
+  };
+}
+
+function describeActivity(m, leaderNode, claimingNode) {
+  switch (m.kind) {
+    case 'ask':
+      return {
+        kind: 'ask',
+        from: 'caller',
+        to: m.node,
+        tone: 'blue',
+        label: m.what === 'add' ? '+1' : 'read?',
+        detailLabel: `${m.what} alice`,
+      };
+    case 'answer': {
+      const relayed = leaderNode && m.node !== leaderNode;
+      return {
+        kind: 'answer',
+        from: m.node,
+        to: 'caller',
+        tone: 'blue',
+        label: relayed ? `${m.count} · via ${m.node}` : String(m.count),
+        detailLabel: relayed ? `count ${m.count} (via ${m.node})` : `count ${m.count}`,
+      };
+    }
+    case 'noAnswer':
+      return {
+        kind: 'noAnswer',
+        from: m.node,
+        to: 'caller',
+        tone: 'red',
+        label: '×',
+        detailLabel: m.error || 'no answer',
+      };
+    case 'savesCommit':
+      return {
+        kind: 'savesCommit',
+        from: m.node,
+        to: 'store-commits',
+        tone: 'blue',
+        label: 'save',
+        detailLabel: `save ${m.bytes} B`,
+      };
+    case 'savesSnapshot':
+      return {
+        kind: 'savesSnapshot',
+        from: m.node,
+        to: 'store-commits',
+        tone: 'blue',
+        label: 'compact',
+        detailLabel: `snapshot ${m.bytes} B`,
+      };
+    case 'restores':
+      return {
+        kind: 'restores',
+        from: 'store-commits',
+        to: m.node,
+        tone: 'blue',
+        label: 'restore',
+        detailLabel: `restore ${m.bytes} B`,
+      };
+    case 'checksLeader':
+      return {
+        kind: 'checksLeader',
+        from: m.node,
+        to: 'store-leader',
+        tone: 'blue',
+        label: 'check',
+        detailLabel: 'check leader',
+      };
+    case 'leads':
+      return {
+        kind: 'leads',
+        from: m.node,
+        to: 'store-leader',
+        tone: 'ink',
+        label: `leads`,
+        detailLabel: `leads · e${m.epoch}`,
+      };
+    case 'claims':
+      return {
+        kind: 'claims',
+        from: m.node,
+        to: 'store-leader',
+        tone: 'blue',
+        label: 'claim',
+        detailLabel: `claim · e${m.epoch}`,
+      };
+    case 'released':
+      return {
+        kind: 'released',
+        from: m.node,
+        to: 'store-leader',
+        tone: 'ink',
+        label: 'release',
+        detailLabel: `release · e${m.epoch}`,
+      };
+    case 'signal':
+      return {
+        kind: 'signal',
+        from: null,
+        to: m.node,
+        tone: m.signal === 'SIGKILL' ? 'red' : 'ink',
+        label: m.signal === 'SIGKILL' ? 'killed' : 'stop',
+        detailLabel: m.signal,
+      };
+    case 'exit':
+      return {
+        kind: 'exit',
+        from: null,
+        to: m.node,
+        tone: m.signal === 'SIGKILL' ? 'red' : 'ink',
+        label: m.signal === 'SIGKILL' ? 'gone' : 'stopped',
+        detailLabel: m.signal ? `exit (${m.signal})` : `exit (${m.code})`,
+      };
+    default:
+      return { kind: m.kind, from: null, to: null, tone: 'ink', label: '', detailLabel: '' };
+  }
+}
+
+function formatRealTime(ms) {
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  return `${(ms / 1000).toFixed(2)} s`;
+}
+
+function describeCaption(m, ctx) {
+  const {
+    phase, leaderNode, count, epoch, noAnswerCount,
+    elapsedSinceSignalMs, recoveryMs, signalKind,
+  } = ctx;
+
+  let simple = '';
+  let detail = '';
+
+  switch (m.kind) {
+    case 'ask':
+      if (m.what === 'add') {
+        simple = `Someone asks process ${m.node} to add 1 to alice.`;
+        detail = `t=${m.tMs} ms · ask(add alice) arrives at process ${m.node}.`;
+      } else {
+        simple = phase === 'silence'
+          ? `Someone tries to reach alice through process ${m.node}.`
+          : `Someone asks process ${m.node} for alice’s count.`;
+        detail = `t=${m.tMs} ms · ask(read alice) arrives at process ${m.node}.`;
+      }
+      break;
+    case 'leads':
+      simple = m.epoch === 1
+        ? `Process ${m.node} starts running alice.`
+        : `Process ${m.node} now runs alice.`;
+      detail = `t=${m.tMs} ms · process ${m.node} leads alice at epoch ${m.epoch} (20 s lease).`;
+      break;
+    case 'claims':
+      simple = `Process ${m.node} steps in to take over alice.`;
+      detail = `t=${m.tMs} ms · process ${m.node} claims leader record at epoch ${m.epoch}.`;
+      break;
+    case 'released':
+      simple = `Process ${m.node} hands back its turn cleanly.`;
+      detail = `t=${m.tMs} ms · process ${m.node} releases leader record (epoch ${m.epoch}) on SIGTERM.`;
+      break;
+    case 'savesCommit':
+      simple = `Process ${m.node} saves the update to the shared store.`;
+      detail = `t=${m.tMs} ms · process ${m.node} writes ${m.bytes} B commit to bucket (step 1: save).`;
+      break;
+    case 'checksLeader':
+      if (phase === 'silence') {
+        simple = `Process ${m.node} checks the store: the old process is still listed.`;
+        detail = `t=${m.tMs} ms · process ${m.node} checks leader.json — lease still held by ${ctx.recordNode ?? 'none'}.`;
+      } else if (m.node === leaderNode) {
+        simple = `Process ${m.node} checks it still runs alice before answering.`;
+        detail = `t=${m.tMs} ms · leader ${m.node} verifies leader.json before acknowledging (step 2: check).`;
+      } else {
+        simple = `Process ${m.node} checks the store to find who runs alice.`;
+        detail = `t=${m.tMs} ms · process ${m.node} reads leader.json to route to leader ${leaderNode ?? '?'}.`;
+      }
+      break;
+    case 'answer':
+      if (m.what === 'read' && recoveryMs !== null) {
+        simple = `Process ${m.node} answers: ${m.count}. Silence lasted ${formatRealTime(recoveryMs)}.`;
+        detail = `t=${m.tMs} ms · first answer after ${signalKind}: count=${m.count} (${recoveryMs} ms silence, epoch ${epoch}).`;
+      } else if (leaderNode && m.node !== leaderNode) {
+        simple = `Process ${m.node} relays alice’s answer from ${leaderNode}: ${m.count}.`;
+        detail = `t=${m.tMs} ms · process ${m.node} relays leader ${leaderNode}’s reply count=${m.count} (step 3: answer).`;
+      } else {
+        simple = `Process ${m.node} answers: ${m.count}.`;
+        detail = `t=${m.tMs} ms · leader ${m.node} replies count=${m.count} (step 3: answer).`;
+      }
+      break;
+    case 'signal':
+      if (m.signal === 'SIGKILL') {
+        simple = `Process ${m.node} is killed abruptly. alice stops running.`;
+        detail = `t=${m.tMs} ms · SIGKILL sent to leader process ${m.node}. Lease has not expired.`;
+      } else {
+        simple = `Process ${m.node} is asked to stop politely.`;
+        detail = `t=${m.tMs} ms · SIGTERM sent to leader process ${m.node}.`;
+      }
+      break;
+    case 'exit':
+      if (m.signal === 'SIGKILL') {
+        simple = `Process ${m.node} is gone. The saved pieces stay in the store.`;
+        detail = `t=${m.tMs} ms · process ${m.node} exited (SIGKILL). Three commits remain in bucket.`;
+      } else {
+        simple = `Process ${m.node} finishes shutting down cleanly.`;
+        detail = `t=${m.tMs} ms · process ${m.node} exited cleanly (code ${m.code}).`;
+      }
+      break;
+    case 'noAnswer':
+      simple = `No answer (${noAnswerCount} ${noAnswerCount === 1 ? 'try' : 'tries'}, ${formatRealTime(elapsedSinceSignalMs)} of silence).`;
+      detail = `t=${m.tMs} ms · read via ${m.node} failed (${m.error}) — ${noAnswerCount} unanswered, ${elapsedSinceSignalMs} ms since ${signalKind}.`;
+      break;
+    case 'restores':
+      simple = `Process ${m.node} reads a saved piece from the store.`;
+      detail = `t=${m.tMs} ms · process ${m.node} restores ${m.bytes} B commit from bucket.`;
+      break;
+    case 'savesSnapshot':
+      simple = `Process ${m.node} packs the restored pieces into one summary.`;
+      detail = `t=${m.tMs} ms · process ${m.node} writes ${m.bytes} B compacted snapshot to bucket.`;
+      break;
+    default:
+      simple = '';
+      detail = `t=${m.tMs} ms · ${m.kind}`;
+  }
+
+  const sr = `${simple} ${detail}`;
+  return { simple, detail, sr };
+}
+
+// Build a playback timeline mapping every moment index -> playMs (in milliseconds of wall-clock animation).
+// Ensures:
+// - crash plays in ~23.5 seconds (within 20–30s): Phase 1 expanded (~6.0s), Silence compressed (~8.2s for 20.0s real), Recovery expanded (~8.3s)
+// - handover plays in ~14.5 seconds: same Phase 1 (~6.0s), Silence brief (~1.2s for 0.33s real), Recovery (~7.3s)
+function buildTimeline(recording) {
+  const moments = recording.moments;
+  const sigIdx = moments.findIndex((m) => m.kind === 'signal');
+  const claimsIdx = moments.findIndex((m) => m.kind === 'claims');
+  const isCrash = recording.experiment === 'crash';
+
+  const playTimes = new Array(moments.length);
+  const speedLabels = new Array(moments.length);
+
+  // Target durations per segment (ms)
+  const preDur = 6000;
+  const silenceDur = isCrash ? 8600 : 1400;
+  const postDur = 9200;
+
+  // Segment 1: 0 .. sigIdx - 1
+  const preCount = Math.max(1, sigIdx);
+  for (let i = 0; i < sigIdx; i++) {
+    playTimes[i] = Math.round((i / preCount) * preDur);
+    speedLabels[i] = `slowed · real ${moments[sigIdx - 1].tMs} ms`;
+  }
+
+  // Segment 2: sigIdx .. claimsIdx - 1 (proportional to real tMs during silence)
+  const silStartT = moments[sigIdx].tMs;
+  const silEndT = moments[claimsIdx].tMs;
+  const silRealSpan = Math.max(1, silEndT - silStartT);
+  const killBeat = isCrash ? 1050 : 450;
+  playTimes[sigIdx] = preDur;
+  speedLabels[sigIdx] = isCrash ? `real time · SIGKILL` : `real time · SIGTERM`;
+
+  for (let i = sigIdx + 1; i < claimsIdx; i++) {
+    const frac = (moments[i].tMs - silStartT) / silRealSpan;
+    playTimes[i] = Math.round(preDur + killBeat + frac * (silenceDur - killBeat));
+    if (isCrash) {
+      speedLabels[i] = `2.6× faster · real 20.0 s silence`;
+    } else {
+      speedLabels[i] = `slowed · real 0.33 s handover`;
+    }
+  }
+
+  // Segment 3: claimsIdx .. end (weighted so the first recovered answer "3" holds for ~1.4s of relief)
+  const postStartPlay = preDur + silenceDur;
+  const postRealSpan = moments.at(-1).tMs - moments[claimsIdx].tMs;
+  const postWeights = [];
+  for (let i = claimsIdx; i < moments.length; i++) {
+    const m = moments[i];
+    const isRelief = m.kind === 'answer' && m.what === 'read';
+    const isWriteAns = m.kind === 'answer' && m.what === 'add';
+    postWeights.push(isRelief ? 2.8 : isWriteAns ? 1.5 : 1.0);
+  }
+  const totalWeight = postWeights.reduce((a, b) => a + b, 0);
+  let accW = 0;
+  for (let i = claimsIdx; i < moments.length; i++) {
+    playTimes[i] = Math.round(postStartPlay + (accW / totalWeight) * postDur);
+    accW += postWeights[i - claimsIdx];
+    speedLabels[i] = isCrash
+      ? `slowed · real ${postRealSpan} ms recovery`
+      : (moments[i].kind === 'exit'
+          ? `compressed · b exits at 5.03 s`
+          : `slowed · real 18 ms recovery`);
+  }
+
+  const totalPlayMs = playTimes.at(-1) + 1200;
+  return { playTimes, speedLabels, totalPlayMs, sigIdx, claimsIdx };
+}
+
+function momentIndexAtPlayTime(timeline, playMs) {
+  const { playTimes } = timeline;
+  let lo = 0;
+  let hi = playTimes.length - 1;
+  if (playMs <= playTimes[0]) return 0;
+  if (playMs >= playTimes[hi]) return hi;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (playTimes[mid] <= playMs) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+
+  const root = document.getElementById('do-machine');
+  root.classList.add('has-js');
+
+  const svg = document.getElementById('stage-svg');
+  const captionText = document.getElementById('caption-text');
+  const captionMeta = document.getElementById('caption-meta');
+  const btnPlay = document.getElementById('btn-play');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const scrub = document.getElementById('scrub');
+  const scrubMarks = document.getElementById('scrub-marks');
+  const timeReadout = document.getElementById('time-readout');
+  const btnCrash = document.getElementById('mode-crash');
+  const btnHandover = document.getElementById('mode-handover');
+  const btnDetail = document.getElementById('btn-detail');
+  const momentsPanel = document.getElementById('moments-panel');
+  const momentsList = document.getElementById('moments-list');
+  const momentsCount = document.getElementById('moments-count');
+
+  const NODE_X = { a: 116, b: 320, c: 524 };
+  const CALLER = { x: 320, y: 52 };
+  const BOX_Y = 104;
+  const BOX_H = 114;
+  const BOX_W = 160;
+  const STORE_Y = 256;
+  const STORE_H = 96;
+
+  let mode = 'crash';
+  let detail = false;
+  let idx = 0;
+  let initialPreview = true;
+  let playing = false;
+  let playMs = 0;
+  let lastFrame = null;
+  let rafId = null;
+
+  const timelines = {
+    crash: buildTimeline(RECORDINGS.crash),
+    handover: buildTimeline(RECORDINGS.handover),
+  };
+
+  function currentRec() { return RECORDINGS[mode]; }
+  function currentTl() { return timelines[mode]; }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderMarks() {
+    const tl = currentTl();
+    const maxPlay = Math.max(1, tl.playTimes.at(-1));
+    const killPct = (tl.playTimes[tl.sigIdx] / maxPlay) * 100;
+    const recPct = (tl.playTimes[tl.claimsIdx] / maxPlay) * 100;
+    scrubMarks.innerHTML =
+      '<span class="do-mark kill" style="left:' + killPct.toFixed(2) + '%"></span>' +
+      '<span class="do-mark rec" style="left:' + recPct.toFixed(2) + '%"></span>';
+  }
+
+  function buildMomentsList() {
+    const rec = currentRec();
+    momentsCount.textContent = rec.moments.length + ' moments';
+    const frag = document.createDocumentFragment();
+    rec.moments.forEach((m, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'do-moment-row' + (m.kind === 'noAnswer' || m.signal === 'SIGKILL' ? ' is-red' : '');
+      btn.dataset.idx = String(i);
+      const extra = m.bytes != null ? (m.bytes + ' B')
+        : m.count != null ? ('count=' + m.count)
+        : m.epoch != null ? ('epoch ' + m.epoch)
+        : m.signal ? m.signal
+        : m.error ? m.error
+        : m.what ? m.what : '';
+      btn.innerHTML =
+        '<span>' + m.tMs + ' ms</span>' +
+        '<span>' + esc(m.kind) + '</span>' +
+        '<span>' + esc(m.node || '') + '</span>' +
+        '<span>' + esc(extra) + '</span>' +
+        '<span class="ev">[' + m.events.join(',') + ']</span>';
+      btn.addEventListener('click', () => {
+        pause();
+        jumpTo(i);
+      });
+      frag.appendChild(btn);
+    });
+    momentsList.replaceChildren(frag);
+  }
+
+  function wirePath(from, to) {
+    if (from === 'caller' && NODE_X[to]) {
+      return { x1: CALLER.x, y1: CALLER.y + 8, x2: NODE_X[to], y2: BOX_Y };
+    }
+    if (NODE_X[from] && to === 'caller') {
+      return { x1: NODE_X[from], y1: BOX_Y, x2: CALLER.x, y2: CALLER.y + 8 };
+    }
+    if (NODE_X[from] && (to === 'store-commits' || to === 'store-leader')) {
+      return { x1: NODE_X[from], y1: BOX_Y + BOX_H, x2: NODE_X[from], y2: STORE_Y };
+    }
+    if ((from === 'store-commits' || from === 'store-leader') && NODE_X[to]) {
+      return { x1: NODE_X[to], y1: STORE_Y, x2: NODE_X[to], y2: BOX_Y + BOX_H };
+    }
+    return null;
+  }
+
+  function renderState(s) {
+    const rec = currentRec();
+    const tl = currentTl();
+    const speedLabel = tl.speedLabels[s.idx] || '';
+
+    const parts = [];
+
+    parts.push(
+      '<text x="20" y="24" font-size="11" font-family="var(--mono)" fill="var(--dim)">' +
+        't = ' + esc(formatRealTime(s.tMs)) +
+        (s.silence.signalMs !== null && !s.silence.recovered
+          ? ' · silence ' + esc(formatRealTime(s.silence.elapsedSinceSignalMs))
+          : s.silence.recovered
+            ? ' · silence was ' + esc(formatRealTime(s.silence.recoveryMs))
+            : '') +
+      '</text>'
+    );
+    if (speedLabel) {
+      parts.push(
+        '<text x="620" y="24" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--dim)">' +
+          esc(speedLabel) +
+        '</text>'
+      );
+    }
+
+    for (const id of NODES) {
+      const nx = NODE_X[id];
+      const activeTop = (s.activity.from === 'caller' && s.activity.to === id) ||
+        (s.activity.from === id && s.activity.to === 'caller');
+      const activeBot = (s.activity.from === id && String(s.activity.to).startsWith('store')) ||
+        (String(s.activity.from).startsWith('store') && s.activity.to === id);
+      const topStroke = activeTop
+        ? (s.activity.tone === 'red' ? 'var(--red)' : 'var(--blue)')
+        : 'var(--ring)';
+      const botStroke = activeBot
+        ? (s.activity.tone === 'ink' ? 'var(--ink)' : 'var(--blue)')
+        : 'var(--ring)';
+      const deadDim = s.nodes[id].status === 'killed' ? ' opacity="0.28"' : '';
+
+      parts.push(
+        '<line x1="' + CALLER.x + '" y1="' + (CALLER.y + 8) + '" x2="' + nx + '" y2="' + BOX_Y +
+        '" stroke="' + topStroke + '" stroke-width="' + (activeTop ? '2' : '1.1') + '"' + deadDim + '/>'
+      );
+      parts.push(
+        '<line x1="' + nx + '" y1="' + (BOX_Y + BOX_H) + '" x2="' + nx + '" y2="' + STORE_Y +
+        '" stroke="' + botStroke + '" stroke-width="' + (activeBot ? '2' : '1.1') + '"' + deadDim + '/>'
+      );
+    }
+
+    parts.push(
+      '<circle cx="' + CALLER.x + '" cy="' + CALLER.y + '" r="8" fill="var(--mid)"/>' +
+      '<text x="' + (CALLER.x - 16) + '" y="' + (CALLER.y + 4) + '" text-anchor="end" font-size="12" fill="var(--mid)">caller</text>'
+    );
+    if (s.silence.noAnswerCount > 0) {
+      parts.push(
+        '<text x="' + (CALLER.x + 16) + '" y="' + (CALLER.y + 4) + '" text-anchor="start" font-size="11.5" font-family="var(--mono)" fill="var(--red)">' +
+          s.silence.noAnswerCount + ' unanswered' +
+        '</text>'
+      );
+    }
+
+    for (const id of NODES) {
+      const nx = NODE_X[id];
+      const st = s.nodes[id].status;
+      const isLeader = st === 'leading';
+      const isClaiming = st === 'claiming';
+      const isKilled = st === 'killed';
+      const isStopped = st === 'stopping' || st === 'exited';
+
+      const stroke = isKilled ? 'var(--red)'
+        : isLeader ? 'var(--ink)'
+        : isClaiming ? 'var(--blue)'
+        : 'var(--ring)';
+      const sw = (isLeader || isKilled || isClaiming) ? '1.6' : '1.1';
+      const dash = (isKilled || isStopped) ? ' stroke-dasharray="5 5"' : '';
+      const fill = isKilled ? 'var(--red-soft)' : 'var(--bg)';
+
+      parts.push(
+        '<rect x="' + (nx - BOX_W / 2) + '" y="' + BOX_Y + '" width="' + BOX_W + '" height="' + BOX_H +
+        '" rx="14" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"' + dash + '/>'
+      );
+
+      const pLabel = isKilled ? ('process ' + id + ' · killed')
+        : st === 'exited' ? ('process ' + id + ' · exited')
+        : st === 'stopping' ? ('process ' + id + ' · stopping')
+        : ('process ' + id);
+      const pCol = isKilled ? 'var(--red)' : isLeader ? 'var(--ink)' : 'var(--dim)';
+      parts.push(
+        '<text x="' + nx + '" y="' + (BOX_Y + 20) + '" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="' + pCol + '">' +
+          esc(pLabel) +
+        '</text>'
+      );
+
+      const cy = BOX_Y + 62;
+      if (isLeader) {
+        const isFirstRecovery = s.moment.kind === 'answer' && s.moment.what === 'read' && s.silence.recoveryMs !== null;
+        if (isFirstRecovery) {
+          parts.push('<circle cx="' + nx + '" cy="' + cy + '" r="34" fill="none" stroke="var(--blue)" stroke-width="2"/>');
+        }
+        parts.push('<circle cx="' + nx + '" cy="' + cy + '" r="28" fill="var(--ink)"/>');
+        const val = s.alice.count === null ? '·' : String(s.alice.count);
+        parts.push(
+          '<text x="' + nx + '" y="' + (cy + 7) + '" text-anchor="middle" font-size="22" font-weight="600" fill="var(--inv)">' +
+            esc(val) +
+          '</text>'
+        );
+        const plate = detail ? ('alice · e' + s.alice.epoch) : 'alice';
+        parts.push(
+          '<text x="' + nx + '" y="' + (BOX_Y + BOX_H - 9) + '" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--ink)">' +
+            esc(plate) +
+          '</text>'
+        );
+      } else if (isClaiming) {
+        parts.push(
+          '<circle cx="' + nx + '" cy="' + cy + '" r="28" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="4 4"/>' +
+          '<text x="' + nx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="11.5" fill="var(--blue)">restoring</text>' +
+          '<text x="' + nx + '" y="' + (BOX_Y + BOX_H - 9) + '" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--blue)">' +
+            (detail ? 'alice · e' + s.alice.epoch : 'alice') +
+          '</text>'
+        );
+      } else if (isKilled) {
+        parts.push(
+          '<circle cx="' + nx + '" cy="' + cy + '" r="26" fill="none" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="4 4"/>' +
+          '<text x="' + nx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11.5" fill="var(--red)">gone</text>'
+        );
+      }
+    }
+
+    const wp = wirePath(s.activity.from, s.activity.to);
+    if (wp) {
+      const mx = (wp.x1 + wp.x2) / 2;
+      const my = (wp.y1 + wp.y2) / 2;
+      const txt = detail ? s.activity.detailLabel : s.activity.label;
+      if (txt) {
+        const pw = Math.max(44, txt.length * 7.2 + 16);
+        const pFill = s.activity.tone === 'red' ? 'var(--red)'
+          : s.activity.tone === 'ink' ? 'var(--ink)'
+          : 'var(--blue)';
+        const pText = s.activity.tone === 'ink' ? 'var(--inv)' : '#ffffff';
+        parts.push(
+          '<rect x="' + (mx - pw / 2) + '" y="' + (my - 10) + '" width="' + pw + '" height="20" rx="10" fill="' + pFill + '"/>' +
+          '<text x="' + mx + '" y="' + (my + 4) + '" text-anchor="middle" font-size="11" font-weight="600" font-family="var(--mono)" fill="' + pText + '">' +
+            esc(txt) +
+          '</text>'
+        );
+      }
+    }
+
+    parts.push(
+      '<rect x="36" y="' + STORE_Y + '" width="568" height="' + STORE_H + '" rx="14" fill="var(--bg)" stroke="var(--ring)" stroke-width="1.2"/>'
+    );
+
+    const lr = s.store.leaderRecord;
+    const leftTitle = detail ? 'LEADER RECORD (leader.json)' : 'SHARED STORE · WHO RUNS ALICE';
+    parts.push(
+      '<text x="54" y="' + (STORE_Y + 22) + '" font-size="10.5" font-weight="600" letter-spacing="0.4" fill="var(--dim)">' +
+        esc(leftTitle) +
+      '</text>'
+    );
+
+    let lrText = 'none yet';
+    let lrCol = 'var(--dim)';
+    if (lr.released) {
+      lrText = detail ? 'released (epoch 1 cleared)' : 'released — ready for another';
+      lrCol = 'var(--blue)';
+    } else if (lr.node) {
+      lrText = detail
+        ? ('process ' + lr.node + ' · epoch ' + lr.epoch + (lr.expired ? ' · expired' : ''))
+        : ('process ' + lr.node + (lr.expired ? ' (timed out)' : ''));
+      lrCol = lr.expired ? 'var(--red)' : 'var(--ink)';
+    }
+    parts.push(
+      '<text x="54" y="' + (STORE_Y + 46) + '" font-size="13" font-family="var(--mono)" font-weight="600" fill="' + lrCol + '">' +
+        esc(lrText) +
+      '</text>'
+    );
+
+    const barW = 220;
+    const barY = STORE_Y + 60;
+    const barFill = lr.released ? 'var(--ring)' : (s.phase === 'silence' ? 'var(--red)' : 'var(--blue)');
+    parts.push(
+      '<rect x="54" y="' + barY + '" width="' + barW + '" height="7" rx="3.5" fill="var(--soft)"/>' +
+      '<rect x="54" y="' + barY + '" width="' + Math.max(0, Math.round(barW * lr.leaseFraction)) + '" height="7" rx="3.5" fill="' + barFill + '"/>'
+    );
+    const leaseNote = lr.released
+      ? (detail ? 'lease released on SIGTERM' : 'turn given back immediately')
+      : lr.epoch === 1
+        ? (detail
+            ? ('lease ' + (lr.leaseRemainingMs / 1000).toFixed(1) + ' s / 19.9 s')
+            : (s.phase === 'silence'
+                ? ('waiting out ' + (lr.leaseRemainingMs / 1000).toFixed(1) + ' s lock')
+                : '20 s lock'))
+        : lr.epoch >= 2
+          ? (detail ? 'fresh 20 s lease (epoch ' + lr.epoch + ')' : 'new 20 s lock')
+          : '';
+    parts.push(
+      '<text x="54" y="' + (STORE_Y + 83) + '" font-size="11" font-family="var(--mono)" fill="var(--dim)">' +
+        esc(leaseNote) +
+      '</text>'
+    );
+
+    parts.push('<line x1="304" y1="' + (STORE_Y + 14) + '" x2="304" y2="' + (STORE_Y + STORE_H - 14) + '" stroke="var(--line)"/>');
+
+    const rightTitle = detail ? 'SAVED COMMITS (bucket)' : 'SAVED PIECES';
+    parts.push(
+      '<text x="322" y="' + (STORE_Y + 22) + '" font-size="10.5" font-weight="600" letter-spacing="0.4" fill="var(--dim)">' +
+        esc(rightTitle) +
+      '</text>'
+    );
+
+    if (s.store.commits.length === 0) {
+      parts.push(
+        '<text x="322" y="' + (STORE_Y + 56) + '" font-size="12" fill="var(--dim)">nothing saved yet</text>'
+      );
+    } else {
+      const epoch1Commits = s.store.commits.filter((c) => c.epoch === 1);
+      const epoch2Commits = s.store.commits.filter((c) => c.epoch >= 2);
+      let cx = 322;
+      const row1Y = STORE_Y + 34;
+      epoch1Commits.forEach((c, ci) => {
+        const w = c.bytes > 300 ? 54 : 44;
+        const fill = c.compacted ? 'var(--blue-soft)' : 'var(--blue)';
+        const textCol = c.compacted ? 'var(--blue)' : '#ffffff';
+        const strokeAttr = c.compacted
+          ? ' stroke="var(--blue)" stroke-width="1.1"'
+          : (c.restored ? ' stroke="var(--ink)" stroke-width="1.6"' : '');
+        parts.push(
+          '<rect x="' + cx + '" y="' + row1Y + '" width="' + w + '" height="22" rx="5" fill="' + fill + '"' + strokeAttr + '/>' +
+          '<text x="' + (cx + w / 2) + '" y="' + (row1Y + 14.5) + '" text-anchor="middle" font-size="10.5" font-weight="600" font-family="var(--mono)" fill="' + textCol + '">' +
+            (detail ? (c.bytes + ' B') : ('#' + (ci + 1))) +
+          '</text>'
+        );
+        cx += w + 5;
+      });
+      if (s.store.snapshot) {
+        parts.push(
+          '<text x="' + (cx + 4) + '" y="' + (row1Y + 14.5) + '" font-size="11" font-family="var(--mono)" fill="var(--dim)">→</text>' +
+          '<rect x="' + (cx + 16) + '" y="' + row1Y + '" width="88" height="22" rx="5" fill="var(--blue)"/>' +
+          '<text x="' + (cx + 60) + '" y="' + (row1Y + 14.5) + '" text-anchor="middle" font-size="10.5" font-weight="600" font-family="var(--mono)" fill="#ffffff">' +
+            (detail ? ('snap ' + s.store.snapshot.bytes + ' B') : 'packed') +
+          '</text>'
+        );
+      }
+
+      if (epoch2Commits.length > 0) {
+        let cx2 = 322;
+        const row2Y = STORE_Y + 64;
+        parts.push(
+          '<text x="' + cx2 + '" y="' + (row2Y + 14.5) + '" font-size="10.5" font-family="var(--mono)" fill="var(--dim)">' +
+            (detail ? 'e2:' : 'new:') +
+          '</text>'
+        );
+        cx2 += detail ? 26 : 32;
+        epoch2Commits.forEach((c, ci) => {
+          const w = 52;
+          parts.push(
+            '<rect x="' + cx2 + '" y="' + row2Y + '" width="' + w + '" height="22" rx="5" fill="var(--blue)"/>' +
+            '<text x="' + (cx2 + w / 2) + '" y="' + (row2Y + 14.5) + '" text-anchor="middle" font-size="10.5" font-weight="600" font-family="var(--mono)" fill="#ffffff">' +
+              (detail ? (c.bytes + ' B') : ('#' + (epoch1Commits.length + ci + 1))) +
+            '</text>'
+          );
+          cx2 += w + 6;
+        });
+      } else if (s.store.snapshot) {
+        parts.push(
+          '<text x="322" y="' + (STORE_Y + 80) + '" font-size="11" font-family="var(--mono)" fill="var(--mid)">' +
+            (detail ? 'same 3 commits restored & compacted' : '3 pieces restored safely') +
+          '</text>'
+        );
+      } else if (s.store.restoredCount > 0) {
+        parts.push(
+          '<text x="322" y="' + (STORE_Y + 80) + '" font-size="11" font-family="var(--mono)" fill="var(--blue)">' +
+            'restoring ' + s.store.restoredCount + ' / 3' +
+          '</text>'
+        );
+      }
+    }
+
+    if (detail) {
+      const steps = [
+        ['save', '1 save'],
+        ['check', '2 check'],
+        ['answer', '3 answer'],
+      ];
+      const baseX = 20;
+      const baseY = 42;
+      steps.forEach(([key, label], si) => {
+        const active = s.ack.step === key;
+        const x = baseX + si * 70;
+        parts.push(
+          '<rect x="' + x + '" y="' + baseY + '" width="64" height="18" rx="9" fill="' +
+            (active ? 'var(--blue)' : 'var(--soft)') + '"/>' +
+          '<text x="' + (x + 32) + '" y="' + (baseY + 12.5) + '" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="' +
+            (active ? '#ffffff' : 'var(--dim)') + '">' +
+            label +
+          '</text>'
+        );
+      });
+    }
+
+    svg.innerHTML =
+      '<title id="svg-title">A machine disappears, the count doesn’t</title>' +
+      '<desc id="svg-desc">' + esc(s.caption.sr) + '</desc>' +
+      parts.join('');
+
+    captionText.textContent = detail ? s.caption.detail : s.caption.simple;
+    captionText.classList.toggle('is-fail', s.moment.kind === 'noAnswer' || s.moment.signal === 'SIGKILL');
+    captionMeta.textContent = 'moment ' + (s.idx + 1) + ' / ' + s.totalMoments;
+    scrub.max = String(tl.playTimes.at(-1));
+    scrub.value = String(tl.playTimes[s.idx]);
+    scrub.setAttribute('aria-valuetext', 'Moment ' + (s.idx + 1) + ' of ' + s.totalMoments + ', ' + formatRealTime(s.tMs));
+    timeReadout.textContent = formatRealTime(s.tMs) + ' / ' + formatRealTime(rec.moments.at(-1).tMs);
+
+    if (detail) {
+      const prev = momentsList.querySelector('[aria-current="step"]');
+      if (prev) prev.removeAttribute('aria-current');
+      const row = momentsList.children[s.idx];
+      if (row) {
+        row.setAttribute('aria-current', 'step');
+        row.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
+  function jumpTo(newIdx) {
+    initialPreview = false;
+    const rec = currentRec();
+    idx = Math.max(0, Math.min(rec.moments.length - 1, newIdx));
+    playMs = currentTl().playTimes[idx];
+    renderState(deriveState(rec, idx));
+  }
+
+  function pause() {
+    playing = false;
+    lastFrame = null;
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    btnPlay.textContent = idx >= currentRec().moments.length - 1 ? 'Replay' : 'Play';
+    btnPlay.setAttribute('aria-label', btnPlay.textContent);
+  }
+
+  function play() {
+    const rec = currentRec();
+    const tl = currentTl();
+    if (initialPreview || idx >= rec.moments.length - 1) {
+      initialPreview = false;
+      idx = 0;
+      playMs = 0;
+      renderState(deriveState(rec, 0));
+    } else {
+      playMs = tl.playTimes[idx];
+    }
+    playing = true;
+    lastFrame = performance.now();
+    btnPlay.textContent = 'Pause';
+    btnPlay.setAttribute('aria-label', 'Pause');
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    const dt = Math.min(100, Math.max(0, now - lastFrame));
+    lastFrame = now;
+    playMs += dt;
+    const tl = currentTl();
+    const nextIdx = momentIndexAtPlayTime(tl, playMs);
+    if (nextIdx !== idx) {
+      idx = nextIdx;
+      renderState(deriveState(currentRec(), idx));
+    }
+    if (playMs >= tl.totalPlayMs) {
+      idx = currentRec().moments.length - 1;
+      renderState(deriveState(currentRec(), idx));
+      pause();
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function setMode(newMode) {
+    if (mode === newMode) return;
+    pause();
+    mode = newMode;
+    btnCrash.setAttribute('aria-pressed', String(mode === 'crash'));
+    btnHandover.setAttribute('aria-pressed', String(mode === 'handover'));
+    renderMarks();
+    buildMomentsList();
+    jumpTo(0);
+  }
+
+  function setDetail(on) {
+    detail = !!on;
+    btnDetail.setAttribute('aria-pressed', String(detail));
+    btnDetail.textContent = detail ? 'Hide workerd details' : 'Show workerd details';
+    momentsPanel.hidden = !detail;
+    momentsPanel.classList.toggle('is-open', detail);
+    renderState(deriveState(currentRec(), idx));
+  }
+
+  btnPlay.addEventListener('click', () => (playing ? pause() : play()));
+  btnPrev.addEventListener('click', () => { pause(); jumpTo(idx - 1); });
+  btnNext.addEventListener('click', () => { pause(); jumpTo(idx + 1); });
+  scrub.addEventListener('input', () => {
+    pause();
+    const targetIdx = momentIndexAtPlayTime(currentTl(), Number(scrub.value));
+    jumpTo(targetIdx);
+  });
+  btnCrash.addEventListener('click', () => setMode('crash'));
+  btnHandover.addEventListener('click', () => setMode('handover'));
+  btnDetail.addEventListener('click', () => setDetail(!detail));
+
+  root.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target === scrub && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+    if (e.key === ' ' || e.key === 'k' || e.key === 'K') {
+      if (e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        playing ? pause() : play();
+      }
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      pause();
+      jumpTo(idx + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      pause();
+      jumpTo(idx - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      pause();
+      jumpTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      pause();
+      jumpTo(currentRec().moments.length - 1);
+    } else if (e.key === 'd' || e.key === 'D') {
+      setDetail(!detail);
+    } else if (e.key === 'm' || e.key === 'M') {
+      setMode(mode === 'crash' ? 'handover' : 'crash');
+    }
+  });
+
+  window.__doMachine = {
+    getState: () => deriveState(currentRec(), idx),
+    jumpTo: (i) => { pause(); jumpTo(i); return svg.innerHTML; },
+    playTo: (targetIdx) => {
+      pause();
+      const rec = currentRec();
+      for (let i = 0; i <= targetIdx; i++) {
+        idx = i;
+        renderState(deriveState(rec, i));
+      }
+      return svg.innerHTML;
+    },
+    setMode,
+    setDetail,
+    getRecordings: () => RECORDINGS,
+    getTimeline: () => currentTl(),
+  };
+
+  renderMarks();
+  buildMomentsList();
+  jumpTo(14);
+  initialPreview = true;
+})();
+</script>
+</body>
+</html>

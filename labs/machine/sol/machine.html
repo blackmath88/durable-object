@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>A machine disappears, the count doesn’t</title>
+<style>.machine {
+  color-scheme:light dark;
+  --paper:light-dark(#fff,#0d0d0d);
+  --field:light-dark(#f9f9f9,#161616);
+  --ink:light-dark(#0d0d0d,#f9f9f9);
+  --inv:light-dark(#fff,#0d0d0d);
+  --mid:light-dark(#5d5d5d,#b3b3b3);
+  --ring:light-dark(#a6a6a6,#686868);
+  --rule:light-dark(#ddd,#363636);
+  --soft:light-dark(#ededed,#282828);
+  --blue:light-dark(#1669b5,#70b4ff);
+  --wash:light-dark(#eaf2fa,#1b2b39);
+  --red:light-dark(#b82723,#ff8179);
+  --red-wash:light-dark(#f9eae8,#352321);
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font:400 15px/1.5 ui-sans-serif,-apple-system,system-ui,"Segoe UI",sans-serif;
+  margin:0 auto;width:100%;max-width:760px;background:var(--paper);color:var(--ink);
+  padding:clamp(12px,3.8%,28px);
+  container-type:inline-size;
+}
+.machine,.machine *,.machine *::before,.machine *::after{box-sizing:border-box}
+.machine :is(p,h1,h2,ol,figure,pre){margin:0}
+.machine [hidden]{display:none!important}
+.machine .micro{font:650 11px/1.5 var(--mono);letter-spacing:.085em;text-transform:uppercase;color:var(--mid)}
+.machine h1{font-size:clamp(27px,6cqi,43px);line-height:1.04;letter-spacing:-.043em;font-weight:650;max-width:19ch;margin:.26em 0 .4em;text-wrap:balance}
+.machine .intro{color:var(--mid);max-width:52ch;margin-bottom:17px}
+.machine button,.machine input{font:inherit;color:inherit}
+.machine button{cursor:pointer;min-height:44px;background:transparent;border:0;text-align:center;padding:0 12px}
+.machine button:disabled{opacity:.57;cursor:default}
+.machine :is(button,input,summary):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.machine summary{cursor:pointer}
+.machine .modes{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:11px;padding:3px;gap:3px;margin:0 0 12px}
+.machine .modes button{min-width:0;border-radius:8px;display:flex;justify-content:center;align-items:center;gap:2px 9px;flex-wrap:wrap;font-size:13px;font-weight:600;line-height:1.25;padding:6px}
+.machine .modes button[aria-pressed=true]{background:var(--soft)}
+.machine .modes span{font:500 11px var(--mono);color:var(--mid);white-space:nowrap}
+.machine .stage{min-width:0;border:1px solid var(--rule);border-radius:14px;background:var(--field);display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.machine .frame{min-width:0;display:grid;align-content:start;padding:12px 10px 13px}
+.machine .stage-top{padding:1px 5px 0;display:flex;justify-content:space-between;align-items:start;gap:6px;flex-wrap:wrap}
+.machine .stage-top .micro:last-child{text-align:right}
+.machine .drawing{display:block;width:100%;max-width:430px;margin:0 auto;overflow:hidden}
+.machine .beat{min-height:2.7em;text-align:center;font-size:clamp(15px,4cqi,19px);font-weight:550;line-height:1.2;display:grid;place-items:center;padding:0 4px}
+.machine .beat-time{text-align:center;color:var(--mid);font-size:12px;min-height:1.5em;font-variant-numeric:tabular-nums}
+.machine svg text{font-family:ui-sans-serif,system-ui,sans-serif}
+.machine svg .slot{fill:var(--paper);stroke:var(--rule);stroke-width:1.3}
+.machine svg .slot.holding{stroke:var(--ring)}
+.machine svg .slot.gone{fill:none;stroke:var(--red);stroke-dasharray:3 4;stroke-width:1.2}
+.machine svg .slot.loading{stroke:var(--blue)}
+.machine svg .slot-id,.machine svg .mini-id{text-anchor:middle;fill:var(--mid);font-family:var(--mono);font-size:12px}
+.machine svg .mini-id{font-size:8px}
+.machine svg .alice,.machine svg .client{fill:var(--ink)}
+.machine svg .client.quiet{fill:var(--mid)}
+.machine svg .outline{fill:none;stroke:var(--blue);stroke-width:1.2;stroke-dasharray:3 4}
+.machine svg .value,.machine svg .mini-value{text-anchor:middle;fill:var(--inv);font-weight:600;font-size:29px;font-variant-numeric:tabular-nums}
+.machine svg .mini-value{font-size:12px}
+.machine svg .name{fill:var(--ink);font:600 13px var(--mono);text-anchor:middle}
+.machine svg .plate{fill:var(--soft)}
+.machine svg .client-label{fill:var(--mid);font-size:12px;text-anchor:end}
+.machine svg .fault{stroke:var(--red);stroke-width:1.5;stroke-linecap:round;fill:none}
+.machine svg .shelf{fill:var(--wash);stroke:var(--rule)}
+.machine svg .bucket-label{fill:var(--ink);font-size:14px;font-weight:550}
+.machine svg .commit,.machine svg .parcel{fill:var(--blue)}
+.machine svg .current-commit{stroke:var(--ink);stroke-width:1.75}
+.machine svg .restored{stroke:var(--inv);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.machine svg .snapshot{stroke:var(--blue);stroke-width:1.4;fill:none}
+.machine svg .message,.machine svg .store-path{stroke:var(--blue);stroke-width:1;opacity:.65;fill:none}
+.machine svg .store-path{stroke-dasharray:2 3}
+.machine .detail-pane{border:1px solid var(--rule);border-radius:11px;background:var(--field);padding:12px;display:grid;min-width:0;gap:13px;align-content:start;margin-top:12px}
+.machine .record{font-size:16px;font-weight:650;margin:3px 0}
+.machine .fine{font-size:12px;line-height:1.45;color:var(--mid);overflow-wrap:anywhere}
+.machine .detail-body .fine+.fine{margin-top:7px}
+.machine .detail-body .details-key{margin-top:8px}
+.machine .ack-title{margin-top:10px}
+.machine .ack{list-style:none;padding:0;margin-top:3px}
+.machine .ack li{display:flex;justify-content:space-between;gap:7px;padding:4px 5px;border-top:1px solid var(--rule);font-size:12px}
+.machine .ack li span:last-child{text-align:right;font:11px/1.4 var(--mono)}
+.machine .ack .current{background:var(--wash)}
+.machine .raw{min-width:0}
+.machine pre{font:11px/1.35 var(--mono);background:var(--paper);border:1px solid var(--rule);border-radius:7px;padding:7px 8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);margin-top:5px}
+@container (min-width:590px) {
+  .machine .interactive.inspect{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);
+    grid-template-areas:"stage detail" "actions detail" "timeline detail";column-gap:11px;align-items:start}
+  .machine .stage{grid-area:stage}
+  .machine .actions{grid-area:actions}
+  .machine .timeline{grid-area:timeline}
+  .machine .detail-pane{grid-area:detail;margin-top:0}
+}
+.machine .timeline{position:relative;margin:10px 1px 3px}
+.machine .timeline label{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.machine .time-value{font:500 12px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.machine .rail{position:relative;height:35px}
+.machine .rail::before{content:"";position:absolute;inset:calc(50% - 1px) 7px auto;height:2px;background:var(--ring)}
+.machine .rail-map{position:absolute;inset:calc(50% - 3px) 7px auto;height:6px;pointer-events:none}
+.machine .gap-mark{position:absolute;top:0;height:6px;background:var(--red);border-radius:2px}
+.machine .rail input{appearance:none;display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:pointer}
+.machine .rail input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
+.machine .rail input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
+.machine .timeline-note{font-size:11px;color:var(--mid)}
+.machine .actions{display:flex;align-items:center;gap:2px 5px;flex-wrap:wrap;margin:7px 0 0}
+.machine .actions button,.machine .still-controls button{border-radius:8px;font-size:13px}
+.machine .actions button:not(:disabled):hover,.machine .still-controls button:hover{background:var(--soft)}
+.machine .actions .play{background:var(--ink);color:var(--inv);min-width:67px;font-weight:600}
+.machine .actions .play:not(:disabled):hover{background:var(--mid)}
+.machine .actions .step{min-width:44px;padding:0 6px;font-size:13px}
+.machine .actions .revealer{margin-left:auto}
+.machine .actions [aria-expanded=true]{background:var(--soft)}
+.machine .reading{border:1px solid var(--rule);border-radius:12px;padding:10px;background:var(--field)}
+.machine .reading>.fine{margin:0 0 8px}
+.machine .still-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;list-style:none;padding:0;margin-top:6px}
+@container (min-width:530px){.machine .still-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.machine .still-mode:not([hidden])+.still-mode:not([hidden]){border-top:1px solid var(--rule);margin-top:13px;padding-top:12px}
+.machine .still-mode .mini{display:block;width:100%;max-width:190px}
+.machine .still-mode li p{font-size:12px;line-height:1.35;margin:3px 4px 0}
+.machine .still-coda{margin:8px 4px 0}
+.machine .still-controls{display:flex;flex-wrap:wrap;gap:4px}
+.machine .still-controls button{padding:0 7px;text-decoration:underline;text-underline-offset:3px}
+.machine .meta{border-top:1px solid var(--rule);padding-top:10px;margin-top:9px}
+.machine .meta details{margin-top:8px}
+.machine .meta details summary{min-height:32px;width:fit-content}
+.machine .transcript{max-height:17em;overflow:auto;padding:0 0 0 27px;font-size:13px;line-height:1.45}
+.machine .transcript li{padding-bottom:4px}
+.machine .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:reduce){.machine .play{display:none!important}}
+@media print{.machine .interactive,.machine .modes,.machine .still-controls,.machine .meta details{display:none!important}.machine .reading[hidden],.machine .still-mode[hidden]{display:block!important}}
+</style>
+</head>
+<body style="margin:0;background:light-dark(#fff,#0d0d0d)">
+<figure class="machine" aria-labelledby="machine-title">
+  <header>
+    <p class="micro">A recorded experiment</p>
+    <h1 id="machine-title">A machine disappears, the count doesn’t.</h1>
+    <p class="intro">A counter called <b>alice</b> was at three. Its process stopped; the work it had saved was somewhere else.</p>
+  </header>
+  <div class="modes" role="group" aria-label="Choose recording" data-ui="modes" hidden><button type="button" aria-pressed="false" value="crash">Killed <span>20.033 s</span></button><button type="button" aria-pressed="false" value="handover">Asked to stop <span>0.325 s</span></button></div>
+  <div class="reading" data-ui="reading"><p class="fine">Blue pieces are saves observed in the test bucket, outside the three processes.</p><section class="still-mode" data-mode="crash"><h2 class="micro">Killed</h2><ol class="still-grid"><li><svg class="mini" viewBox="0 0 150 113" aria-hidden="true" focusable="false"><title>alice in process B, last observed count 3.</title><circle class="client" cx="75" cy="7" r="3"/><rect class="slot " x="5.5" y="19" width="43" height="49" rx="5"/><text x="27" y="30" class="mini-id">A</text><rect class="slot holding" x="53.5" y="19" width="43" height="49" rx="5"/><text x="75" y="30" class="mini-id">B</text><circle class="alice" cx="75" cy="46" r="11"/><text x="75" y="50" class="mini-value">3</text><rect class="slot " x="101.5" y="19" width="43" height="49" rx="5"/><text x="123" y="30" class="mini-id">C</text><rect class="shelf" x="6" y="90" width="138" height="18" rx="4"/><rect class="commit" x="42" y="95" width="8" height="8" rx="2"/><rect class="commit" x="55" y="95" width="8" height="8" rx="2"/><rect class="commit" x="68" y="95" width="8" height="8" rx="2"/></svg><p><b>Before the signal</b><br>Alice runs in B. The client gets 3.</p></li><li><svg class="mini" viewBox="0 0 150 113" aria-hidden="true" focusable="false"><title>No active alice is drawn.</title><circle class="client quiet" cx="75" cy="7" r="3"/><path class="fault" d="M81 2l10 10m0-10-10 10"/><rect class="slot " x="5.5" y="19" width="43" height="49" rx="5"/><text x="27" y="30" class="mini-id">A</text><rect class="slot gone" x="53.5" y="19" width="43" height="49" rx="5"/><text x="75" y="30" class="mini-id">B</text><path class="fault off" d="M63 58l24 -24"/><rect class="slot " x="101.5" y="19" width="43" height="49" rx="5"/><text x="123" y="30" class="mini-id">C</text><rect class="shelf" x="6" y="90" width="138" height="18" rx="4"/><rect class="commit" x="42" y="95" width="8" height="8" rx="2"/><rect class="commit" x="55" y="95" width="8" height="8" rx="2"/><rect class="commit" x="68" y="95" width="8" height="8" rx="2"/></svg><p><b>Waiting</b><br>20.033 s from signal to the first read that returns a count.</p></li><li><svg class="mini" viewBox="0 0 150 113" aria-hidden="true" focusable="false"><title>alice in process C, last observed count 3.</title><circle class="client" cx="75" cy="7" r="3"/><rect class="slot " x="5.5" y="19" width="43" height="49" rx="5"/><text x="27" y="30" class="mini-id">A</text><rect class="slot gone" x="53.5" y="19" width="43" height="49" rx="5"/><text x="75" y="30" class="mini-id">B</text><path class="fault off" d="M63 58l24 -24"/><rect class="slot holding" x="101.5" y="19" width="43" height="49" rx="5"/><text x="123" y="30" class="mini-id">C</text><circle class="alice" cx="123" cy="46" r="11"/><text x="123" y="50" class="mini-value">3</text><rect class="shelf" x="6" y="90" width="138" height="18" rx="4"/><rect class="commit" x="42" y="95" width="8" height="8" rx="2"/><rect class="commit" x="55" y="95" width="8" height="8" rx="2"/><rect class="commit" x="68" y="95" width="8" height="8" rx="2"/></svg><p><b>First read</b><br>Alice runs in C. The client gets 3.</p></li><li><svg class="mini" viewBox="0 0 150 113" aria-hidden="true" focusable="false"><title>alice in process C, last observed count 4.</title><circle class="client" cx="75" cy="7" r="3"/><rect class="slot " x="5.5" y="19" width="43" height="49" rx="5"/><text x="27" y="30" class="mini-id">A</text><rect class="slot gone" x="53.5" y="19" width="43" height="49" rx="5"/><text x="75" y="30" class="mini-id">B</text><path class="fault off" d="M63 58l24 -24"/><rect class="slot holding" x="101.5" y="19" width="43" height="49" rx="5"/><text x="123" y="30" class="mini-id">C</text><circle class="alice" cx="123" cy="46" r="11"/><text x="123" y="50" class="mini-value">4</text><rect class="shelf" x="6" y="90" width="138" height="18" rx="4"/><rect class="commit" x="42" y="95" width="8" height="8" rx="2"/><rect class="commit" x="55" y="95" width="8" height="8" rx="2"/><rect class="commit" x="68" y="95" width="8" height="8" rx="2"/><rect class="commit" x="81" y="95" width="8" height="8" rx="2"/></svg><p><b>Next add</b><br>The next add returns 4.</p></li></ol><p class="fine still-coda">One more recorded add returned 5.</p></section>
+<section class="still-mode" data-mode="handover"><h2 class="micro">Asked to stop</h2><ol class="still-grid"><li><svg class="mini" viewBox="0 0 150 113" aria-hidden="true" focusable="false"><title>alice in process B, last observed count 3.</title><circle class="client" cx="75" cy="7" r="3"/><rect class="slot " x="5.5" y="19" width="43" height="49" rx="5"/><text x="27" y="30" class="mini-id">A</text><rect class="slot holding" x="53.5" y="19" width="43" height="49" rx="5"/><text x="75" y="30" class="mini-id">B</text><circle class="alice" cx="75" cy="46" r="11"/><text x="75" y="50" class="mini-value">3</text><rect class="slot " x="101.5" y="19" width="43" height="49" rx="5"/><text x="123" y="30" class="mini-id">C</text><rect class="shelf" x="6" y="90" width="138" height="18" rx="4"/><rect class="commit" x="42" y="95" width="8" height="8" rx="2"/><rect class="commit" x="55" y="95" width="8" height="8" rx="2"/><rect class="commit" x="68" y="95" width="8" height="8" rx="2"/></svg><p><b>Before the signal</b><br>Alice runs in B. The client gets 3.</p></li><li><svg class="mini" viewBox="0 0 150 113" aria-hidden="true" focusable="false"><title>No active alice is drawn.</title><circle class="client quiet" cx="75" cy="7" r="3"/><path class="fault" d="M81 2l10 10m0-10-10 10"/><rect class="slot " x="5.5" y="19" width="43" height="49" rx="5"/><text x="27" y="30" class="mini-id">A</text><rect class="slot " x="53.5" y="19" width="43" height="49" rx="5"/><text x="75" y="30" class="mini-id">B</text><rect class="slot " x="101.5" y="19" width="43" height="49" rx="5"/><text x="123" y="30" class="mini-id">C</text><rect class="shelf" x="6" y="90" width="138" height="18" rx="4"/><rect class="commit" x="42" y="95" width="8" height="8" rx="2"/><rect class="commit" x="55" y="95" width="8" height="8" rx="2"/><rect class="commit" x="68" y="95" width="8" height="8" rx="2"/></svg><p><b>Waiting</b><br>0.325 s from signal to the first read that returns a count.</p></li><li><svg class="mini" viewBox="0 0 150 113" aria-hidden="true" focusable="false"><title>alice in process A, last observed count 3.</title><circle class="client" cx="75" cy="7" r="3"/><rect class="slot holding" x="5.5" y="19" width="43" height="49" rx="5"/><text x="27" y="30" class="mini-id">A</text><circle class="alice" cx="27" cy="46" r="11"/><text x="27" y="50" class="mini-value">3</text><rect class="slot " x="53.5" y="19" width="43" height="49" rx="5"/><text x="75" y="30" class="mini-id">B</text><rect class="slot " x="101.5" y="19" width="43" height="49" rx="5"/><text x="123" y="30" class="mini-id">C</text><rect class="shelf" x="6" y="90" width="138" height="18" rx="4"/><rect class="commit" x="42" y="95" width="8" height="8" rx="2"/><rect class="commit" x="55" y="95" width="8" height="8" rx="2"/><rect class="commit" x="68" y="95" width="8" height="8" rx="2"/></svg><p><b>First read</b><br>Alice runs in A. The client gets 3.</p></li><li><svg class="mini" viewBox="0 0 150 113" aria-hidden="true" focusable="false"><title>alice in process A, last observed count 4.</title><circle class="client" cx="75" cy="7" r="3"/><rect class="slot holding" x="5.5" y="19" width="43" height="49" rx="5"/><text x="27" y="30" class="mini-id">A</text><circle class="alice" cx="27" cy="46" r="11"/><text x="27" y="50" class="mini-value">4</text><rect class="slot " x="53.5" y="19" width="43" height="49" rx="5"/><text x="75" y="30" class="mini-id">B</text><rect class="slot " x="101.5" y="19" width="43" height="49" rx="5"/><text x="123" y="30" class="mini-id">C</text><rect class="shelf" x="6" y="90" width="138" height="18" rx="4"/><rect class="commit" x="42" y="95" width="8" height="8" rx="2"/><rect class="commit" x="55" y="95" width="8" height="8" rx="2"/><rect class="commit" x="68" y="95" width="8" height="8" rx="2"/><rect class="commit" x="81" y="95" width="8" height="8" rx="2"/></svg><p><b>Next add</b><br>The next add returns 4.</p></li></ol><p class="fine still-coda">One more recorded add returned 5.</p></section></div>
+  <section class="interactive" data-ui="interactive" aria-label="Recording player" hidden>
+    <div class="stage" data-ui="stage">
+      <div class="frame">
+        <div class="stage-top"><p class="micro">One computer</p><p class="micro">Processes A · B · C</p></div>
+        <div data-ui="picture"></div>
+        <p data-ui="status" class="beat"></p>
+        <p data-ui="when" class="beat-time"></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="play" data-ui="play">Play</button>
+      <button type="button" class="step" data-ui="prev" aria-label="Previous moment">‹ Prev</button>
+      <button type="button" class="step" data-ui="next" aria-label="Next moment">Next ›</button>
+      <button type="button" class="revealer" data-ui="details" aria-expanded="false" aria-controls="machine-details">Details</button>
+    </div>
+    <div class="timeline">
+      <label for="machine-seek"><span class="micro">Timeline</span><span class="time-value" data-ui="clock" aria-hidden="true"></span></label>
+      <div class="rail">
+        <div class="rail-map" aria-hidden="true"><span class="gap-mark" data-ui="gap"></span></div>
+        <input id="machine-seek" type="range" min="0" max="1" value="0" step="any" data-ui="seek" aria-describedby="machine-timing">
+      </div>
+      <p class="timeline-note" data-ui="timing" id="machine-timing"></p>
+    </div>
+    <div class="detail-pane" id="machine-details" data-ui="inspector" hidden></div>
+  </section>
+  <div class="still-controls" data-ui="still-controls" hidden>
+    <button type="button" data-ui="live-step" hidden>Explore one moment at a time</button>
+    <button type="button" data-ui="back" hidden>Read the stills</button>
+  </div>
+  <p class="sr" role="status" aria-atomic="true" data-ui="listen"></p>
+  <figcaption class="meta">
+    <p class="fine">Recorded from workerd 2026-12-27 (package 1.20261227.1), 2026-12-30 UTC. Three processes and a test bucket on one computer. Independent lab recording.</p>
+    <noscript><p class="fine">Both recordings are shown as still frames. The process slots are not separate computers.</p></noscript>
+    <details data-ui="transcript" hidden>
+      <summary class="fine">Read the recording</summary>
+      <ol class="transcript" tabindex="0" aria-label="All replay moments" data-ui="transcript-list"></ol>
+    </details>
+  </figcaption>
+</figure>
+<script type="application/json" id="machine-data-crash">{"schema":1,"kind":"recorded","experiment":"crash","recordedAt":"2026-12-30T10:38:19.346Z","platform":{"os":"darwin","arch":"arm64","kernel":"27.2.0","node":"v25.8.2"},"workerd":{"package":"1.20261227.1","version":"workerd 2026-12-27\nv8 16.1.169.4"},"setting":"Three workerd processes and a test object store on one computer. Not three machines.","leader":{"before":{"node":"b","epoch":1},"after":{"node":"c","epoch":2}},"leaseExpiresMs":19865,"signalToFirstAnswerMs":20033,"moments":[{"tMs":1,"kind":"ask","what":"add","name":"alice","node":"b","events":[62]},{"tMs":4,"kind":"leads","node":"b","epoch":1,"events":[64]},{"tMs":6,"kind":"savesCommit","node":"b","bytes":407,"events":[65]},{"tMs":7,"kind":"checksLeader","node":"b","events":[66]},{"tMs":8,"kind":"answer","what":"add","node":"b","count":1,"events":[62,68]},{"tMs":8,"kind":"ask","what":"add","name":"alice","node":"a","events":[69]},{"tMs":9,"kind":"checksLeader","node":"a","events":[70]},{"tMs":11,"kind":"savesCommit","node":"b","bytes":125,"events":[72]},{"tMs":11,"kind":"checksLeader","node":"b","events":[73]},{"tMs":11,"kind":"answer","what":"add","node":"a","count":2,"events":[69,75]},{"tMs":11,"kind":"ask","what":"add","name":"alice","node":"c","events":[76]},{"tMs":13,"kind":"checksLeader","node":"c","events":[77]},{"tMs":14,"kind":"savesCommit","node":"b","bytes":125,"events":[78]},{"tMs":14,"kind":"checksLeader","node":"b","events":[79]},{"tMs":15,"kind":"answer","what":"add","node":"c","count":3,"events":[76,81]},{"tMs":15,"kind":"signal","node":"b","signal":"SIGKILL","events":[82]},{"tMs":15,"kind":"ask","what":"read","name":"alice","node":"a","events":[83]},{"tMs":17,"kind":"exit","node":"b","code":null,"signal":"SIGKILL","events":[84]},{"tMs":18,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[83,86]},{"tMs":170,"kind":"ask","what":"read","name":"alice","node":"c","events":[87]},{"tMs":172,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[87,89]},{"tMs":325,"kind":"ask","what":"read","name":"alice","node":"a","events":[90]},{"tMs":330,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[90,92]},{"tMs":482,"kind":"ask","what":"read","name":"alice","node":"c","events":[93]},{"tMs":483,"kind":"checksLeader","node":"c","events":[94]},{"tMs":484,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[93,97]},{"tMs":636,"kind":"ask","what":"read","name":"alice","node":"a","events":[98]},{"tMs":638,"kind":"checksLeader","node":"a","events":[99]},{"tMs":639,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[98,102]},{"tMs":790,"kind":"ask","what":"read","name":"alice","node":"c","events":[103]},{"tMs":791,"kind":"checksLeader","node":"c","events":[104]},{"tMs":792,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[103,107]},{"tMs":943,"kind":"ask","what":"read","name":"alice","node":"a","events":[108]},{"tMs":944,"kind":"checksLeader","node":"a","events":[109]},{"tMs":945,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[108,112]},{"tMs":1097,"kind":"ask","what":"read","name":"alice","node":"c","events":[113]},{"tMs":1098,"kind":"checksLeader","node":"c","events":[114]},{"tMs":1099,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[113,117]},{"tMs":1252,"kind":"ask","what":"read","name":"alice","node":"a","events":[118]},{"tMs":1253,"kind":"checksLeader","node":"a","events":[119]},{"tMs":1254,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[118,122]},{"tMs":1406,"kind":"ask","what":"read","name":"alice","node":"c","events":[123]},{"tMs":1407,"kind":"checksLeader","node":"c","events":[124]},{"tMs":1408,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[123,127]},{"tMs":1560,"kind":"ask","what":"read","name":"alice","node":"a","events":[128]},{"tMs":1561,"kind":"checksLeader","node":"a","events":[129]},{"tMs":1562,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[128,132]},{"tMs":1714,"kind":"ask","what":"read","name":"alice","node":"c","events":[133]},{"tMs":1715,"kind":"checksLeader","node":"c","events":[134]},{"tMs":1717,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[133,137]},{"tMs":1869,"kind":"ask","what":"read","name":"alice","node":"a","events":[138]},{"tMs":1870,"kind":"checksLeader","node":"a","events":[139]},{"tMs":1871,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[138,142]},{"tMs":2023,"kind":"ask","what":"read","name":"alice","node":"c","events":[143]},{"tMs":2023,"kind":"checksLeader","node":"c","events":[144]},{"tMs":2024,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[143,147]},{"tMs":2175,"kind":"ask","what":"read","name":"alice","node":"a","events":[148]},{"tMs":2176,"kind":"checksLeader","node":"a","events":[149]},{"tMs":2177,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[148,152]},{"tMs":2328,"kind":"ask","what":"read","name":"alice","node":"c","events":[153]},{"tMs":2330,"kind":"checksLeader","node":"c","events":[154]},{"tMs":2332,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[153,157]},{"tMs":2483,"kind":"ask","what":"read","name":"alice","node":"a","events":[158]},{"tMs":2484,"kind":"checksLeader","node":"a","events":[159]},{"tMs":2486,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[158,162]},{"tMs":2638,"kind":"ask","what":"read","name":"alice","node":"c","events":[163]},{"tMs":2639,"kind":"checksLeader","node":"c","events":[164]},{"tMs":2640,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[163,167]},{"tMs":2793,"kind":"ask","what":"read","name":"alice","node":"a","events":[168]},{"tMs":2796,"kind":"checksLeader","node":"a","events":[169]},{"tMs":2799,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[168,172]},{"tMs":2951,"kind":"ask","what":"read","name":"alice","node":"c","events":[178]},{"tMs":2952,"kind":"checksLeader","node":"c","events":[179]},{"tMs":2954,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[178,182]},{"tMs":3106,"kind":"ask","what":"read","name":"alice","node":"a","events":[188]},{"tMs":3107,"kind":"checksLeader","node":"a","events":[189]},{"tMs":3109,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[188,192]},{"tMs":3260,"kind":"ask","what":"read","name":"alice","node":"c","events":[193]},{"tMs":3261,"kind":"checksLeader","node":"c","events":[194]},{"tMs":3262,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[193,197]},{"tMs":3414,"kind":"ask","what":"read","name":"alice","node":"a","events":[198]},{"tMs":3415,"kind":"checksLeader","node":"a","events":[199]},{"tMs":3417,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[198,202]},{"tMs":3569,"kind":"ask","what":"read","name":"alice","node":"c","events":[203]},{"tMs":3570,"kind":"checksLeader","node":"c","events":[204]},{"tMs":3571,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[203,207]},{"tMs":3723,"kind":"ask","what":"read","name":"alice","node":"a","events":[208]},{"tMs":3724,"kind":"checksLeader","node":"a","events":[209]},{"tMs":3726,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[208,212]},{"tMs":3876,"kind":"ask","what":"read","name":"alice","node":"c","events":[213]},{"tMs":3878,"kind":"checksLeader","node":"c","events":[214]},{"tMs":3879,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[213,217]},{"tMs":4031,"kind":"ask","what":"read","name":"alice","node":"a","events":[218]},{"tMs":4032,"kind":"checksLeader","node":"a","events":[219]},{"tMs":4034,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[218,222]},{"tMs":4186,"kind":"ask","what":"read","name":"alice","node":"c","events":[223]},{"tMs":4187,"kind":"checksLeader","node":"c","events":[224]},{"tMs":4188,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[223,227]},{"tMs":4340,"kind":"ask","what":"read","name":"alice","node":"a","events":[228]},{"tMs":4341,"kind":"checksLeader","node":"a","events":[229]},{"tMs":4342,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[228,232]},{"tMs":4494,"kind":"ask","what":"read","name":"alice","node":"c","events":[233]},{"tMs":4495,"kind":"checksLeader","node":"c","events":[234]},{"tMs":4497,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[233,237]},{"tMs":4649,"kind":"ask","what":"read","name":"alice","node":"a","events":[238]},{"tMs":4650,"kind":"checksLeader","node":"a","events":[239]},{"tMs":4651,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[238,242]},{"tMs":4800,"kind":"ask","what":"read","name":"alice","node":"c","events":[244]},{"tMs":4801,"kind":"checksLeader","node":"c","events":[245]},{"tMs":4803,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[244,248]},{"tMs":4953,"kind":"ask","what":"read","name":"alice","node":"a","events":[249]},{"tMs":4954,"kind":"checksLeader","node":"a","events":[250]},{"tMs":4956,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[249,253]},{"tMs":5108,"kind":"ask","what":"read","name":"alice","node":"c","events":[255]},{"tMs":5109,"kind":"checksLeader","node":"c","events":[256]},{"tMs":5111,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[255,259]},{"tMs":5263,"kind":"ask","what":"read","name":"alice","node":"a","events":[260]},{"tMs":5264,"kind":"checksLeader","node":"a","events":[261]},{"tMs":5266,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[260,264]},{"tMs":5417,"kind":"ask","what":"read","name":"alice","node":"c","events":[265]},{"tMs":5419,"kind":"checksLeader","node":"c","events":[266]},{"tMs":5421,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[265,269]},{"tMs":5573,"kind":"ask","what":"read","name":"alice","node":"a","events":[270]},{"tMs":5575,"kind":"checksLeader","node":"a","events":[271]},{"tMs":5578,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[270,274]},{"tMs":5730,"kind":"ask","what":"read","name":"alice","node":"c","events":[275]},{"tMs":5731,"kind":"checksLeader","node":"c","events":[276]},{"tMs":5733,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[275,279]},{"tMs":5885,"kind":"ask","what":"read","name":"alice","node":"a","events":[285]},{"tMs":5887,"kind":"checksLeader","node":"a","events":[286]},{"tMs":5889,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[285,289]},{"tMs":6042,"kind":"ask","what":"read","name":"alice","node":"c","events":[295]},{"tMs":6044,"kind":"checksLeader","node":"c","events":[296]},{"tMs":6047,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[295,299]},{"tMs":6200,"kind":"ask","what":"read","name":"alice","node":"a","events":[300]},{"tMs":6201,"kind":"checksLeader","node":"a","events":[301]},{"tMs":6204,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[300,304]},{"tMs":6356,"kind":"ask","what":"read","name":"alice","node":"c","events":[305]},{"tMs":6359,"kind":"checksLeader","node":"c","events":[306]},{"tMs":6360,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[305,309]},{"tMs":6511,"kind":"ask","what":"read","name":"alice","node":"a","events":[310]},{"tMs":6512,"kind":"checksLeader","node":"a","events":[311]},{"tMs":6513,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[310,314]},{"tMs":6665,"kind":"ask","what":"read","name":"alice","node":"c","events":[315]},{"tMs":6666,"kind":"checksLeader","node":"c","events":[316]},{"tMs":6667,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[315,319]},{"tMs":6818,"kind":"ask","what":"read","name":"alice","node":"a","events":[320]},{"tMs":6818,"kind":"checksLeader","node":"a","events":[321]},{"tMs":6820,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[320,324]},{"tMs":6972,"kind":"ask","what":"read","name":"alice","node":"c","events":[325]},{"tMs":6974,"kind":"checksLeader","node":"c","events":[326]},{"tMs":6978,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[325,329]},{"tMs":7130,"kind":"ask","what":"read","name":"alice","node":"a","events":[330]},{"tMs":7133,"kind":"checksLeader","node":"a","events":[331]},{"tMs":7136,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[330,334]},{"tMs":7289,"kind":"ask","what":"read","name":"alice","node":"c","events":[335]},{"tMs":7290,"kind":"checksLeader","node":"c","events":[336]},{"tMs":7293,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[335,339]},{"tMs":7445,"kind":"ask","what":"read","name":"alice","node":"a","events":[340]},{"tMs":7446,"kind":"checksLeader","node":"a","events":[341]},{"tMs":7449,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[340,344]},{"tMs":7601,"kind":"ask","what":"read","name":"alice","node":"c","events":[345]},{"tMs":7603,"kind":"checksLeader","node":"c","events":[346]},{"tMs":7605,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[345,349]},{"tMs":7756,"kind":"ask","what":"read","name":"alice","node":"a","events":[350]},{"tMs":7757,"kind":"checksLeader","node":"a","events":[351]},{"tMs":7758,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[350,354]},{"tMs":7911,"kind":"ask","what":"read","name":"alice","node":"c","events":[355]},{"tMs":7919,"kind":"checksLeader","node":"c","events":[356]},{"tMs":7923,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[355,358]},{"tMs":8075,"kind":"ask","what":"read","name":"alice","node":"a","events":[360]},{"tMs":8075,"kind":"checksLeader","node":"a","events":[361]},{"tMs":8077,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[360,364]},{"tMs":8229,"kind":"ask","what":"read","name":"alice","node":"c","events":[365]},{"tMs":8230,"kind":"checksLeader","node":"c","events":[366]},{"tMs":8231,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[365,369]},{"tMs":8383,"kind":"ask","what":"read","name":"alice","node":"a","events":[370]},{"tMs":8384,"kind":"checksLeader","node":"a","events":[371]},{"tMs":8386,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[370,374]},{"tMs":8538,"kind":"ask","what":"read","name":"alice","node":"c","events":[375]},{"tMs":8539,"kind":"checksLeader","node":"c","events":[376]},{"tMs":8540,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[375,379]},{"tMs":8692,"kind":"ask","what":"read","name":"alice","node":"a","events":[380]},{"tMs":8693,"kind":"checksLeader","node":"a","events":[381]},{"tMs":8694,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[380,384]},{"tMs":8846,"kind":"ask","what":"read","name":"alice","node":"c","events":[390]},{"tMs":8847,"kind":"checksLeader","node":"c","events":[391]},{"tMs":8848,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[390,394]},{"tMs":8999,"kind":"ask","what":"read","name":"alice","node":"a","events":[400]},{"tMs":9000,"kind":"checksLeader","node":"a","events":[401]},{"tMs":9001,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[400,404]},{"tMs":9153,"kind":"ask","what":"read","name":"alice","node":"c","events":[405]},{"tMs":9154,"kind":"checksLeader","node":"c","events":[406]},{"tMs":9155,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[405,409]},{"tMs":9307,"kind":"ask","what":"read","name":"alice","node":"a","events":[410]},{"tMs":9308,"kind":"checksLeader","node":"a","events":[411]},{"tMs":9309,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[410,414]},{"tMs":9461,"kind":"ask","what":"read","name":"alice","node":"c","events":[415]},{"tMs":9462,"kind":"checksLeader","node":"c","events":[416]},{"tMs":9464,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[415,419]},{"tMs":9615,"kind":"ask","what":"read","name":"alice","node":"a","events":[420]},{"tMs":9616,"kind":"checksLeader","node":"a","events":[421]},{"tMs":9617,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[420,424]},{"tMs":9769,"kind":"ask","what":"read","name":"alice","node":"c","events":[425]},{"tMs":9770,"kind":"checksLeader","node":"c","events":[426]},{"tMs":9772,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[425,429]},{"tMs":9924,"kind":"ask","what":"read","name":"alice","node":"a","events":[430]},{"tMs":9925,"kind":"checksLeader","node":"a","events":[431]},{"tMs":9926,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[430,434]},{"tMs":10079,"kind":"ask","what":"read","name":"alice","node":"c","events":[435]},{"tMs":10080,"kind":"checksLeader","node":"c","events":[436]},{"tMs":10081,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[435,439]},{"tMs":10231,"kind":"ask","what":"read","name":"alice","node":"a","events":[440]},{"tMs":10232,"kind":"checksLeader","node":"a","events":[441]},{"tMs":10233,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[440,444]},{"tMs":10384,"kind":"ask","what":"read","name":"alice","node":"c","events":[445]},{"tMs":10385,"kind":"checksLeader","node":"c","events":[446]},{"tMs":10387,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[445,449]},{"tMs":10539,"kind":"ask","what":"read","name":"alice","node":"a","events":[450]},{"tMs":10541,"kind":"checksLeader","node":"a","events":[451]},{"tMs":10542,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[450,454]},{"tMs":10693,"kind":"ask","what":"read","name":"alice","node":"c","events":[455]},{"tMs":10694,"kind":"checksLeader","node":"c","events":[456]},{"tMs":10696,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[455,459]},{"tMs":10848,"kind":"ask","what":"read","name":"alice","node":"a","events":[460]},{"tMs":10849,"kind":"checksLeader","node":"a","events":[461]},{"tMs":10851,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[460,464]},{"tMs":11001,"kind":"ask","what":"read","name":"alice","node":"c","events":[465]},{"tMs":11002,"kind":"checksLeader","node":"c","events":[466]},{"tMs":11004,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[465,469]},{"tMs":11156,"kind":"ask","what":"read","name":"alice","node":"a","events":[470]},{"tMs":11157,"kind":"checksLeader","node":"a","events":[471]},{"tMs":11158,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[470,474]},{"tMs":11310,"kind":"ask","what":"read","name":"alice","node":"c","events":[475]},{"tMs":11311,"kind":"checksLeader","node":"c","events":[476]},{"tMs":11312,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[475,479]},{"tMs":11463,"kind":"ask","what":"read","name":"alice","node":"a","events":[480]},{"tMs":11465,"kind":"checksLeader","node":"a","events":[481]},{"tMs":11467,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[480,484]},{"tMs":11619,"kind":"ask","what":"read","name":"alice","node":"c","events":[485]},{"tMs":11621,"kind":"checksLeader","node":"c","events":[486]},{"tMs":11623,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[485,489]},{"tMs":11775,"kind":"ask","what":"read","name":"alice","node":"a","events":[490]},{"tMs":11776,"kind":"checksLeader","node":"a","events":[491]},{"tMs":11779,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[490,494]},{"tMs":11930,"kind":"ask","what":"read","name":"alice","node":"c","events":[500]},{"tMs":11931,"kind":"checksLeader","node":"c","events":[501]},{"tMs":11932,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[500,504]},{"tMs":12085,"kind":"ask","what":"read","name":"alice","node":"a","events":[510]},{"tMs":12086,"kind":"checksLeader","node":"a","events":[511]},{"tMs":12088,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[510,514]},{"tMs":12240,"kind":"ask","what":"read","name":"alice","node":"c","events":[515]},{"tMs":12241,"kind":"checksLeader","node":"c","events":[516]},{"tMs":12242,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[515,519]},{"tMs":12393,"kind":"ask","what":"read","name":"alice","node":"a","events":[520]},{"tMs":12394,"kind":"checksLeader","node":"a","events":[521]},{"tMs":12395,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[520,524]},{"tMs":12547,"kind":"ask","what":"read","name":"alice","node":"c","events":[525]},{"tMs":12548,"kind":"checksLeader","node":"c","events":[526]},{"tMs":12549,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[525,529]},{"tMs":12702,"kind":"ask","what":"read","name":"alice","node":"a","events":[530]},{"tMs":12705,"kind":"checksLeader","node":"a","events":[531]},{"tMs":12708,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[530,533]},{"tMs":12858,"kind":"ask","what":"read","name":"alice","node":"c","events":[535]},{"tMs":12860,"kind":"checksLeader","node":"c","events":[536]},{"tMs":12861,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[535,539]},{"tMs":13013,"kind":"ask","what":"read","name":"alice","node":"a","events":[540]},{"tMs":13014,"kind":"checksLeader","node":"a","events":[541]},{"tMs":13016,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[540,544]},{"tMs":13168,"kind":"ask","what":"read","name":"alice","node":"c","events":[545]},{"tMs":13169,"kind":"checksLeader","node":"c","events":[546]},{"tMs":13172,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[545,548]},{"tMs":13324,"kind":"ask","what":"read","name":"alice","node":"a","events":[550]},{"tMs":13325,"kind":"checksLeader","node":"a","events":[551]},{"tMs":13327,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[550,554]},{"tMs":13480,"kind":"ask","what":"read","name":"alice","node":"c","events":[555]},{"tMs":13483,"kind":"checksLeader","node":"c","events":[556]},{"tMs":13486,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[555,559]},{"tMs":13639,"kind":"ask","what":"read","name":"alice","node":"a","events":[560]},{"tMs":13641,"kind":"checksLeader","node":"a","events":[561]},{"tMs":13645,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[560,564]},{"tMs":13795,"kind":"ask","what":"read","name":"alice","node":"c","events":[565]},{"tMs":13796,"kind":"checksLeader","node":"c","events":[566]},{"tMs":13798,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[565,569]},{"tMs":13948,"kind":"ask","what":"read","name":"alice","node":"a","events":[570]},{"tMs":13950,"kind":"checksLeader","node":"a","events":[571]},{"tMs":13951,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[570,574]},{"tMs":14103,"kind":"ask","what":"read","name":"alice","node":"c","events":[575]},{"tMs":14104,"kind":"checksLeader","node":"c","events":[576]},{"tMs":14105,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[575,579]},{"tMs":14257,"kind":"ask","what":"read","name":"alice","node":"a","events":[580]},{"tMs":14258,"kind":"checksLeader","node":"a","events":[581]},{"tMs":14259,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[580,584]},{"tMs":14410,"kind":"ask","what":"read","name":"alice","node":"c","events":[585]},{"tMs":14411,"kind":"checksLeader","node":"c","events":[586]},{"tMs":14412,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[585,589]},{"tMs":14564,"kind":"ask","what":"read","name":"alice","node":"a","events":[590]},{"tMs":14566,"kind":"checksLeader","node":"a","events":[591]},{"tMs":14570,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[590,593]},{"tMs":14723,"kind":"ask","what":"read","name":"alice","node":"c","events":[595]},{"tMs":14724,"kind":"checksLeader","node":"c","events":[596]},{"tMs":14726,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[595,599]},{"tMs":14878,"kind":"ask","what":"read","name":"alice","node":"a","events":[605]},{"tMs":14879,"kind":"checksLeader","node":"a","events":[606]},{"tMs":14880,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[605,609]},{"tMs":15033,"kind":"ask","what":"read","name":"alice","node":"c","events":[615]},{"tMs":15034,"kind":"checksLeader","node":"c","events":[616]},{"tMs":15036,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[615,619]},{"tMs":15188,"kind":"ask","what":"read","name":"alice","node":"a","events":[620]},{"tMs":15189,"kind":"checksLeader","node":"a","events":[621]},{"tMs":15191,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[620,624]},{"tMs":15344,"kind":"ask","what":"read","name":"alice","node":"c","events":[625]},{"tMs":15345,"kind":"checksLeader","node":"c","events":[626]},{"tMs":15347,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[625,629]},{"tMs":15500,"kind":"ask","what":"read","name":"alice","node":"a","events":[630]},{"tMs":15502,"kind":"checksLeader","node":"a","events":[631]},{"tMs":15505,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[630,634]},{"tMs":15657,"kind":"ask","what":"read","name":"alice","node":"c","events":[635]},{"tMs":15658,"kind":"checksLeader","node":"c","events":[636]},{"tMs":15660,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[635,639]},{"tMs":15813,"kind":"ask","what":"read","name":"alice","node":"a","events":[640]},{"tMs":15815,"kind":"checksLeader","node":"a","events":[641]},{"tMs":15816,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[640,644]},{"tMs":15968,"kind":"ask","what":"read","name":"alice","node":"c","events":[645]},{"tMs":15969,"kind":"checksLeader","node":"c","events":[646]},{"tMs":15971,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[645,649]},{"tMs":16123,"kind":"ask","what":"read","name":"alice","node":"a","events":[650]},{"tMs":16124,"kind":"checksLeader","node":"a","events":[651]},{"tMs":16125,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[650,654]},{"tMs":16278,"kind":"ask","what":"read","name":"alice","node":"c","events":[655]},{"tMs":16278,"kind":"checksLeader","node":"c","events":[656]},{"tMs":16280,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[655,659]},{"tMs":16432,"kind":"ask","what":"read","name":"alice","node":"a","events":[660]},{"tMs":16433,"kind":"checksLeader","node":"a","events":[661]},{"tMs":16434,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[660,664]},{"tMs":16586,"kind":"ask","what":"read","name":"alice","node":"c","events":[665]},{"tMs":16587,"kind":"checksLeader","node":"c","events":[666]},{"tMs":16588,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[665,669]},{"tMs":16741,"kind":"ask","what":"read","name":"alice","node":"a","events":[670]},{"tMs":16741,"kind":"checksLeader","node":"a","events":[671]},{"tMs":16743,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[670,674]},{"tMs":16895,"kind":"ask","what":"read","name":"alice","node":"c","events":[675]},{"tMs":16896,"kind":"checksLeader","node":"c","events":[676]},{"tMs":16897,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[675,679]},{"tMs":17049,"kind":"ask","what":"read","name":"alice","node":"a","events":[680]},{"tMs":17050,"kind":"checksLeader","node":"a","events":[681]},{"tMs":17051,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[680,684]},{"tMs":17203,"kind":"ask","what":"read","name":"alice","node":"c","events":[685]},{"tMs":17204,"kind":"checksLeader","node":"c","events":[686]},{"tMs":17206,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[685,689]},{"tMs":17358,"kind":"ask","what":"read","name":"alice","node":"a","events":[690]},{"tMs":17360,"kind":"checksLeader","node":"a","events":[691]},{"tMs":17364,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[690,694]},{"tMs":17517,"kind":"ask","what":"read","name":"alice","node":"c","events":[695]},{"tMs":17517,"kind":"checksLeader","node":"c","events":[696]},{"tMs":17519,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[695,699]},{"tMs":17670,"kind":"ask","what":"read","name":"alice","node":"a","events":[700]},{"tMs":17671,"kind":"checksLeader","node":"a","events":[701]},{"tMs":17673,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[700,704]},{"tMs":17823,"kind":"ask","what":"read","name":"alice","node":"c","events":[710]},{"tMs":17824,"kind":"checksLeader","node":"c","events":[711]},{"tMs":17826,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[710,714]},{"tMs":17976,"kind":"ask","what":"read","name":"alice","node":"a","events":[720]},{"tMs":17977,"kind":"checksLeader","node":"a","events":[721]},{"tMs":17978,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[720,724]},{"tMs":18131,"kind":"ask","what":"read","name":"alice","node":"c","events":[725]},{"tMs":18131,"kind":"checksLeader","node":"c","events":[726]},{"tMs":18133,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[725,729]},{"tMs":18284,"kind":"ask","what":"read","name":"alice","node":"a","events":[730]},{"tMs":18285,"kind":"checksLeader","node":"a","events":[731]},{"tMs":18286,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[730,734]},{"tMs":18438,"kind":"ask","what":"read","name":"alice","node":"c","events":[735]},{"tMs":18440,"kind":"checksLeader","node":"c","events":[736]},{"tMs":18441,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[735,739]},{"tMs":18593,"kind":"ask","what":"read","name":"alice","node":"a","events":[740]},{"tMs":18594,"kind":"checksLeader","node":"a","events":[741]},{"tMs":18596,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[740,744]},{"tMs":18748,"kind":"ask","what":"read","name":"alice","node":"c","events":[745]},{"tMs":18751,"kind":"checksLeader","node":"c","events":[746]},{"tMs":18756,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[745,748]},{"tMs":18908,"kind":"ask","what":"read","name":"alice","node":"a","events":[750]},{"tMs":18911,"kind":"checksLeader","node":"a","events":[751]},{"tMs":18915,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[750,754]},{"tMs":19065,"kind":"ask","what":"read","name":"alice","node":"c","events":[755]},{"tMs":19066,"kind":"checksLeader","node":"c","events":[756]},{"tMs":19068,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[755,759]},{"tMs":19220,"kind":"ask","what":"read","name":"alice","node":"a","events":[760]},{"tMs":19221,"kind":"checksLeader","node":"a","events":[761]},{"tMs":19222,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[760,764]},{"tMs":19375,"kind":"ask","what":"read","name":"alice","node":"c","events":[765]},{"tMs":19376,"kind":"checksLeader","node":"c","events":[766]},{"tMs":19377,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[765,769]},{"tMs":19529,"kind":"ask","what":"read","name":"alice","node":"a","events":[770]},{"tMs":19530,"kind":"checksLeader","node":"a","events":[771]},{"tMs":19532,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[770,774]},{"tMs":19683,"kind":"ask","what":"read","name":"alice","node":"c","events":[775]},{"tMs":19684,"kind":"checksLeader","node":"c","events":[776]},{"tMs":19686,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[775,779]},{"tMs":19837,"kind":"ask","what":"read","name":"alice","node":"a","events":[780]},{"tMs":19838,"kind":"checksLeader","node":"a","events":[781]},{"tMs":19840,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[780,784]},{"tMs":19991,"kind":"ask","what":"read","name":"alice","node":"c","events":[785]},{"tMs":19993,"kind":"checksLeader","node":"c","events":[786]},{"tMs":19994,"kind":"claims","node":"c","epoch":2,"events":[788]},{"tMs":20001,"kind":"restores","node":"c","bytes":407,"events":[791]},{"tMs":20001,"kind":"restores","node":"c","bytes":125,"events":[792]},{"tMs":20001,"kind":"restores","node":"c","bytes":125,"events":[793]},{"tMs":20011,"kind":"savesSnapshot","node":"c","bytes":307,"events":[794]},{"tMs":20011,"kind":"leads","node":"c","epoch":2,"events":[795]},{"tMs":20048,"kind":"answer","what":"read","node":"c","count":3,"events":[785,797]},{"tMs":20048,"kind":"ask","what":"add","name":"alice","node":"a","events":[798]},{"tMs":20049,"kind":"checksLeader","node":"a","events":[799]},{"tMs":20056,"kind":"savesCommit","node":"c","bytes":122,"events":[800]},{"tMs":20056,"kind":"checksLeader","node":"c","events":[801]},{"tMs":20057,"kind":"answer","what":"add","node":"a","count":4,"events":[798,803]},{"tMs":20057,"kind":"ask","what":"add","name":"alice","node":"c","events":[804]},{"tMs":20058,"kind":"savesCommit","node":"c","bytes":125,"events":[805]},{"tMs":20058,"kind":"checksLeader","node":"c","events":[806]},{"tMs":20059,"kind":"answer","what":"add","node":"c","count":5,"events":[804,808]}]}</script>
+<script type="application/json" id="machine-data-handover">{"schema":1,"kind":"recorded","experiment":"handover","recordedAt":"2026-12-30T10:38:39.946Z","platform":{"os":"darwin","arch":"arm64","kernel":"27.2.0","node":"v25.8.2"},"workerd":{"package":"1.20261227.1","version":"workerd 2026-12-27\nv8 16.1.169.4"},"setting":"Three workerd processes and a test object store on one computer. Not three machines.","leader":{"before":{"node":"b","epoch":1},"after":{"node":"a","epoch":2}},"leaseExpiresMs":19864,"signalToFirstAnswerMs":325,"moments":[{"tMs":1,"kind":"ask","what":"add","name":"alice","node":"b","events":[67]},{"tMs":3,"kind":"leads","node":"b","epoch":1,"events":[69]},{"tMs":6,"kind":"savesCommit","node":"b","bytes":407,"events":[70]},{"tMs":6,"kind":"checksLeader","node":"b","events":[71]},{"tMs":7,"kind":"answer","what":"add","node":"b","count":1,"events":[67,73]},{"tMs":7,"kind":"ask","what":"add","name":"alice","node":"a","events":[74]},{"tMs":8,"kind":"checksLeader","node":"a","events":[75]},{"tMs":10,"kind":"savesCommit","node":"b","bytes":125,"events":[77]},{"tMs":10,"kind":"checksLeader","node":"b","events":[78]},{"tMs":10,"kind":"answer","what":"add","node":"a","count":2,"events":[74,80]},{"tMs":10,"kind":"ask","what":"add","name":"alice","node":"c","events":[81]},{"tMs":11,"kind":"checksLeader","node":"c","events":[82]},{"tMs":13,"kind":"savesCommit","node":"b","bytes":125,"events":[83]},{"tMs":13,"kind":"checksLeader","node":"b","events":[84]},{"tMs":13,"kind":"answer","what":"add","node":"c","count":3,"events":[81,86]},{"tMs":13,"kind":"signal","node":"b","signal":"SIGTERM","events":[87]},{"tMs":14,"kind":"ask","what":"read","name":"alice","node":"a","events":[88]},{"tMs":14,"kind":"checksLeader","node":"b","events":[89]},{"tMs":14,"kind":"released","node":"b","epoch":1,"events":[91]},{"tMs":15,"kind":"checksLeader","node":"b","events":[93]},{"tMs":18,"kind":"noAnswer","what":"read","node":"a","error":"ECONNRESET","events":[88,98]},{"tMs":170,"kind":"ask","what":"read","name":"alice","node":"c","events":[99]},{"tMs":171,"kind":"checksLeader","node":"b","events":[100]},{"tMs":173,"kind":"noAnswer","what":"read","node":"c","error":"ECONNRESET","events":[99,102]},{"tMs":324,"kind":"ask","what":"read","name":"alice","node":"a","events":[103]},{"tMs":325,"kind":"checksLeader","node":"a","events":[104]},{"tMs":325,"kind":"claims","node":"a","epoch":2,"events":[105]},{"tMs":327,"kind":"restores","node":"a","bytes":407,"events":[108]},{"tMs":327,"kind":"restores","node":"a","bytes":125,"events":[109]},{"tMs":327,"kind":"restores","node":"a","bytes":125,"events":[110]},{"tMs":336,"kind":"savesSnapshot","node":"a","bytes":307,"events":[111]},{"tMs":336,"kind":"leads","node":"a","epoch":2,"events":[112]},{"tMs":338,"kind":"answer","what":"read","node":"a","count":3,"events":[103,114]},{"tMs":338,"kind":"ask","what":"add","name":"alice","node":"a","events":[115]},{"tMs":339,"kind":"savesCommit","node":"a","bytes":122,"events":[116]},{"tMs":339,"kind":"checksLeader","node":"a","events":[117]},{"tMs":339,"kind":"answer","what":"add","node":"a","count":4,"events":[115,119]},{"tMs":340,"kind":"ask","what":"add","name":"alice","node":"c","events":[120]},{"tMs":340,"kind":"checksLeader","node":"c","events":[121]},{"tMs":342,"kind":"savesCommit","node":"a","bytes":125,"events":[122]},{"tMs":342,"kind":"checksLeader","node":"a","events":[123]},{"tMs":342,"kind":"answer","what":"add","node":"c","count":5,"events":[120,125]},{"tMs":5027,"kind":"exit","node":"b","code":0,"signal":null,"events":[146]}]}</script>
+<script>'use strict';(()=>{
+// The build inlines this module. The browser and proof use the same functions.
+const MODES = ['crash', 'handover'];
+const NAME = {crash:'Killed', handover:'Asked to stop'};
+const sec = ms => (ms / 1000).toFixed(3) + ' s';
+const mark = m => m.events.at(-1);
+const esc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function points(trace) {
+  const ms = trace.moments;
+  const count = (n, what='add') => ms.findIndex(m => m.kind === 'answer' && m.what === what && m.count === n);
+  const signal = ms.findIndex(m => m.kind === 'signal');
+  const claim = ms.findIndex(m => m.kind === 'claims');
+  const read = count(3,'read');
+  const fail = ms.findIndex(m => m.kind === 'noAnswer');
+  const exit = ms.findIndex(m => m.kind === 'exit');
+  return {one:count(1), two:count(2), three:count(3), signal, claim, read, fail, exit, four:count(4), five:count(5)};
+}
+
+function describe(m) {
+  const node = m.node.toUpperCase();
+  switch (m.kind) {
+    case 'ask': return 'Client asks ' + node + (m.what === 'read' ? ' to read alice.' : ' to add one to alice.');
+    case 'answer': return 'Client gets ' + m.count + ' via ' + node + (m.what === 'read' ? ' (read).' : ' (add one).');
+    case 'noAnswer': return 'No count via ' + node + ': ' + m.error + '.';
+    case 'signal': return node + ' receives ' + m.signal + '.';
+    case 'exit': return node + ' exits (' + (m.signal || 'code ' + m.code) + ').';
+    case 'savesCommit': return 'Bucket accepts a ' + m.bytes + ' B commit from ' + node + '.';
+    case 'savesSnapshot': return 'Bucket accepts a ' + m.bytes + ' B snapshot from ' + node + '.';
+    case 'restores': return node + ' reads ' + m.bytes + ' B from the bucket.';
+    case 'checksLeader': return node + ' reads the leader record.';
+    case 'released': return node + ' clears the leader record, epoch ' + m.epoch + '.';
+    case 'claims': return node + ' claims epoch ' + m.epoch + '.';
+    case 'leads': return node + ' writes the leader record at epoch ' + m.epoch + '.';
+    default: throw Error('Unknown replay moment: ' + m.kind);
+  }
+}
+
+function project(trace) {
+  const p = points(trace);
+  const old = trace.leader.before.node;
+  const frames = [];
+  let state = {record:null, running:null, pending:null, reply:null, result:null, gone:[], stop:null,
+    commits:[], restored:[], snapshot:null, check:null, failures:0, ack:null, current:null};
+  trace.moments.forEach((m, i) => {
+    state = {...state, current:m, index:i};
+    switch (m.kind) {
+      case 'ask':
+        state.pending = m;
+        if (m.what === 'add') state.ack = {ask:m, save:null, check:null, answer:null};
+        break;
+      case 'leads':
+        state.record = {node:m.node, epoch:m.epoch};
+        state.running = m.node;
+        break;
+      case 'claims':
+        state.record = {node:m.node, epoch:m.epoch};
+        state.running = null;
+        break;
+      case 'released':
+        state.record = {node:null, epoch:m.epoch};
+        state.running = null;
+        break;
+      case 'signal': state.stop = m; break;
+      case 'exit':
+        state.gone = [...state.gone, m.node];
+        if (state.running === m.node) state.running = null;
+        break;
+      case 'answer':
+        state.result = m;
+        state.reply = {moment:m, owner:state.running};
+        state.pending = null;
+        if (m.what === 'add' && state.ack?.ask.events[0] === m.events[0])
+          state.ack = {...state.ack, answer:m};
+        break;
+      case 'noAnswer':
+        state.result = m;
+        state.pending = null;
+        state.failures++;
+        break;
+      case 'savesCommit':
+        state.commits = [...state.commits, m];
+        if (state.ack && !state.ack.answer && m.node === state.running) state.ack = {...state.ack, save:m};
+        break;
+      case 'checksLeader':
+        state.check = m;
+        if (state.ack?.save && !state.ack.answer && m.node === state.ack.save.node)
+          state.ack = {...state.ack, check:m};
+        break;
+      case 'restores': state.restored = [...state.restored, m]; break;
+      case 'savesSnapshot': state.snapshot = m; break;
+      default: throw Error('Unknown moment: ' + m.kind);
+    }
+    const activeCount = state.running && state.reply?.owner === state.running ? state.reply.moment.count : null;
+    const silence = i >= p.signal && i < p.read;
+    const recovering = i >= p.claim && i < p.read;
+    const waiting = silence && !recovering;
+    const phases = i < p.signal ? 'before' : i < p.read ? 'gap' : 'after';
+    frames.push({...state, activeCount, silence, recovering, waiting, phase:phases, old});
+  });
+  return frames;
+}
+
+// Display clock. Between anchors the event records are never resampled or dropped.
+// In the dense prelude/recovery every raw moment has a distinct scrub stop,
+// including records with the same tMs. The crash probe run tracks its real spacing.
+function schedule(trace) {
+  const p = points(trace), crash = trace.experiment === 'crash', m = trace.moments;
+  const anchors = [[0,0],[p.one,1300],[p.two,2900],[p.three,4500],[p.signal,6800]];
+  if (crash) {
+    anchors.push([p.fail,7200],[p.claim-2,19600,'real'],[p.claim,19950],[p.read,22300],[p.four,25000],[p.five,27200]);
+  } else {
+    anchors.push([p.fail,7040],[p.claim,7400],[p.read,7760],[p.four,10300],[p.five,13000],[p.exit,17200]);
+  }
+  const at = [];
+  for (let a = 1; a < anchors.length; a++) {
+    const [lo, s] = anchors[a-1], [hi, e, kind] = anchors[a];
+    for (let i = lo; i <= hi; i++) {
+      const byIndex = (i-lo)/(hi-lo);
+      const byTime = (m[i].tMs-m[lo].tMs)/(m[hi].tMs-m[lo].tMs);
+      at[i] = Math.round(s + (e-s) * (kind === 'real' ? byTime*.90 + byIndex*.10 : byIndex));
+    }
+  }
+  return {at, end:crash ? 28400 : 20000};
+}
+
+function indexAt(at, clock) {
+  let lo=0, hi=at.length;
+  while (lo+1<hi) {
+    const mid=(lo+hi)>>1;
+    if(at[mid]<=clock) lo=mid; else hi=mid;
+  }
+  return lo;
+}
+
+function originalTime(trace, timing, clock, i) {
+  const a = trace.moments[i], b = trace.moments[i+1];
+  if (!b) return a.tMs;
+  return a.tMs+(b.tMs-a.tMs)*Math.max(0,Math.min(1,(clock-timing.at[i])/(timing.at[i+1]-timing.at[i])));
+}
+
+function summary(trace) {
+  const p=points(trace), m=trace.moments;
+  const old=m[p.signal].node.toUpperCase(), next=m[p.claim].node.toUpperCase();
+  return 'Process '+old+' answered '+m[p.three].count+'. After '+m[p.signal].signal+
+    ', no recorded probe got a count for '+sec(trace.signalToFirstAnswerMs)+' (signal to first successful read). '+
+    'Process '+next+' restored '+m.slice(p.claim,p.read).filter(x=>x.kind==='restores').map(x=>x.bytes).join(', ')+
+    ' byte commits from the test bucket and answered '+m[p.read].count+'. The next adds returned '+m[p.four].count+
+    ' and '+m[p.five].count+'.';
+}
+
+
+function letters(n) { return n ? n.toUpperCase() : '—'; }
+function crossing(x,y) {return '<path class="fault" d="M'+(x-5)+' '+(y-5)+'l10 10m0-10-10 10"/>';}
+function svgText(x,y,s,c='') {return '<text x="'+x+'" y="'+y+'" class="'+c+'">'+esc(s)+'</text>';}
+
+function picture(f, trace, small=false, technical=false) {
+  const y = small ? 19 : 72, cy = y+(small?27:51), w=small?150:356, b=small?90:220;
+  const xs=small?[27,75,123]:[66,178,290];
+  const r=small?11:27, box=small?43:91, h=small?49:113;
+  const at=n=>xs['abc'.indexOf(n)], dotY=small?7:29, x0=w/2;
+  const m=f.current;
+  const observedName=trace.moments[0].name;
+  const visibleCount=f.activeCount ?? '·';
+  const title=f.running ? 'alice in process '+letters(f.running)+(f.activeCount===null?' before a count was observed.':', last observed count '+f.activeCount+'.') : 'No active alice is drawn.';
+  const body=['a','b','c'].map(n=>{
+    const x=at(n), gone=f.gone.includes(n), holder=f.running===n, claim=!holder && f.recovering && f.record.node===n;
+    const st=gone?'gone':holder?'holding':claim?'loading':'';
+    const rect='<rect class="slot '+st+'" x="'+(x-box/2)+'" y="'+y+'" width="'+box+'" height="'+h+'" rx="'+(small?5:12)+'"/>';
+    let token='';
+    if(holder||claim) {
+      token='<circle class="'+(holder?'alice':'outline')+'" cx="'+x+'" cy="'+cy+'" r="'+r+'"/>'+
+        (holder?svgText(x,cy+(small?4:10),visibleCount,small?'mini-value':'value'):'')+
+        (small?'':('<rect class="plate" x="'+(x-26)+'" y="'+(cy+32)+'" width="52" height="22" rx="6"/>'+svgText(x,cy+47,observedName,'name')));
+    } else if (gone) {
+      token='<path class="fault off" d="M'+(x-12)+' '+(cy+12)+'l24 -24"/>';
+    }
+    return rect+svgText(x,y+(small?11:18),letters(n),small?'mini-id':'slot-id')+token;
+  }).join('');
+  const quiet=f.silence && f.failures;
+  let link='';
+  // Only the expert view shows ingress/egress. Never draw a process-to-process hop.
+  if (!small && !f.silence && (f.pending || m.kind==='answer')) {
+    const dest=at(f.pending ? f.pending.node : m.node);
+    const py=dotY+9;
+    link=(technical?'<path class="message" d="M'+x0+' '+py+' Q'+x0+' 53 '+dest+' '+(y-4)+'"/>':'')+
+      '<circle class="parcel" cx="'+(technical&&f.pending?(x0+dest)/2:x0+(!technical?14:0))+'" cy="'+(technical?(f.pending?52:py):(f.pending?dotY+9:dotY))+'" r="3.5"/>';
+  }
+  if (!small && technical && ['savesCommit','restores','savesSnapshot','checksLeader'].includes(m.kind) && (!f.waiting || m.kind!=='checksLeader')) {
+    const dest=at(m.node), fromY=y+h+3, toY=b-2;
+    link += '<path class="store-path" d="M'+dest+' '+fromY+'v'+(toY-fromY)+'"/>'+
+      '<circle class="parcel" cx="'+dest+'" cy="'+(m.kind==='restores'||m.kind==='checksLeader'?fromY:toY)+'" r="3.5"/>';
+  }
+  if (m.kind==='signal' && !small) link+=crossing(at(m.node)+34,y+19);
+  const shelf='<rect class="shelf" x="'+(small?6:20)+'" y="'+b+'" width="'+(small?138:316)+'" height="'+(small?18:44)+'" rx="'+(small?4:8)+'"/>'+
+    (small?'':svgText(34,b+27,'Test bucket','bucket-label'))+
+    f.commits.map((v,i)=>{
+      const restored=f.restored[i]?.bytes===v.bytes && i<3;
+      const focus=!small && (m===v || m===f.restored[i]);
+      return '<rect class="commit'+(focus?' current-commit':'')+'" x="'+((small?42:145)+i*(small?13:28))+'" y="'+(b+(small?5:11))+'" width="'+(small?8:17)+'" height="'+(small?8:22)+'" rx="2"/>'+
+        (restored&&!small?'<path class="restored" d="M'+(149+i*28)+' '+(b+23)+'l3 3 6 -7"/>':'');
+    }).join('')+
+    (f.snapshot&&!small?'<rect class="snapshot" x="298" y="'+(b+11)+'" width="17" height="22" rx="2"/>':'');
+  return '<svg class="'+(small?'mini':'drawing')+'" viewBox="0 0 '+w+' '+(small?113:275)+'" aria-hidden="true" focusable="false">'+
+    '<title>'+esc(title)+'</title>'+link+
+    '<circle class="client'+(quiet?' quiet':'')+'" cx="'+x0+'" cy="'+dotY+'" r="'+(small?3:5)+'"/>'+
+    (quiet?crossing(x0+(small?11:16),dotY):'')+
+    (small?'':svgText(x0-13,dotY+4,'Client','client-label'))+
+    body+shelf+'</svg>';
+}
+
+function caption(f, trace) {
+  const m=f.current;
+  if (f.waiting) return f.failures ? 'No count comes back.' : (trace.experiment==='crash'?'The old leader is killed.':'The old leader is asked to stop.');
+  if (f.recovering) return 'Another process picks up the saved work.';
+  if (f.phase==='after') {
+    if (f.reply?.moment.what==='read') return 'The first read gets '+f.activeCount+' back.';
+    if (m.kind==='exit') return 'The old process has now exited.';
+    return 'The next add returns '+f.activeCount+'.';
+  }
+  if (m.kind==='answer') return 'The client gets '+m.count+'.';
+  if (f.pending) return 'The client asks alice to add one.';
+  return 'Counting with alice.';
+}
+
+function ledger(f, trace) {
+  const m=f.current, p=points(trace);
+  const release=trace.moments.find(x=>x.kind==='released');
+  const t0=trace.moments[p.signal].tMs;
+  const ack=f.ack;
+  const token=z=>z ? z.tMs+' ms · #'+mark(z) : 'not yet';
+  const item=(n,value,on)=>'<li'+(on?' class="current"':'')+'><span>'+n+'</span><span>'+value+'</span></li>';
+  const stages=ack ? [
+    item('Save',ack.save ? ack.save.bytes+' B · '+letters(ack.save.node)+' · '+token(ack.save) : token(null),ack.save===m),
+    item('Check',ack.check ? letters(ack.check.node)+' · '+token(ack.check) : token(null),ack.check===m),
+    item('Answer',ack.answer ? ack.answer.count+' via '+letters(ack.answer.node)+' · '+token(ack.answer) : token(null),ack.answer===m)
+  ].join('') : '';
+  const mode=trace.experiment==='crash'?'The old record stays after exit, until the claim.':'Release and process exit are separate.';
+  const record=f.record?('Epoch '+f.record.epoch+' · '+(f.record.node?letters(f.record.node):'unassigned')):'Not yet observed';
+  const renderLog=list=>list.length?list.map(z=>z.bytes+' B').join(' / '):'None observed yet';
+  const releases=release && m.tMs>=release.tMs && f.index>=trace.moments.indexOf(release) ? 'Released at '+release.tMs+' ms.' : '';
+  const raw=JSON.stringify(m,null,2).replace(/"events": \[\s*([^\]]+)\]/,(_,ids)=>'"events": ['+ids.trim().replace(/\s+/g,' ')+']');
+  return '<div class="detail-body"><p class="micro">Observed leader record</p><p class="record">'+record+'</p>'+
+    '<p class="fine">Lease: 20 s nominal. Old expiry: '+trace.leaseExpiresMs+' ms on the recording clock ('+sec(trace.leaseExpiresMs-t0)+' after signal). '+(releases||mode)+'</p>'+
+    '<p class="fine"><b>Saved commits:</b> '+renderLog(f.commits)+'<br><b>Read back:</b> '+renderLog(f.restored)+
+    (f.snapshot?'<br><b>Separate snapshot:</b> '+f.snapshot.bytes+' B':'')+'<br>Observed operations, not a live key inventory.</p>'+
+    (f.check?'<p class="fine"><b>Last leader-record read:</b> '+letters(f.check.node)+' · '+token(f.check)+'</p>':'')+
+    (ack?'<p class="micro ack-title">'+(ack.answer?'Last add':'Current add')+' · request #'+ack.ask.events[0]+'</p><ol class="ack" aria-label="Write acknowledgement">'+stages+'</ol>':'')+
+    '<p class="fine details-key">Client lines show the entry process, not necessarily the leader. A check is a bucket read of the leader record.</p>'+
+    '</div><div class="raw"><p class="micro">Replay moment '+(f.index+1)+' / '+trace.moments.length+'</p>'+
+    '<p class="fine">'+esc(describe(m))+'</p><pre>'+esc(raw)+'</pre></div>';
+}
+
+function stills(trace, frames) {
+  const p=points(trace), m=trace.moments;
+  const framesAt=[p.three,p.fail,p.read,p.four];
+  const headings=['Before the signal','Waiting','First read','Next add'];
+  const text=[
+    'Alice runs in '+letters(frames[p.three].running)+'. The client gets '+m[p.three].count+'.',
+    sec(trace.signalToFirstAnswerMs)+' from signal to the first read that returns a count.',
+    'Alice runs in '+letters(frames[p.read].running)+'. The client gets '+m[p.read].count+'.',
+    'The next add returns '+m[p.four].count+'.'
+  ];
+  return '<section class="still-mode" data-mode="'+trace.experiment+'"><h2 class="micro">'+NAME[trace.experiment]+'</h2>'+
+    '<ol class="still-grid">'+framesAt.map((i,j)=>'<li>'+picture(frames[i],trace,true)+
+      '<p><b>'+headings[j]+'</b><br>'+text[j]+'</p></li>').join('')+'</ol>'+
+    '<p class="fine still-coda">One more recorded add returned '+m[p.five].count+'.</p></section>';
+}
+
+function mount(root, recordings) {
+  const q = key => root.querySelector('[data-ui="'+key+'"]');
+  const byMode=Object.fromEntries(MODES.map(mode=>{
+    const trace=recordings[mode];
+    return [mode,{trace,frames:project(trace),timing:schedule(trace),points:points(trace)}];
+  }));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let mode='crash', clock=0, at=-1, playing=false, previous=0, raf=0, inspect=false, live=false, lastSpeech='';
+  const data=()=>byMode[mode];
+  const ui={}; 
+  for (const key of ['modes','interactive','picture','status','when','clock','seek','gap','timing','play','prev','next','details','inspector','stage','reading','still-controls','listen','live-step','back','transcript','transcript-list']) ui[key]=q(key);
+  const stillModes=[...ui.reading.querySelectorAll('[data-mode]')];
+  const modeButtons=[...ui.modes.querySelectorAll('button')];
+
+  function announce(s) {
+    if (s!==lastSpeech) { ui.listen.textContent=s; lastSpeech=s; }
+  }
+  function show(next) {
+    live=next;
+    ui.interactive.hidden=!live;
+    ui.reading.hidden=live;
+    ui['live-step'].hidden=live;
+    ui.back.hidden=!live;
+    ui['live-step'].textContent=reduce.matches?'Explore one moment at a time':'Open replay';
+  }
+  function changePlay(next) {
+    playing=next;
+    cancelAnimationFrame(raf);
+    ui.play.textContent=playing?'Pause':at===data().frames.length-1?'Replay':'Play';
+    if (playing) {
+      previous=performance.now();
+      raf=requestAnimationFrame(tick);
+    }
+  }
+  function position(t, talk=false) {
+    const {trace,frames,timing,points:p}=data(), {moments}=trace;
+    clock=Math.max(0,Math.min(timing.end,t));
+    const i=indexAt(timing.at,clock), f=frames[i];
+    ui.seek.value=clock;
+    const real=f.current.tMs;
+    const clockText='+'+sec(real);
+    if (ui.clock.textContent!==clockText) ui.clock.textContent=clockText;
+    if (at!==i) {
+      at=i;
+      ui.picture.dataset.moment=i;
+      ui.picture.innerHTML=picture(f,trace,false,inspect);
+      ui.status.textContent=caption(f,trace);
+      const elapsed=real-moments[p.signal].tMs;
+      const wait=trace.experiment==='crash' ? (Math.floor(elapsed/100)/10).toFixed(1)+' s' : sec(elapsed);
+      ui.when.textContent=f.silence ? wait+' elapsed · '+sec(trace.signalToFirstAnswerMs)+' recorded' :
+        i>=p.read ? 'First read arrived after '+sec(trace.signalToFirstAnswerMs) : 'Recorded counter · alice';
+      ui.seek.setAttribute('aria-valuetext','Moment '+(i+1)+' of '+moments.length+', '+moments[i].tMs+' milliseconds. '+describe(moments[i]));
+      ui.prev.disabled=i===0;
+      ui.next.disabled=i===moments.length-1;
+      if(!playing) ui.play.textContent=i===moments.length-1?'Replay':'Play';
+      if (inspect) ui.inspector.innerHTML=ledger(f,trace);
+      if (playing && [p.one,p.two,p.three,p.signal,p.fail,p.read,p.four,p.five,p.exit].includes(i))
+        announce(ui.status.textContent+' '+(f.silence ? sec(trace.signalToFirstAnswerMs)+' from signal to the first successful read.' : ui.when.textContent));
+    }
+    if (talk) announce('Moment '+(i+1)+'. '+describe(moments[i])+' '+ui.status.textContent);
+  }
+  function tick(now) {
+    if(!playing) return;
+    position(clock+Math.max(0,now-previous));
+    previous=now;
+    if(clock>=data().timing.end) changePlay(false);
+    else raf=requestAnimationFrame(tick);
+  }
+  function step(delta) {
+    changePlay(false);
+    const a=data().timing.at, next=Math.max(0,Math.min(a.length-1,at+delta));
+    position(a[next],true);
+  }
+  function buildTranscript() {
+    const {trace}=data();
+    ui['transcript-list'].innerHTML=trace.moments.map(m=>'<li>'+m.tMs+' ms. '+esc(describe(m))+' Events '+m.events.join(', ')+'.</li>').join('');
+  }
+  function select(which) {
+    mode=which;
+    changePlay(false);
+    const {trace,timing,points:p}=data();
+    clock=0;
+    ui.play.textContent='Play';
+    at=-1;
+    ui.seek.max=timing.end;
+    ui.gap.style.left=100*timing.at[p.signal]/timing.end+'%';
+    ui.gap.style.width=100*(timing.at[p.read]-timing.at[p.signal])/timing.end+'%';
+    const shown=((timing.at[p.read]-timing.at[p.signal])/1000).toFixed(2);
+    ui.timing.textContent='Red span: signal to first count. '+sec(trace.signalToFirstAnswerMs)+' recorded · '+shown+' s on screen. Playback retimed.';
+    modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.value===which)));
+    stillModes.forEach(s=>s.hidden=s.dataset.mode!==which);
+    ui.transcript.querySelector('summary').textContent='Read the recording · '+NAME[which];
+    if (ui.transcript.open) buildTranscript();
+    position(0);
+  }
+  modeButtons.forEach(b=>b.addEventListener('click',()=>{select(b.value);announce(NAME[b.value]+'. '+summary(data().trace));}));
+  ui.play.addEventListener('click',()=>{
+    if(reduce.matches) return;
+    if(playing) { changePlay(false); announce('Paused. '+ui.status.textContent); return; }
+    if (at===data().frames.length-1) position(0);
+    changePlay(true);
+  });
+  ui.prev.addEventListener('click',()=>step(-1));
+  ui.next.addEventListener('click',()=>step(1));
+  ui.seek.addEventListener('input',()=>{
+    changePlay(false);
+    position(Number(ui.seek.value),true);
+  });
+  ui.seek.addEventListener('keydown',e=>{
+    const bounds={Home:0,End:data().timing.at.at(-1)};
+    const dirs={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10};
+    if(Object.hasOwn(bounds,e.key)){e.preventDefault();changePlay(false);position(bounds[e.key],true);}
+    else if(Object.hasOwn(dirs,e.key)){e.preventDefault();step(dirs[e.key]);}
+  });
+  ui.details.addEventListener('click',()=>{
+    inspect=!inspect;
+    ui.details.setAttribute('aria-expanded',String(inspect));
+    ui.inspector.hidden=!inspect;
+    ui.interactive.classList.toggle('inspect',inspect);
+    at=-1;
+    position(clock);
+  });
+  ui['live-step'].addEventListener('click',()=>{
+    show(true);
+    (reduce.matches?ui.next:ui.play).focus();
+  });
+  ui.back.addEventListener('click',()=>{
+    changePlay(false);show(false);ui['live-step'].focus();
+  });
+  ui.transcript.addEventListener('toggle',()=>{if(ui.transcript.open) buildTranscript();});
+  reduce.addEventListener('change',()=>{
+    const hadFocus=ui.interactive.contains(document.activeElement);
+    changePlay(false);show(!reduce.matches);
+    if (hadFocus && reduce.matches) ui['live-step'].focus();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden && playing) changePlay(false);});
+  select(mode);
+  ui.modes.hidden=false;
+  ui['still-controls'].hidden=false;
+  ui.transcript.hidden=false;
+  show(!reduce.matches);
+}
+
+const root=document.querySelector('.machine');mount(root,Object.fromEntries(MODES.map(m=>[m,JSON.parse(document.getElementById('machine-data-'+m).textContent)])));})();</script>
+</body>
+</html>
