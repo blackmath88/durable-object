@@ -102,6 +102,12 @@ await check("the cover has no study controls and an arrow to the question", {}, 
   });
 });
 
+await check("exactly the owner's three lines, nothing else to read", {}, async (page) => {
+  const lines = await page.locator(".explain p:not(.sr-only)").allInnerTexts();
+  assert.deepEqual(lines, ["A Worker does things.", "A database remembers things.", "A Durable Object does both."]);
+  assert.equal((await page.locator(".explain").innerText()).replace(/\s+/g, " ").replace(/[+\d ]+(?=\+|\d|$)/g, "").includes("small program"), false);
+});
+
 await check("Pause freezes the cover, resume continues", {}, async (page) => {
   await page.waitForTimeout(500);
   const moving = await pixels(page);
@@ -299,7 +305,7 @@ for (const [width, height] of [[360, 640], [360, 780], [720, 450], [768, 1024], 
         const fleck = document.querySelector("#fleck-bridge");
         const box = fleck.getBoundingClientRect();
         // Compare with the drawn lines of text, not with their wide boxes.
-        const hit = [...document.querySelectorAll("h1, .explain-copy h2, .explain-copy p, .explain-controls > *, .shallows-down")].some((e) => {
+        const hit = [...document.querySelectorAll("h1, .explain h2, .breath p, #opening-replay, .shallows-down")].some((e) => {
           const range = document.createRange();
           range.selectNodeContents(e);
           return [...range.getClientRects()].some((r) => r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top);

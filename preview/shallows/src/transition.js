@@ -6,9 +6,10 @@ const clamp = (n) => Math.max(0, Math.min(1, n));
 const smooth = (n) => n * n * (3 - 2 * n);
 const mix = (a, b, n) => a + (b - a) * n;
 
-export function initFleckTransition({ bridgeEl, coverEl, explainEl, diagram, isReducedMotion, isPaused, onLanded }) {
-  const stage = explainEl.querySelector(".explain-stage");
-  const copy = explainEl.querySelector(".explain-copy");
+export function initFleckTransition({ bridgeEl, coverEl, explainEl, opening, isReducedMotion, isPaused, onLanded }) {
+  const heading = explainEl.querySelector("h2");
+  const line = explainEl.querySelector(".breath p");
+  const figure = explainEl.querySelector(".breath-fig");
   const DRIFT = 5200;
   let drifted = 0;
   let last = 0;
@@ -23,7 +24,7 @@ export function initFleckTransition({ bridgeEl, coverEl, explainEl, diagram, isR
   }
 
   function update() {
-    const sender = diagram.getFirstSenderScreenPos();
+    const sender = opening.getFirstSenderScreenPos();
     const cover = coverEl.getBoundingClientRect();
     const vh = window.innerHeight;
     // Land when section 2 has arrived and the sender is well inside the screen.
@@ -32,11 +33,11 @@ export function initFleckTransition({ bridgeEl, coverEl, explainEl, diagram, isR
 
     if (t === 1 || isReducedMotion()) {
       bridgeEl.style.opacity = 0;
-      diagram.setFirstSenderAlpha(1);
+      opening.setFirstSenderAlpha(1);
       if (t === 1) onLanded();
       return;
     }
-    diagram.setFirstSenderAlpha(0);
+    opening.setFirstSenderAlpha(0);
 
     const size = 6;
     const from = { x: Math.round(cover.width * 0.66), y: cover.bottom - size / 2 };
@@ -44,11 +45,10 @@ export function initFleckTransition({ bridgeEl, coverEl, explainEl, diagram, isR
     let y = mix(from.y, sender.y, smooth(clamp(t / 0.85)));
     let x = mix(from.x, sender.x, smooth(clamp((t - 0.4) / 0.6)));
 
-    // When the copy stands above the diagram: cross to the page margin in the gap above it,
-    // go down beside it, then turn in towards the sender.
-    const stageBox = stage.getBoundingClientRect();
-    const copyBox = copy.getBoundingClientRect();
-    if (stageBox.top >= copyBox.bottom) {
+    // When the first line stands above its drawing: cross to the page margin above the heading,
+    // go down beside the text, then turn in towards the sender.
+    const copyBox = heading.getBoundingClientRect();
+    if (figure.getBoundingClientRect().top >= line.getBoundingClientRect().bottom) {
       const margin = copyBox.left / 2;
       const out = smooth(clamp(t / 0.42));
       const down = smooth(clamp((t - 0.42) / 0.4));

@@ -6,6 +6,7 @@
 import { readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { stills, SUMMARY } from "./src/opening.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
@@ -437,7 +438,10 @@ async function build() {
   await mkdir(distDir, { recursive: true });
 
   const template = await readFile(path.join(srcDir, "template.html"), "utf8");
-  const finalHtml = template
+  // The finished opening is part of the page, so it stands without JavaScript.
+  const opening = stills().reduce((html, svg, i) => html.replace(`<!-- {{STILL_${i}}} -->`, svg), template);
+  const finalHtml = opening
+    .replace("<!-- {{SUMMARY}} -->", SUMMARY)
     .replace("<!-- {{CATALOGUE_HTML}} -->", wrapHtml)
     .replace("<!-- {{CATALOGUE_DIALOG}} -->", viewHtml);
 
@@ -449,8 +453,7 @@ async function build() {
     "styles.css",
     "app.js",
     "cover.js",
-    "counter-model.js",
-    "counter-diagram.js",
+    "opening.js",
     "transition.js",
     "router.js",
   ];

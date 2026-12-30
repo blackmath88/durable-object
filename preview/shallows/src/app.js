@@ -1,5 +1,5 @@
 import { initCover, initSeam } from "./cover.js";
-import { initCounterDiagram } from "./counter-diagram.js";
+import { initOpening } from "./opening.js";
 import { initFleckTransition } from "./transition.js";
 import { initRouter } from "./router.js";
 
@@ -9,9 +9,6 @@ const isReducedMotion = () => reducedMotion;
 
 const coverCanvas = document.getElementById("shallows-canvas");
 const pauseBtn = document.getElementById("shallows-pause");
-const counterCanvas = document.getElementById("counter-canvas");
-const replayBtn = document.getElementById("counter-replay");
-const counterStatus = document.getElementById("counter-status");
 const bridgeEl = document.getElementById("fleck-bridge");
 const coverEl = document.getElementById("shallows");
 const explainEl = document.getElementById("what-is-a-durable-object");
@@ -32,16 +29,16 @@ const cover = initCover({
   isReducedMotion,
   onPauseChange(paused) {
     globalPaused = paused;
-    diagram.syncMotion();
+    opening.syncMotion();
     catalogue.setPaused(paused);
     transition.update();
   },
 });
 
-const diagram = initCounterDiagram({
-  canvas: counterCanvas,
-  replayBtn,
-  statusEl: counterStatus,
+const opening = initOpening({
+  section: explainEl,
+  replayBtn: document.getElementById("opening-replay"),
+  statusEl: document.getElementById("opening-status"),
   isReducedMotion,
   isGlobalPaused,
 });
@@ -50,11 +47,11 @@ const transition = initFleckTransition({
   bridgeEl,
   coverEl,
   explainEl,
-  diagram,
+  opening,
   isReducedMotion,
   isPaused: isGlobalPaused,
   onLanded() {
-    diagram.triggerOnce();
+    opening.triggerOnce();
   },
 });
 
@@ -64,14 +61,14 @@ reducedMotionQuery.addEventListener("change", (e) => {
   reducedMotion = e.matches;
   globalPaused = reducedMotion;
   cover.setReducedMotion(reducedMotion);
-  diagram.syncMotion();
+  opening.syncMotion();
   catalogue.setReducedMotion(reducedMotion);
   transition.update();
 });
 
 // Expose read-only inspection hooks for automated tests
 window.__shallows = {
-  getCounterState: () => diagram.getState(),
+  getOpeningState: () => opening.getState(),
   getCoverPaused: () => cover.getPaused(),
   catalogue,
   router,

@@ -34,21 +34,25 @@
       <i></i><i></i><i></i><i></i>
     </div>
     <div class="explain-inner">
-      <div class="explain-copy">
+      <div class="explain-head">
         <h2 id="explain-heading">What is a Durable Object?</h2>
-        <p>A Durable Object is a small program with a name and its own storage. It can do something and remember the result.</p>
-        <p>Two people ask the same counter to add one. The first gets 1. The second gets 2.</p>
-        <div class="explain-controls">
-          <button type="button" id="counter-replay" class="sh-btn">Replay</button>
-          <span class="explain-honest">Simulation in the browser</span>
-        </div>
-        <p id="counter-status" class="sr-only" aria-live="polite"></p>
+        <button type="button" id="opening-replay" class="sh-btn">Replay</button>
       </div>
-      <div class="explain-stage-wrap">
-        <div class="explain-stage">
-          <canvas id="counter-canvas" class="explain-canvas" role="img" aria-label="Durable Object counter diagram"></canvas>
+      <div class="breaths">
+        <div class="breath">
+          <p>A Worker does things.</p>
+          <div class="breath-fig"><!-- {{STILL_0}} --></div>
+        </div>
+        <div class="breath">
+          <p>A database remembers things.</p>
+          <div class="breath-fig"><!-- {{STILL_1}} --></div>
+        </div>
+        <div class="breath breath-both">
+          <p>A Durable Object does both.</p>
+          <div class="breath-fig"><!-- {{STILL_2}} --></div>
         </div>
       </div>
+      <p id="opening-status" class="sr-only" aria-live="polite"><!-- {{SUMMARY}} --></p>
     </div>
   </section>
 
