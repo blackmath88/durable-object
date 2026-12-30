@@ -1,0 +1,62 @@
+// Registry of applications for all 19 catalogue examples.
+// Counter has 4 complete local simulations.
+// The other 18 examples use their two texts from ideas.js as Concept rows without artwork.
+
+import ideas from "../ideas.js";
+import nightclub from "./counter/nightclub.js";
+import turntable from "./counter/turntable.js";
+import gpuHour from "./counter/gpu-hour.js";
+import camera from "./counter/camera.js";
+
+const SIMULATIONS = {
+  counter: [nightclub, turntable, gpuHour, camera],
+};
+
+function firstSentence(text) {
+  const match = String(text).match(/^[^.!?]+[.!?]/);
+  return match ? match[0].trim() : String(text).trim();
+}
+
+function makeConcept(exampleId, index, [rawTitle, copy]) {
+  const use = index === 0 ? "use" : "bend";
+  const title = String(rawTitle).replace(/\.$/, "");
+  return {
+    slug: use,
+    title,
+    line: firstSentence(copy),
+    use,
+    kind: "concept",
+    list: `${exampleId}:${use}`,
+    thumb: null,
+    controls: () => [],
+    report: () => copy,
+    rule: null,
+    mount: null,
+  };
+}
+
+const byExample = new Map();
+
+for (const [exampleId, pair] of Object.entries(ideas)) {
+  if (SIMULATIONS[exampleId]) {
+    byExample.set(exampleId, SIMULATIONS[exampleId]);
+  } else {
+    byExample.set(
+      exampleId,
+      pair.map((entry, idx) => makeConcept(exampleId, idx, entry)),
+    );
+  }
+}
+
+export function getAppsForExample(exampleId) {
+  return byExample.get(exampleId) ?? [];
+}
+
+export function findApp(exampleId, slug) {
+  if (!slug) return null;
+  return getAppsForExample(exampleId).find((app) => app.slug === slug) ?? null;
+}
+
+export function getAllExampleIds() {
+  return [...byExample.keys()];
+}
